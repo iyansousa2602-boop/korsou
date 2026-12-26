@@ -1,0 +1,5 @@
+3D models: Quaternius (quaternius.com) and Kenney (kenney.nl), public domain (CC0 1.0),
+optimized copies from the npm package @netforge/asset-library-files.
+The plane, boat, umbrella, clouds and island are made for this site.
+scene.js includes three.js (MIT License, Copyright 2010-2025 three.js authors)
+and meshoptimizer's decoder (MIT License, Copyright 2016-2025 Arseny Kapoulkine).
