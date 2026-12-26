@@ -16,6 +16,7 @@
 <link rel="preload" as="image" href="a/map/day-lo.webp">
 <script src="config.js"></script>
 <script src="supabase.js"></script>
+<script defer src="frances/frances.js"></script>
 <style>
 :root{color-scheme:light dark;--blue:#0a2d8f;--sun:#ffd21f;--sea:#3fc6d8;--bg:light-dark(#fff8ea,#0c1a3d);--card:light-dark(#ffffff,#13285a);--ink:light-dark(#13204a,#f2f5ff);--soft:light-dark(#56628a,#b7c2e6);--line:light-dark(#eadfca,#25407c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -196,6 +197,18 @@ button.card{width:100%}
 #famList{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #famList .lockcard{min-height:96px;font-size:14px}
 </style>
+<style>
+#duoSec{background:linear-gradient(#fff5d8,#abeee5);color:#13294c}
+#duoSec .wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+#duoSec h2{color:#0a2d8f}#duoSec .sub{color:#3d5a7a;margin-inline:auto}
+#couple{width:min(440px,100%);min-height:300px}
+#kissBtn{min-height:48px;border-radius:999px;border:0;background:#ff5a8a;color:#fff;font:700 17px Fredoka,sans-serif;padding:0 22px;margin-top:10px;box-shadow:0 4px 0 #c23a64}
+body.duo-on #bird,body.duo-on #bubble{visibility:hidden}
+</style>
+<section class="sec" id="duoSec" aria-label="Frances and Twitty"><div class="wrap">
+  <h2>Just the two of us</h2><p class="sub">Tap either of us, switch outfits, or send a kiss.</p>
+  <korsou-duo id="couple"></korsou-duo><button id="kissBtn">♥ Blow a kiss</button>
+</div></section>
 <section class="sec" id="revealed"><div class="wrap">
   <h2>Unlocked so far</h2>
   <p class="sub">Everything the wheel has picked. Tap one to see it on the map, stamp it done, or add photos.</p>
@@ -587,6 +600,9 @@ function pickLine(key,list){if(!list.length)return "";if(list.length===1)return 
   const seen=new Set((Array.isArray(b.seen)?b.seen:[]).filter(x=>have.has(x)));let left=h.filter(x=>!seen.has(x));if(!left.length){seen.clear();left=h.slice()}
   let c=left.length>1?left.filter(x=>x!==b.last):left;const pick=c[Math.floor(Math.random()*c.length)];seen.add(pick);
   BAG[key]={seen:[...seen],last:pick};try{localStorage.setItem(BAGK,JSON.stringify(BAG))}catch(e){}return list[h.indexOf(pick)]}
+let DUO={};
+function duoEl(){const d=$("couple");return d&&typeof d.play==="function"?d:null}
+function duoPlay(k){if(planner)return;const d=duoEl();if(d){d.lines=DUO;d.play(k)}}
 function applyContent(c){c=c&&typeof c==="object"?c:{};const arr=x=>Array.isArray(x)?x:[];
   A.length=0;arr(c.activities).forEach(a=>{if(a&&typeof a.id==="string"&&CAT[a.c])A.push(a)});for(const k of Object.keys(byId))delete byId[k];A.forEach(a=>byId[a.id]=a);
   for(const k of Object.keys(POS))delete POS[k];for(const [k,p] of Object.entries(c.positions||{}))if(Array.isArray(p)&&p.length===2)POS[k]=p;
@@ -594,7 +610,7 @@ function applyContent(c){c=c&&typeof c==="object"?c:{};const arr=x=>Array.isArra
   ROUTES.length=0;ROUTES.push(...arr(c.routes).filter(x=>typeof x==="string"));while(ROUTES.length<RUNDAYS.length)ROUTES.push("Pick a route together");
   for(const k of Object.keys(SAYS))delete SAYS[k];Object.assign(SAYS,c.says||{});
   for(const v of VOICE){const o=(c.voice||{})[v.k];if(o&&typeof o.d==="string")v.d=o.d;if(o&&POSES.includes(o.p))v.p=o.p}
-  syncSpicy(null);defaultsX=structuredClone(A.filter(a=>a.c!=="spicy"));coordsX=structuredClone(POS);lastX=null;mountPinsX();cluster()}
+  DUO=c.duo&&typeof c.duo==="object"?c.duo:{};const dd=$("couple");if(dd)dd.lines=DUO;syncSpicy(null);defaultsX=structuredClone(A.filter(a=>a.c!=="spicy"));coordsX=structuredClone(POS);lastX=null;mountPinsX();cluster()}
 function vline(k,vars){const v=VD[k],o=(S.voice||{})[k]||{};const L=String(o.t||"").split("\n").map(x=>x.trim()).filter(Boolean);let x=L.length?pickLine("v:"+k,L):v.d;for(const n in vars||{})x=x.split("{"+n+"}").join(vars[n]);return x}
 function vpose(k){const o=(S.voice||{})[k];return o&&POSES.includes(o.p)?o.p:VD[k].p}
 function vsay(k,ms,vars){say(vline(k,vars),ms,vpose(k))}
@@ -712,7 +728,7 @@ $("goSpin").onclick=async()=>{const cats=availCats();if(preTrip()||spinning||!sp
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
 function showResult(a){$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
   r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${POS[a.id]?"Show me on the map":"Nice!"}</button>${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
-  const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000);fran("plotting")}else{vsay("rev_"+a.c,7000);fran(fr)}
+  const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000);fran("plotting")}else{vsay("rev_"+a.c,7000);fran(fr)}if(a.c==="beach")duoPlay("beach");
   $("showMe").onclick=()=>{$("dlg").classList.remove("on");if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];pose("flying",2200);flyTo(x,y,Math.max(fitS()*3,1.4),1500,()=>{const el=pinEl[a.id];el.classList.add("pop");setTimeout(()=>{el.classList.remove("pop");openSheet(a.id)},900)})}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"})}};
   const ag=$("again");if(ag)ag.onclick=()=>openWheel()}
 
@@ -737,7 +753,7 @@ function renderSheet(){const b=$("sheetBody");
 
 // ---------- photos ----------
 async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.86))}catch(e){return file}}
-async function upload(act,files,msgEl){if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const ins=await sb.from("photos").insert({id,a:act,path,cap:"",at:Date.now()});if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);vsay("photo",7000)}}
+async function upload(act,files,msgEl){if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const ins=await sb.from("photos").insert({id,a:act,path,cap:"",at:Date.now()});if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);vsay("photo",7000);duoPlay("photo")}}
 $("freeUp").onchange=e=>upload("free",e.target.files,$("memStatus"));
 const nameOf=act=>byId[act]?byId[act].n:act.startsWith("dance-")?"Dance night "+(+act.slice(6)+1):act.startsWith("run-")?"Run "+(+act.slice(4)+1):"Trip moment";
 let armedDel=null;
@@ -755,7 +771,7 @@ function slotHTML(kind,i){const o=S[kind][i]||{};const act=(kind==="dance"?"danc
   if(kind==="dance")return `<div class="slot"><h3>Night ${i+1}${o.ok?" ✓":""}</h3><label>Date<input type="date" data-k="${kind}" data-i="${i}" data-f="d" value="${esc(o.d||"")}"></label><label>Where<input data-k="${kind}" data-i="${i}" data-f="v" value="${esc(o.v||"")}" placeholder="Where we danced"></label><label>Song of the night<input data-k="${kind}" data-i="${i}" data-f="n" value="${esc(o.n||"")}" placeholder="The one we danced to"></label><label class="chk"><input type="checkbox" data-k="${kind}" data-i="${i}" data-f="ok" ${o.ok?"checked":""}>We danced!</label>${assets?`<label class="addph">+ Photo<input type="file" accept="image/*" multiple data-up="${act}"></label>`:""}<div class="thumbs">${thumbs(act)}</div></div>`;
   const dd=tripDay(RUNDAYS[i]);return `<div class="slot"><h3>Run ${i+1}: ${WD[dd.getDay()]} ${dd.getDate()} Jan${o.ok?" ✓":""}</h3><p style="margin:0;font-size:14px;color:var(--soft)">Suggested: ${esc(ROUTES[i])}</p><label>Route we ran<input data-k="${kind}" data-i="${i}" data-f="r" value="${esc(o.r||"")}" placeholder="Same, or something else"></label><label>Distance / time<input data-k="${kind}" data-i="${i}" data-f="t" value="${esc(o.t||"")}" placeholder="5 km in 31 min"></label><label class="chk"><input type="checkbox" data-k="${kind}" data-i="${i}" data-f="ok" ${o.ok?"checked":""}>Done</label>${assets?`<label class="addph">+ Photo<input type="file" accept="image/*" multiple data-up="${act}"></label>`:""}<div class="thumbs">${thumbs(act)}</div></div>`}
 function renderSlots(){const f=document.activeElement;if(f&&f.closest&&f.closest(".slots")&&f.type!=="checkbox")return;$("danceSlots").innerHTML=[0,1,2,3].map(i=>slotHTML("dance",i)).join("");const rv=RUNDAYS.map((d,i)=>[d,i]).filter(([d])=>planner||d<=tripIdx());$("runSlots").innerHTML=rv.length?rv.map(([,i])=>slotHTML("runs",i)).join(""):`<p class="empty">No run days yet. They pop up without warning, about twice a week. Twitty Bird will tell you the morning of.</p>`}
-for(const id of["danceSlots","runSlots"])$(id).addEventListener("change",e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files,null);return}const{k,i,f}=t.dataset;if(!k)return;const v=t.type==="checkbox"?t.checked:t.value.slice(0,140);commit(()=>{S[k][+i]={...S[k][+i],[f]:v}},f==="ok"&&v?vline(k==="dance"?"danced":"ran"):null,vpose(k==="dance"?"danced":"ran"))});
+for(const id of["danceSlots","runSlots"])$(id).addEventListener("change",e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files,null);return}const{k,i,f}=t.dataset;if(!k)return;const v=t.type==="checkbox"?t.checked:t.value.slice(0,140);if(k==="dance"&&f==="ok"&&v)duoPlay("dance");commit(()=>{S[k][+i]={...S[k][+i],[f]:v}},f==="ok"&&v?vline(k==="dance"?"danced":"ran"):null,vpose(k==="dance"?"danced":"ran"))});
 let seenDays=null;
 function renderDays(){const ti=tripIdx();const open=new Set();const html=Array.from({length:TRIPN},(_,i)=>{const d=tripDay(i),k=dkey(d),w=d.getDay();const spots=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=RUNDAYS.indexOf(i);const un=spots.length||planner;const dt=`${WD[w]} ${d.getDate()} Jan`;
   if(!un)return `<div class="pc lock${i===ti?" now":""}" aria-label="Day ${i+1}, ${dt}, locked"><div class="face"></div><div class="dl">Day ${i+1}<small>${dt}</small><small>${i<ti?"A slow one":i===ti?"Spin to unlock":"Locked"}</small></div></div>`;
@@ -953,6 +969,9 @@ $("bonusBtn").onclick=()=>commit(()=>{const t=today();S.bonus[t]=(+S.bonus[t]||0
 $("undoBtn").onclick=()=>{if(S.log.length)commit(()=>{S.log.pop()},"Undone. She'll never know.","scheme")};
 let armReset=false;$("resetBtn").onclick=()=>{if(!armReset){armReset=true;$("resetBtn").textContent="Tap again to wipe the trip";setTimeout(()=>{armReset=false;$("resetBtn").textContent="Reset trip"},4000);return}armReset=false;$("resetBtn").textContent="Reset trip";commit(()=>{const keep={jokes:S.jokes,catalog:S.catalog,voice:S.voice,off:S.off,note:S.note,spicy:S.spicy,lines:S.lines,perDay:S.perDay};S=fresh();Object.assign(S,keep);syncSpicy(S.spicy);autoRolled=false},"Trip wiped. Fresh start.","nervous")};
 addEventListener("hashchange",renderAll);
+$("kissBtn").onclick=()=>{const d=duoEl();if(d){d.lines=DUO;d.play("kiss")}};
+customElements.whenDefined("korsou-duo").then(()=>{const d=duoEl();if(d)d.lines=DUO});
+try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle("duo-on",e.isIntersecting&&e.intersectionRatio>.4)},{threshold:[0,.4,.7]}).observe($("duoSec"))}catch(e){}
 
 function renderAll(){planner=location.hash==="#planner"&&ready&&isOwner();renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
 
@@ -961,7 +980,7 @@ const ownerBtn=document.createElement("button");ownerBtn.textContent="Trip studi
 setNight(nightOn);apply();home(1);renderAll();
 function hideLoader(){const l=$("loader");l.classList.add("gone");setTimeout(()=>l.style.display="none",700)}
 $("islDay").decode?.().then(()=>setTimeout(hideLoader,500)).catch(()=>setTimeout(hideLoader,800));setTimeout(hideLoader,6000);
-(function hello(n){if(!ready&&n<40){setTimeout(()=>hello(n+1),300);return}if(location.hash==="#planner")return;const ti=tripIdx(),r=RUNDAYS.indexOf(ti);if(r>=0)vsay("run",11000,{route:ROUTES[r]});else vsay(ti<0?"welcomePre":"welcome",9000)})(0);
+(function hello(n){if(!ready&&n<40){setTimeout(()=>hello(n+1),300);return}if(location.hash==="#planner")return;const ti=tripIdx(),r=RUNDAYS.indexOf(ti);if(r>=0)vsay("run",11000,{route:ROUTES[r]});else vsay(ti<0?"welcomePre":"welcome",9000);try{const t=today();if(localStorage.getItem("korsou-duo-hello")!==t){localStorage.setItem("korsou-duo-hello",t);customElements.whenDefined("korsou-duo").then(()=>duoPlay(r>=0?"run":"hello"))}}catch(e){}})(0);
 async function loadPhotos(){if(!sb)return;const{data,error}=await sb.from("photos").select("id,a,path,cap,at");if(error||!data)return;PH=data.map(v=>({id:v.id,a:String(v.a||"free"),asset:String(v.path||""),cap:String(v.cap||""),at:+v.at||0})).filter(p=>p.asset);
   const need=PH.map(p=>p.asset).filter(p=>!URLS[p]);if(need.length){const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path)URLS[x.path]=x.signedUrl})}renderGal();renderSlots();renderSheet()}
 function gate(msg,showOut){$("gate").hidden=false;$("loader").classList.add("gone");if(msg)$("gateTxt").textContent=msg;$("gateOut").hidden=!showOut}
