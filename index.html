@@ -145,7 +145,7 @@ img{max-width:100%}
 #bubble .x{position:absolute;right:4px;top:2px;border:0;background:none;font-size:18px;color:#56628a;min-width:32px;min-height:32px}
 </style>
 <button id="bird" aria-label="Twitty Bird. Tap for a joke"><div class="box"><img id="poseImg" src="a/twit/wave.webp" alt="" width="420" height="420"></div></button>
-<div id="bubble" role="status"><button class="x" aria-label="Close">×</button><b>Twitty Bird says</b><span id="say"></span></div>
+<div id="bubble" role="status"><button class="x" aria-label="Close">×</button><b id="sayWho">Twitty Bird says</b><img id="sayImg" alt="" hidden><span id="say"></span></div>
 
 <style>
 #days{background:var(--sun) url(a/brand/waves.webp) repeat;background-size:180px;color:#13204a;padding:30px 0 34px}
@@ -431,10 +431,85 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 #planner .pl-tabs button:focus-visible{outline-offset:-3px}
 #planner #editX input,#planner #editX select,#planner #editX textarea{width:100%}
 @media(max-width:520px){#planner .spa{grid-column:1/-1}#planner .pl-filter{top:95px}#planner .heroX img{top:36%}#planner .heroX h3{font-size:20px}#planner .pl-head{padding-bottom:10px}#planner .barx button{padding:10px}#planner .pl-card b{font-size:21px}}
-</style><section id="planner" hidden aria-label="Planner">
+</style><style>#planner [hidden]{display:none!important}
+#planner .flowBanner{background:linear-gradient(105deg,#a8ece5,#def9ed);padding:22px;border-radius:18px;margin-bottom:16px;color:#102948}
+#planner .flowBanner small{font-weight:800;letter-spacing:1px;font-size:12px;color:#2a5a6e}
+#planner .flowBanner h3{font-size:25px;margin:6px 0 14px;color:#102948}
+#planner .flowActs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#planner .flowFlag{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0;font-weight:700;color:#7a3e05}
+#planner .flowWarn{background:#fff4e0;border:1px solid #f1c27a;border-radius:14px;padding:12px 14px;margin:12px 0;color:#5b3600}
+#planner .flowWarn.info{background:#e9f2ff;border-color:#b5cdf2;color:#173c6e}
+#planner .flowWarn p{margin:6px 0}
+#planner .flowFilters,#planner .flowLine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#planner .flowFilters input{flex:1;min-width:160px;padding:10px;border:1px solid #ccdbea;border-radius:10px}
+#planner .flowFilters button[aria-pressed=true],#planner .tagSw button[aria-pressed=true]{background:#164da2!important;color:#fff!important}
+#planner .flowRow{border:1px solid #d7e1ef;border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+#planner .flowRow.flagged{border-left:5px solid #efa820}
+#planner .flowRow.today{box-shadow:0 0 0 2px #ffd442 inset}
+#planner .flowRow.past{opacity:.72}
+#planner .flowRow.expanded{border-color:#2266b7}
+#planner .flowRow button.flowDate{background:#fff!important;color:#13294e!important;display:grid;width:100%;grid-template-columns:110px 1fr minmax(120px,26%);gap:12px;text-align:left;align-items:center;padding:14px 15px;border-radius:0!important;min-height:64px}
+#planner .flowDate strong{font-size:15px;display:flex;flex-direction:column}
+#planner .flowDate strong small{font-weight:700;color:#5c7290}
+#planner .flowPicks{display:flex;flex-wrap:wrap;gap:5px}
+#planner .fchip{font-size:13px;font-weight:700;background:#eef3fa;color:#203d66;border-radius:999px;padding:4px 10px}
+#planner .fchip.rev{background:#ddf7ec;color:#006c54}
+#planner .fchip.lk{background:#fff0bf;color:#6d4c00}
+#planner .fchip.empty{background:none;color:#8a99b0;font-weight:600}
+#planner .flowMeta{color:#4e6584;text-align:right;line-height:1.35}
+#planner .flowMeta em{display:block;font-style:normal;color:#a8540b;font-weight:800}
+#planner .flowDetail{background:#f6faff;padding:8px 15px 12px;border-top:1px solid #dee7f3}
+#planner .flowLine{border-bottom:1px solid #dee7f3;padding-bottom:8px;margin:8px 0}
+#planner .flowLine>b{min-width:22px;color:#5c7290}
+#planner .flowLine.fx>b{min-width:64px;white-space:nowrap;align-self:center}
+#planner .flowLine>img{width:30px;height:30px}
+#planner .flowLine>span{flex:1;min-width:140px}
+#planner .flowLine small{display:block;color:#556a87}
+#planner .flowOps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#planner .flowOps button{min-height:38px;padding:6px 11px}
+#planner .flowMove{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+#planner .flowMove select{min-height:38px;padding:4px 8px}
+#planner .flowLine.fx label{display:inline-flex;flex-direction:column;gap:3px;font-size:13px}
+#planner .flowLine.fx .grow{flex:1;min-width:200px}
+#planner .flowLine.fx input,#planner .flowLine.fx select{width:100%}
+#planner .flowLine.fx small{flex-basis:100%}
+#planner .flowMore summary{cursor:pointer;font-weight:800;padding:4px 0}
+#planner .flowPhotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#planner .flowPhotos figure{margin:0;position:relative;background:#f6f8fc;border-radius:12px;overflow:hidden}
+#planner .flowPhotos img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#dfe8f3}
+#planner .flowPhotos figcaption{padding:6px 8px;font-size:13px;display:flex;flex-direction:column}
+#planner .flowPhotos figcaption span{color:#556a87}
+#planner .flowPhotos .ffav{position:absolute;top:6px;right:6px;min-height:36px!important;width:36px;padding:0!important;border-radius:50%!important;background:#ffffffe6!important;color:#c97a00!important;font-size:18px!important}
+#planner .flowCheck{display:flex!important;gap:8px;align-items:center;margin:8px 0 12px;color:#203d66!important}
+#planner .flowCheck input{width:22px;height:22px;min-height:0!important}
+#planner .vv{border:1px solid #e1e8f2;border-radius:12px;padding:10px;margin:8px 0;background:#fbfcfe}
+#planner .vv textarea{width:100%}
+#planner .vvo{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+#planner .vvo label{display:inline-flex!important;flex-direction:column;align-items:flex-start!important;gap:3px!important;font-size:12.5px!important}
+#planner .vvo select{min-height:40px;max-width:210px}
+#planner .vv.duo{display:grid;grid-template-columns:150px 1fr 1fr auto;gap:8px;align-items:end}
+#planner .vv.duo label{display:flex!important;flex-direction:column;gap:3px;font-size:12.5px}
+#planner .vv.duo input{width:100%}
+#planner .ln.crd .tagSw{display:inline-flex;gap:4px}
+#planner .ln.crd .tagSw button{min-height:40px;padding:0 10px}
+#planner .ln.crd.tease textarea{border-color:#f0b3c3;background:#fff7f9}
+#planner .cardPrev{display:flex;gap:14px;align-items:flex-start;background:#fff5f8;border:1px solid #f3c5d2;border-radius:16px;padding:14px;margin:10px 0;position:relative}
+#planner .cardPrev img{width:56px;height:56px}
+#planner .cardPrev h4{margin:4px 0;font:700 20px Fredoka,sans-serif;color:#13294e}
+#planner .cardPrev button{position:absolute;top:6px;right:6px}
+.cardActs .dbtn{font-size:15px;min-height:44px;padding:0 16px}
+#pvBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:115;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#102648;color:#fff;font:800 14px Nunito,sans-serif;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 18px #0006;max-width:94vw}
+#pvBar[hidden]{display:none}
+#pvBar button{min-height:40px;border:0;border-radius:999px;background:#ffd442;color:#102648;font:800 14px Nunito,sans-serif;padding:0 14px}
+#bubble img#sayImg{width:46px;height:46px;float:right;margin:-4px -4px 0 6px}
+@media(max-width:680px){#planner .flowRow button.flowDate{grid-template-columns:1fr auto}#planner .flowPicks{grid-row:2;grid-column:1/-1}#planner .flowMeta{grid-area:1/2;text-align:right}#planner .vv.duo{grid-template-columns:1fr}#planner .flowLine>span{min-width:0;flex-basis:calc(100% - 70px)}#planner .vvo select{max-width:100%}#pvBar{top:auto;bottom:10px;border-radius:16px}}
+body.pl:not(.plv) #bubble{display:none}
+</style>
+<div id="pvBar" hidden role="status"><span id="pvTxt"></span><button type="button" id="pvExit">Exit preview</button></div>
+<section id="planner" hidden aria-label="Planner">
   <div class="pl-head"><header class="pl-top"><img src="a/brand/title.webp" alt="Frances in Kòrsou"><div><h2>Trip studio</h2><div class="sub" id="plSub"></div></div></header>
   <nav class="pl-tabs" role="tablist" id="plTabs">
-    <button role="tab" data-tab="ov">Overview</button><button role="tab" data-tab="days">Days</button><button role="tab" data-tab="spots">Spots</button><button role="tab" data-tab="voice">Twitty's lines</button><button role="tab" data-tab="spicy">Spicy</button><button role="tab" data-tab="tools">Settings</button>
+    <button role="tab" data-tab="ov">Overview</button><button role="tab" data-tab="days">Trip calendar</button><button role="tab" data-tab="spots">Activity library</button><button role="tab" data-tab="extras">Little detours</button><button role="tab" data-tab="voice">Dialogue studio</button><button role="tab" data-tab="spicy">Surprise cards</button><button role="tab" data-tab="album">Memories</button><button role="tab" data-tab="tools">Settings</button>
   </nav><div class="footX">Curaçao · January 2027<br>3–20 Jan · 18 days</div></div>
   <div class="pl-body"><div class="barx"><div><small id="modeX">OWNER WORKSPACE</small><h2 id="pageX">Overview</h2></div><div><span id="plSaveSt" class="pl-save"></span> <button id="plBack">View map ↗</button> <button id="addX" class="primary">＋ Add spot</button></div></div>
 <div role="status" hidden id="noticeX"></div>
@@ -449,6 +524,7 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 <label class="full">Planner note<input id="noteX" maxlength="300"></label>
 <small class="full">Notes are hidden in the guest interface but stored in shared trip data.</small>
 <label class="full">Schedule<select id="dayX"></select></label>
+<label class="full" id="replWrap" hidden>That day is full. Replace<select id="replX"></select></label>
 <div class="full shelf"><b>Map position</b><button type="button" id="clearX">Remove pin</button></div>
 <div id="pinBoard" class="full" role="button" tabindex="0" aria-label="Place pin with arrow keys"><img id="pinX" alt=""></div>
 <small class="full">Tap or drag to move the illustrated pin. GPS coordinates below control the Google Maps link separately.</small>
@@ -458,33 +534,38 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 </form></dialog>
 
     <div class="pl-pane" data-pane="ov">
-      <div class="heroX"><img alt="" src="a/map/day-lo.webp"><span>3 – 20 JAN 2027</span><h3>Frances in Kòrsou</h3><button id="manageX" class="primary">Manage spots</button> <button id="calendarX">Calendar</button></div><div class="pl-cards" id="plStats"></div>
+      <div class="flowBanner" id="flowBanner" aria-live="polite"></div><div class="pl-cards" id="plStats"></div>
       <div class="pl-grid2"><div class="pl-box"><h3 id="plTodayH">Today</h3><div id="plToday"></div></div><div class="pl-box"><h3 id="plTomH">Tomorrow</h3><div id="plTom"></div></div></div>
-      <div class="pl-box"><h3>Quick actions</h3><div class="prow"><button id="bonusBtn">+1 spin today</button><button id="undoBtn">Undo last reveal</button><label>Change date (writes to trip) <select id="testDay"></select></label></div><p id="pmsg"></p></div>
+      <div class="pl-box"><h3>Quick actions</h3><div class="prow"><button id="bonusBtn">+1 spin today</button><button id="undoBtn">Undo last reveal</button><label>Preview as Frances on <select id="pvDay"></select></label><button id="pvGo" data-fpreview>Open preview</button></div><p class="pl-hint">The preview is read-only: spins, stamps and edits there are never saved.</p><p id="pmsg"></p></div>
       <div class="pl-grid2"><div class="pl-box"><h3>Queued next</h3><p class="pl-hint">These jump ahead of the plan. Queue from the Spots tab.</p><div id="plQueue"></div></div><div class="pl-box"><h3>Recently revealed</h3><div id="plRecent"></div></div></div>
     </div>
     <div class="pl-pane" data-pane="days" hidden>
-      <div class="pl-box"><h3>Wheel schedule</h3><p class="sub">Each day the wheel lands on these, in order. She only finds out when she spins. Re-roll a day or swap a pick if something's closed or booked out.</p><div class="prow"><button id="rollAll">Re-roll whole trip</button></div></div>
-      <div id="upcoming" class="pl-days"></div>
+      <div id="flowCal" class="flowCal"></div>
+      <details class="flowMore pl-box"><summary>Whole-trip tools</summary><p class="sub">Re-rolling keeps revealed, completed and locked picks. Everything else on future days is drawn again.</p><div class="prow"><button id="rollAll">Re-roll whole trip</button></div></details>
     </div>
     <div class="pl-pane" data-pane="spots" hidden>
       <div class="pl-filter"><input id="spQ" type="search" placeholder="Search spots" aria-label="Search spots"><select id="spCat" aria-label="Type"></select><select id="spSt" aria-label="Status"><option value="">Any status</option><option value="locked">Locked</option><option value="rev">Revealed</option><option value="done">Done</option><option value="off">Skipped</option><option value="q">Queued</option></select></div>
       <p class="pl-hint">Prices are rough guides from Dec 2026. <b>Skip</b> takes a spot out of the wheel and the plan (closed, rained out, not in the mood). Notes are stored with shared trip data.</p>
+      <div id="spotFor"></div>
       <div class="pl-box" id="ptable"></div>
     </div>
+    <div class="pl-pane" data-pane="extras" hidden><div id="flowExtras"></div></div>
     <div class="pl-pane" data-pane="voice" hidden>
-      <div class="pl-box"><h3>Tap jokes</h3><p class="sub">What Twitty says when she taps him. One joke per box, picked at random.</p><div id="jokeList"></div><div class="prow"><button id="jokeAdd">+ Add a joke</button><button id="jokeDef">Load starter jokes</button></div></div>
-      <div class="pl-box"><h3>Moments</h3><p class="sub">What he says at key moments. Put several versions on separate lines and he picks one at random. Choose his pose for each, and press Test to hear it.</p><div id="voiceList"></div></div>
+      <div class="flowFilters" id="vFilter" role="group" aria-label="Dialogue"><button type="button" data-vmode="tap">Tap jokes</button><button type="button" data-vmode="events">Event lines</button><button type="button" data-vmode="duo">Frances &amp; Twitty</button><input type="search" id="vSearch" aria-label="Find a line or trigger" placeholder="Find a line or trigger"></div>
+      <div class="pl-box" data-vbox="tap"><h3>Tap jokes</h3><p class="sub">What Twitty says when she taps him. Each joke plays once before any repeats.</p><div id="jokeList"></div><div class="prow"><button id="jokeAdd">+ Add a joke</button><button id="jokeDef">Load starter jokes</button></div></div>
+      <div class="pl-box" data-vbox="events"><h3>Event lines</h3><p class="sub">Each moment can have several versions. Give a version a speaker, a day, a category or a spot to target it. When it plays, the most specific match wins: <b>spot › day › category › any</b>. Previews only show here and never play anything for Frances.</p><div id="voiceList"></div></div>
+      <div class="pl-box" data-vbox="duo"><h3>Frances &amp; Twitty scenes</h3><p class="sub">The two-person scenes in "Just the two of us". Leave a box empty to keep the original line.</p><div id="duoList"></div></div>
       <div class="pl-bar"><span id="voiceDirty">All saved</span><button id="voiceSave" disabled>Save lines</button></div>
     </div>
     <div class="pl-pane" data-pane="spicy" hidden>
-      <div class="pl-box"><h3>Spicy spins</h3><p class="sub">These fill the wheel's Spicy slice, at most one per day. She only sees one when the wheel lands on it. Empty the list to drop the slice.</p><div id="spicyList"></div><div class="prow"><button id="spicyAdd">+ Add a spicy spin</button></div></div>
-      <div class="pl-bar"><span id="spicyDirty">All saved</span><button id="spicySave" disabled>Save spicy spins</button></div>
+      <div class="pl-box"><h3>Surprise cards</h3><p class="sub">These fill the wheel's heart slice, at most one per day. New cards are <b>Sweet</b>. <b>Teasing</b> cards only appear when you allow them below.</p><label class="flowCheck"><input type="checkbox" id="teaseOn"> Allow teasing cards on the wheel</label><div id="cardPrev" class="cardPrev" hidden></div><div id="spicyList"></div><div class="prow"><button id="spicyAdd">+ Add a card</button></div></div>
+      <div class="pl-box"><h3>Scheduled cards</h3><p class="sub">Swap a card for another unused one, or pass to take it off that day.</p><div id="cardSched"></div></div>
+      <div class="pl-bar"><span id="spicyDirty">All saved</span><button id="spicySave" disabled>Save cards</button></div>
     </div>
+    <div class="pl-pane" data-pane="album" hidden><div id="flowAlbum"></div></div>
     <div class="pl-pane" data-pane="tools" hidden><div class="pl-box"><h3>Trip data</h3><p>Download activities, pin positions and current trip progress. Includes notes and surprises. Photos are stored separately.</p><button id="exportX">Download JSON</button></div>
       <div class="pl-box"><h3>Wheel</h3><div class="prow"><label>Spins per day <select id="perDay"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><p class="pl-hint">Changing this doesn't re-roll the plan. Press "Re-roll whole trip" in Days afterwards.</p></div>
-      <div class="pl-box"><h3>Secret run days</h3><div id="plRuns"></div></div>
-      <div class="pl-box"><h3>Danger zone</h3><p class="sub">Wipes spins, plan, stamps, dance and run cards. Keeps your lines, spicy spins, notes and photos.</p><div class="prow"><button class="warn" id="resetBtn">Reset trip</button></div></div>
+      <div class="pl-box"><h3>Danger zone</h3><p class="sub">Wipes spins, plan, stamps, locks, dance and run cards. Keeps your lines, surprise cards, notes, detour dates and photos. Download a backup first.</p><div class="prow"><label>Type RESET to confirm <input id="resetTxt" autocomplete="off" aria-label="Type RESET to confirm"></label><button class="warn" id="resetBtn" disabled>Reset trip</button></div></div>
     </div>
   </div>
 </section>
@@ -600,33 +681,31 @@ const BAGK="korsou-lines-seen";let BAG={};try{BAG=JSON.parse(localStorage.getIte
 function pickLine(key,list){if(!list.length)return "";if(list.length===1)return list[0];const h=list.map(x=>hsh(x)),have=new Set(h),b=BAG[key]||{};
   const seen=new Set((Array.isArray(b.seen)?b.seen:[]).filter(x=>have.has(x)));let left=h.filter(x=>!seen.has(x));if(!left.length){seen.clear();left=h.slice()}
   let c=left.length>1?left.filter(x=>x!==b.last):left;const pick=c[Math.floor(Math.random()*c.length)];seen.add(pick);
-  BAG[key]={seen:[...seen],last:pick};try{localStorage.setItem(BAGK,JSON.stringify(BAG))}catch(e){}return list[h.indexOf(pick)]}
+  BAG[key]={seen:[...seen],last:pick};if(!previewMode)try{localStorage.setItem(BAGK,JSON.stringify(BAG))}catch(e){}return list[h.indexOf(pick)]}
 let DUO={};
 function duoEl(){const d=$("couple");return d&&typeof d.play==="function"?d:null}
-function duoPlay(k){if(planner)return;const d=duoEl();if(d){d.lines=DUO;d.play(k)}}
+function duoPlay(k){if(planner)return;const d=duoEl();if(d){d.lines=duoLines();d.play(k)}}
 function applyContent(c){c=c&&typeof c==="object"?c:{};const arr=x=>Array.isArray(x)?x:[];
   A.length=0;arr(c.activities).forEach(a=>{if(a&&typeof a.id==="string"&&CAT[a.c])A.push(a)});for(const k of Object.keys(byId))delete byId[k];A.forEach(a=>byId[a.id]=a);
   for(const k of Object.keys(POS))delete POS[k];for(const [k,p] of Object.entries(c.positions||{}))if(Array.isArray(p)&&p.length===2)POS[k]=p;
   JOKES.length=0;JOKES.push(...arr(c.jokes).filter(x=>typeof x==="string"));SPICY0.length=0;SPICY0.push(...arr(c.spicy).filter(x=>typeof x==="string"));
-  ROUTES.length=0;ROUTES.push(...arr(c.routes).filter(x=>typeof x==="string"));while(ROUTES.length<RUNDAYS.length)ROUTES.push("Pick a route together");
+  ROUTES.length=0;ROUTES.push(...arr(c.routes).filter(x=>typeof x==="string"));while(ROUTES.length<RUNDAYS.length)ROUTES.push("Pick a route together");ROUTES0=[...ROUTES];
   for(const k of Object.keys(SAYS))delete SAYS[k];Object.assign(SAYS,c.says||{});
   for(const v of VOICE){const o=(c.voice||{})[v.k];if(o&&typeof o.d==="string")v.d=o.d;if(o&&POSES.includes(o.p))v.p=o.p}
-  DUO=c.duo&&typeof c.duo==="object"?c.duo:{};const dd=$("couple");if(dd)dd.lines=DUO;syncSpicy(null);defaultsX=structuredClone(A.filter(a=>a.c!=="spicy"));coordsX=structuredClone(POS);lastX=null;mountPinsX();cluster()}
-function vline(k,vars){const v=VD[k],o=(S.voice||{})[k]||{};const L=String(o.t||"").split("\n").map(x=>x.trim()).filter(Boolean);let x=L.length?pickLine("v:"+k,L):v.d;for(const n in vars||{})x=x.split("{"+n+"}").join(vars[n]);return x}
-function vpose(k){const o=(S.voice||{})[k];return o&&POSES.includes(o.p)?o.p:VD[k].p}
-function vsay(k,ms,vars){say(vline(k,vars),ms,vpose(k))}
+  DUO=c.duo&&typeof c.duo==="object"?c.duo:{};const dd=$("couple");if(dd)dd.lines=duoLines();syncSpicy(S);defaultsX=structuredClone(A.filter(a=>a.c!=="spicy"));coordsX=structuredClone(POS);lastX=null;mountPinsX();cluster()}
+
 const POS={};
 const byId=Object.fromEntries(A.map(a=>[a.id,a]));
 const SPICY0=[];
 const hsh=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
-function syncSpicy(txt){const L=(txt==null?SPICY0:String(txt).split("\n")).map(x=>x.trim()).filter(Boolean).slice(0,80);for(let i=A.length-1;i>=0;i--)if(A[i].c==="spicy"){delete byId[A[i].id];A.splice(i,1)}const seen=new Set();for(const n of L){const id="sp"+hsh(n);if(seen.has(id))continue;seen.add(id);const it={id,n,c:"spicy",d:"Tonight's spicy spin. The details stay between you two.",p:"",e:0};A.push(it);byId[id]=it}}
+function syncSpicy(st){const L=cardsList(st||{spicy:null});for(let i=A.length-1;i>=0;i--)if(A[i].c==="spicy"){delete byId[A[i].id];A.splice(i,1)}const seen=new Set();for(const c of L.slice(0,120)){if(seen.has(c.id))continue;seen.add(c.id);const it={id:c.id,n:c.t,c:"spicy",tag:c.tag,tease:c.tag==="tease",d:c.tag==="tease"?"Tonight's teasing card. The details stay between you two.":"Tonight's sweet surprise. Just for the two of you.",p:"",e:0};A.push(it);byId[c.id]=it}}
 syncSpicy(null);
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{if(fakeDay!=null)return dkey(tripDay(fakeDay));const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const mapsUrl=a=>`https://www.google.com/maps/search/?api=1&query=${a.la},${a.lo}`;
 const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fresh=()=>({jokes:[],catalog:{},voice:{},off:{},note:{},plan:{},spicy:null,lines:"",log:[],done:{},queue:[],perDay:3,bonus:{},dance:[{},{},{},{}],runs:[{},{},{},{},{}]});
+const fresh=()=>({cards:null,tease:false,locks:{},extras:{},fav:{},duo:{},jokes:[],catalog:{},voice:{},off:{},note:{},plan:{},spicy:null,lines:"",log:[],done:{},queue:[],perDay:3,bonus:{},dance:[{},{},{},{}],runs:[{},{},{},{},{}]});
 let S=fresh(),PH=[],ready=false,local=false,docRef=null,db=null,assets=null,planner=false;
 const CFG=window.KORSOU_CONFIG||{};let sb=null,me="";const URLS={};
 const isOwner=()=>!!me&&!!CFG.owner&&me.toLowerCase()===String(CFG.owner).trim().toLowerCase();
@@ -688,7 +767,7 @@ function pose(p,ms=7000){p=ALIAS[p]||p;if(!POSES.includes(p))p="wave";const b=$(
 function talk(ms){const b=$("bird");b.classList.add("talk");clearTimeout(talkT);talkT=setTimeout(()=>b.classList.remove("talk"),ms)}
 function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!$("dlg").classList.contains("on"))pose("sleep")},75000)}
 $("bird").addEventListener("animationend",e=>{if(e.animationName==="hop")$("bird").classList.remove("hop")});
-function say(t,ms=7000,m){$("say").textContent=t;$("bubble").classList.add("on");pose(m||"happy",ms);talk(Math.min(3200,t.length*50));clearTimeout(sayT);sayT=setTimeout(()=>$("bubble").classList.remove("on"),ms)}
+function say(t,ms=7000,m,who,fp){$("sayWho").textContent=who==="frances"?"Frances says":"Twitty Bird says";const si=$("sayImg");si.hidden=who!=="frances";if(who==="frances")si.src="a/fran/"+(fp||"love")+".webp";$("say").textContent=t;$("bubble").classList.add("on");pose(m||"happy",ms);talk(Math.min(3200,t.length*50));clearTimeout(sayT);sayT=setTimeout(()=>$("bubble").classList.remove("on"),ms)}
 addEventListener("pointerdown",resetIdle,{passive:true});
 const TAPMIX=["cheeky","meh","happy","scheme","cheeky"];
 const jokeItems=()=>{if(Array.isArray(S.jokes)&&S.jokes.length)return S.jokes;const L=(S.lines||"").split("\n").map(x=>x.trim()).filter(Boolean);return (L.length?L:JOKES).map(t=>({t,p:""}))};
@@ -704,10 +783,10 @@ const revealed=()=>new Set(S.log.map(l=>l.id));
 function spinsLeft(){const t=today();return Math.max(0,(+S.perDay||3)+(+S.bonus[t]||0)-S.log.filter(l=>l.at===t).length)}
 function dayLabel(){const i=tripIdx();if(i<0)return `${-i} day${i===-1?"":"s"} to go`;if(i>=TRIPN)return "Trip complete";return `Day ${i+1} of ${TRIPN} · ${WD[tripDay(i).getDay()]} ${tripDay(i).getDate()} Jan`}
 const preTrip=()=>tripIdx()<0&&!planner;
-function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&!O[a.id])}
-async function save(){if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
+function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&!O[a.id]&&!(a.tease&&!S.tease))}
+async function save(){if(previewMode)return;if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
 async function commit(fn,okMsg,m){const prev=JSON.stringify(S);fn();renderAll();try{await save();if(planner)toastX("Changes saved");else if(okMsg)say(okMsg,7000,m||"happy");return true}catch(e){S=norm(JSON.parse(prev));renderAll();if(planner)toastX("Save failed. Changes rolled back.");else vsay("saveFail",7000);return false}}
-function norm(d){const s=fresh();s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object"){syncSpicy(null);return s}s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;syncSpicy(s.spicy);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object")s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")}}if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
+function norm(d){const s=fresh();s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object"){syncSpicy(null);return s}s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);syncSpicy(s);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}s.tease=d.tease===true;if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{})}))};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
 
 // ---------- wheel ----------
 let wRot=0,spinning=false;
@@ -728,10 +807,13 @@ $("goSpin").onclick=async()=>{const cats=availCats();if(preTrip()||spinning||!sp
   spinning=false;renderAll();showResult(target)};
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
 function showResult(a){$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
-  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${POS[a.id]?"Show me on the map":"Nice!"}</button>${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
-  const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000);fran("plotting")}else{vsay("rev_"+a.c,7000);fran(fr)}if(a.c==="beach")duoPlay("beach");
+  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${POS[a.id]?"Show me on the map":"Nice!"}</button>${a.c==="spicy"?`<p class="cardActs"><button class="dbtn alt" id="cSwap">Swap card</button> <button class="dbtn alt" id="cPass">Pass (keep the spin)</button></p>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
+  const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000,null,ctxFor(a));fran("plotting")}else{vsay("rev_"+a.c,7000,null,ctxFor(a));fran(fr)}if(a.c==="beach")duoPlay("beach");
   $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];pose("flying",2200);flyTo(x,y,Math.max(fitS()*3,1.4),1500,()=>{const el=pinEl[a.id];el.classList.add("pop");setTimeout(()=>{el.classList.remove("pop");openSheet(a.id)},900)})}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"})}};
-  const ag=$("again");if(ag)ag.onclick=()=>openWheel()}
+  const ag=$("again");if(ag)ag.onclick=()=>openWheel();
+  const cs=$("cSwap"),cp=$("cPass"),t0=today();
+  if(cs)cs.onclick=async()=>{const nid=cardSwap(t0,a.id);if(!nid)return;const ok=await commit(()=>{const L=S.log;for(let i=L.length-1;i>=0;i--)if(L[i].id===a.id){L[i]={id:nid,at:L[i].at};break}const P=S.plan[t0];if(P){const j=P.indexOf(a.id);if(j>=0)P[j]=nid}});if(ok)showResult(byId[nid])};
+  if(cp)cp.onclick=async()=>{const ok=await commit(()=>{const L=S.log;for(let i=L.length-1;i>=0;i--)if(L[i].id===a.id){L.splice(i,1);break}const P=S.plan[t0];if(P)S.plan[t0]=P.filter(x=>x!==a.id)});if(ok){closeDlg();say("Passed. Your spin is back. I'll pretend I didn't see that.",6000,"meh")}}}
 
 // ---------- sheet ----------
 let sheetId=null,sheetDay=null,thunk=false;
@@ -749,19 +831,19 @@ function renderSheet(){const b=$("sheetBody");
   b.innerHTML=`${dn?`<img class="bigstamp${thunk?" thunk":""}" src="${stampOf(a.c)}" alt="Stamped">`:""}<div class="hd"><img src="${icon(a.c)}" alt=""><div><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3></div></div><p>${esc(a.d)}</p>${planner?`<p class="pr">${esc(a.p)}${a.f?" · "+esc(a.f):""}</p>`:""}
   <div class="acts"><button class="pri ${dn?"ok":""}" id="shDone">${dn?"Stamped ✓":"We did this! Stamp it"}</button>${assets?`<label>+ Photos<input type="file" accept="image/*" multiple id="shUp"></label>`:""}${a.la!=null?`<a href="${mapsUrl(a)}" target="_blank" rel="noopener">Open in Maps</a>`:""}</div>
   <div class="thumbs">${thumbs(a.id)}</div><p id="shMsg" style="font-size:13px"></p>`;thunk=false;
-  $("shDone").onclick=()=>{const was=!!S.done[a.id];if(!was)thunk=true;commit(()=>{if(was)delete S.done[a.id];else S.done[a.id]=true},was?null:vline("stamp"),vpose("stamp"))};
+  $("shDone").onclick=()=>{const was=!!S.done[a.id];if(!was)thunk=true;commit(()=>{if(was)delete S.done[a.id];else S.done[a.id]=true}).then(ok=>{if(ok&&!was&&!planner)vsay("stamp",7000,null,ctxFor(a))})};
   const u=$("shUp");if(u)u.onchange=()=>upload(a.id,u.files,$("shMsg"))}
 
 // ---------- photos ----------
 async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.86))}catch(e){return file}}
-async function upload(act,files,msgEl){if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const ins=await sb.from("photos").insert({id,a:act,path,cap:"",at:Date.now()});if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);vsay("photo",7000);duoPlay("photo")}}
+async function upload(act,files,msgEl){if(previewMode){msgEl&&(msgEl.textContent="Preview mode: photos aren't uploaded.");return}if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const ins=await sb.from("photos").insert({id,a:act,path,cap:"",at:Date.now()});if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);vsay("photo",7000,null,ctxFor(byId[act]));duoPlay("photo")}}
 $("freeUp").onchange=e=>upload("free",e.target.files,$("memStatus"));
 const nameOf=act=>byId[act]?byId[act].n:act.startsWith("dance-")?"Dance night "+(+act.slice(6)+1):act.startsWith("run-")?"Run "+(+act.slice(4)+1):"Trip moment";
 let armedDel=null;
 function renderGal(){const g=$("gal");if(!PH.length){g.innerHTML=`<p class="empty">${assets?"No photos yet. Add the first one!":"No photos yet."}</p>`;return}
   const L=[...PH].sort((a,b)=>b.at-a.at);g.innerHTML=L.map((p,i)=>`<figure class="pol" style="--r:${((i*37)%9-4)}deg"><a href="${blob(p.asset)}" target="_blank" rel="noopener"><img class="ph" src="${blob(p.asset)}" alt="${esc(p.cap||nameOf(p.a))}" loading="lazy"></a><img class="fr" src="a/cards/polaroid.webp" alt=""><figcaption><small>${esc(nameOf(p.a))}</small>${assets?`<input data-cap="${esc(p.id)}" value="${esc(p.cap||"")}" placeholder="Write a caption" aria-label="Caption">`:p.cap?`<span>${esc(p.cap)}</span>`:""}</figcaption>${assets?`<button class="rm" data-rm="${esc(p.id)}">${armedDel===p.id?"Tap again to delete":"×"}</button>`:""}</figure>`).join("")}
-$("gal").addEventListener("change",async e=>{const id=e.target.dataset.cap;if(!id)return;try{await sb.from("photos").update({cap:e.target.value.slice(0,200)}).eq("id",id)}catch(err){}});
-$("gal").addEventListener("click",async e=>{const id=e.target.dataset.rm;if(!id)return;if(armedDel!==id){armedDel=id;renderGal();setTimeout(()=>{if(armedDel===id){armedDel=null;renderGal()}},4000);return}armedDel=null;const p=PH.find(x=>x.id===id);try{await sb.from("photos").delete().eq("id",id);if(p)await sb.storage.from("photos").remove([p.asset]);loadPhotos()}catch(err){}});
+$("gal").addEventListener("change",async e=>{const id=e.target.dataset.cap;if(!id||previewMode)return;try{await sb.from("photos").update({cap:e.target.value.slice(0,200)}).eq("id",id)}catch(err){}});
+$("gal").addEventListener("click",async e=>{const id=e.target.dataset.rm;if(!id||previewMode)return;if(armedDel!==id){armedDel=id;renderGal();setTimeout(()=>{if(armedDel===id){armedDel=null;renderGal()}},4000);return}armedDel=null;const p=PH.find(x=>x.id===id);try{await sb.from("photos").delete().eq("id",id);if(p)await sb.storage.from("photos").remove([p.asset]);loadPhotos()}catch(err){}});
 
 // ---------- sections ----------
 function renderLists(){const rev=S.log.map(l=>byId[l.id]).filter(a=>a.c!=="fam");
@@ -782,16 +864,14 @@ function renderDays(){const ti=tripIdx();const open=new Set();const html=Array.f
 $("dPrev").onclick=()=>$("dayList").scrollBy({left:-330,behavior:"smooth"});$("dNext").onclick=()=>$("dayList").scrollBy({left:330,behavior:"smooth"});
 
 // ---------- pre-roll ----------
-function unusedPool(skip){const used=new Set(S.log.map(l=>l.id));for(const k in S.plan)if(k!==skip)S.plan[k].forEach(i=>used.add(i));S.queue.forEach(i=>used.add(i));const O=S.off||{};return A.filter(a=>!used.has(a.id)&&!a.rare&&!O[a.id])}
+function unusedPool(skip){const used=new Set(S.log.map(l=>l.id));for(const k in S.plan)if(k!==skip)S.plan[k].forEach(i=>used.add(i));S.queue.forEach(i=>used.add(i));const O=S.off||{};return A.filter(a=>!used.has(a.id)&&!a.rare&&!O[a.id]&&!(a.tease&&!S.tease))}
 function rollDay(k,keep){const n=Math.max(+S.perDay||3,keep.length);const P=unusedPool(k).filter(a=>!keep.includes(a.id));const pick=[...keep];let tries=0;
   while(pick.length<n&&P.length&&tries<300){tries++;const a=P[Math.floor(Math.random()*P.length)];const cs=pick.map(i=>byId[i]);if(a.c==="spicy"&&cs.some(x=>x.c==="spicy"))continue;if(a.e>=40&&cs.some(x=>x.e>=40))continue;if(tries<120&&cs.some(x=>x.c===a.c))continue;pick.push(a.id);P.splice(P.indexOf(a),1)}return pick}
 const planDays=()=>{const st=Math.max(0,tripIdx());return Array.from({length:TRIPN},(_,i)=>i).filter(i=>i>=st)};
-function rollTrip(){const R=revealed();const keep={};for(const k in S.plan)keep[k]=S.plan[k].filter(i=>R.has(i));S.plan={};for(const i of planDays()){const k=dkey(tripDay(i));S.plan[k]=keep[k]||[]}for(const i of planDays()){const k=dkey(tripDay(i));S.plan[k]=rollDay(k,S.plan[k])}
-  if(!R.has("casino")&&!S.off.casino&&!S.queue.includes("casino")&&Math.random()<.6){const ds=planDays().filter(i=>i>0&&!S.plan[dkey(tripDay(i))].some(id=>byId[id].e>=40||R.has(id)));if(ds.length){const k=dkey(tripDay(ds[Math.floor(Math.random()*ds.length)]));const L=S.plan[k];let j=L.findIndex(i=>byId[i].c==="night");if(j<0)j=L.length-1;if(j>=0)L[j]="casino";else L.push("casino")}}}
-function swapPick(k,j){const cur=byId[S.plan[k][j]];const P=unusedPool(k).filter(a=>!S.plan[k].includes(a.id));let c=P.filter(a=>a.c===cur.c);if(!c.length)c=P;if(c.length)S.plan[k][j]=c[Math.floor(Math.random()*c.length)].id}
+function rollTrip(){const R=revealed();const keep={};for(const k in S.plan)keep[k]=S.plan[k].filter(i=>R.has(i)||isLocked(i)||S.done[i]);S.plan={};for(const i of planDays()){const k=dkey(tripDay(i));S.plan[k]=keep[k]||[]}for(const i of planDays()){const k=dkey(tripDay(i));S.plan[k]=rollDay(k,S.plan[k])}
+  if(!R.has("casino")&&!S.off.casino&&!S.queue.includes("casino")&&Math.random()<.6){const ds=planDays().filter(i=>i>0&&!S.plan[dkey(tripDay(i))].some(id=>byId[id].e>=40||R.has(id)||isLocked(id)));if(ds.length){const k=dkey(tripDay(ds[Math.floor(Math.random()*ds.length)]));const L=S.plan[k],free=j=>j>=0&&!R.has(L[j])&&!isLocked(L[j]);let j=L.findIndex((i,x)=>byId[i].c==="night"&&free(x));if(j<0){j=L.length-1;while(j>=0&&!free(j))j--}if(j>=0)L[j]="casino";else if(L.length<S.perDay)L.push("casino")}}}
+function swapPick(k,j){if(isLocked(S.plan[k][j])||revealed().has(S.plan[k][j]))return;const cur=byId[S.plan[k][j]];const P=unusedPool(k).filter(a=>!S.plan[k].includes(a.id));let c=P.filter(a=>a.c===cur.c);if(!c.length)c=P;if(c.length)S.plan[k][j]=c[Math.floor(Math.random()*c.length)].id}
 const pastDay=i=>i<tripIdx();
-function renderUpcoming(){const R=revealed(),ti=tripIdx();$("upcoming").innerHTML=planDays().map(i=>{const d=tripDay(i),k=dkey(d),L=(S.plan[k]||[]).filter(id=>byId[id]),run=RUNDAYS.indexOf(i);const tag=i===ti?" · Today":i===ti+1?" · Tomorrow":"";const cost=L.reduce((s,id)=>s+(byId[id].e||0),0);
-  return `<div class="upd${i===ti||i===ti+1?" soon":""}${i<ti?" past":""}"><div class="uph"><b>${WD[d.getDay()]} ${d.getDate()} Jan</b><span>Day ${i+1}${tag}${cost?` · ~$${cost}`:""}</span><button data-roll="${k}">Re-roll</button></div>${L.map((id,j)=>{const a=byId[id];return `<div class="upi"><img src="${icon(a.c)}" alt=""><span><button class="quickX" data-quick="${a.id}">${esc(a.n)}</button><small>${esc(CAT[a.c][0])}${a.p?" · "+esc(a.p):""}</small></span>${R.has(id)?`<em>${S.done[id]?"Done":"Revealed"}</em>`:`<button data-swap="${k}|${j}">Swap</button>`}</div>`}).join("")||`<p class="pl-empty">Nothing planned.</p>`}${run>=0?`<p class="urun">Run day: ${esc(ROUTES[run])}</p>`:""}</div>`}).join("")}
 let autoRolled=false,plTab="ov";try{plTab=localStorage.getItem("korsou-pltab")||"ov"}catch(e){}
 let defaultsX=[],coordsX={}
 let lastX='',editId='',xy=null,noticeTimer,baseline=''
@@ -824,10 +904,10 @@ function catalogX(data){
  return clean
 }
 $('planner').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(b)editX(b.dataset.quick)})
-const tabsX={ov:'Overview',days:'Trip calendar',spots:'Activity library',voice:'Twitty’s lines',spicy:'Spicy spins',tools:'Settings'}
+const tabsX={ov:'Overview',days:'Trip calendar',spots:'Activity library',extras:'Little detours',voice:'Dialogue studio',spicy:'Surprise cards',album:'Memories',tools:'Settings'}
 if(!Object.hasOwn(tabsX,plTab))plTab='ov'
-const pathsX=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 6h18v15H3z M7 3v5m10-5v5M3 11h18','M12 22Q0 10 6 5a8 8 0 0 1 12 0Q24 10 12 22 M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0','M3 4h18v13H10l-6 4z M7 9h10m-10 4h5','M12 21C-10 6 6 -2 12 7C18 -2 34 6 12 21Z','M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 4v4h4V4zM15 10v4h4v-4zM6 16v4h4v-4z']
-document.querySelectorAll('#plTabs button').forEach((b,i)=>b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="'+pathsX[i]+'"/></svg>'+tabsX[b.dataset.tab])
+const pathsX={ov:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',days:'M3 6h18v15H3z M7 3v5m10-5v5M3 11h18',spots:'M12 22Q0 10 6 5a8 8 0 0 1 12 0Q24 10 12 22 M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0',extras:'M4 20c3 0 4-4 7-4s3 3 6 3 M5 9a2 2 0 1 0 0.1 0 M17 4l3 3-3 3 M20 7h-7c-2 0-3 1-3 3',voice:'M3 4h18v13H10l-6 4z M7 9h10m-10 4h5',spicy:'M12 21C-10 6 6 -2 12 7C18 -2 34 6 12 21Z',album:'M3 5h18v14H3z M3 15l5-5 4 4 3-3 6 6 M15 9h.01',tools:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 4v4h4V4zM15 10v4h4v-4zM6 16v4h4v-4z'}
+document.querySelectorAll('#plTabs button').forEach(b=>b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+pathsX[b.dataset.tab]+'"/></svg>'+tabsX[b.dataset.tab])
 $('catX').innerHTML=WHEEL.slice(0,7).map(c=>'<option value="'+c+'">'+CAT[c][0]+'</option>').join('')
 function paintX(){
  const pin=$('pinX');pin.hidden=!xy;pin.src=pinOf($('catX').value)
@@ -840,19 +920,23 @@ $('pinBoard').onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefaul
 $('catX').onchange=paintX
 $('clearX').onclick=()=>{xy=null;paintX()}
 function signatureX(id){return JSON.stringify([byId[id],S.note[id],Object.keys(S.plan).filter(k=>S.plan[k].includes(id)),S.off[id],revealed().has(id)])}
-function editX(id){
+function editX(id,ret,preDay){
  if(!ready||!isOwner())return
+ FLOW.ret=ret==null?(FLOW.ret??null):ret
  const a=byId[id]||{n:'',c:'eat',e:0}
  if(a.c==='spicy'){setTab('spicy');return}
  editId=id;baseline=signatureX(id);xy=POS[id]?.slice()||null
  $('formX').textContent=id?'Edit spot':'Add spot'
  for(const [k,v] of Object.entries({name:a.n,cat:a.c,desc:a.d,price:a.p,cost:a.e,lat:a.la,lon:a.lo,note:S.note[id]}))$(k+'X').value=v??''
  $('dayX').innerHTML='<option value="">Unscheduled</option>'+Array.from({length:TRIPN},(_,i)=>{const d=tripDay(i);return '<option value="'+dkey(d)+'">'+WD[d.getDay()]+' '+d.getDate()+' Jan</option>'}).join('')
- $('dayX').value=Object.keys(S.plan).find(k=>S.plan[k].includes(id))||''
+ $('dayX').value=preDay||Object.keys(S.plan).find(k=>S.plan[k].includes(id))||'';fillRepl()
  $('dayX').disabled=!!S.off[id]||revealed().has(id)
  const custom=/^spot/.test(id),edited=!custom&&!!S.catalog[id];$('delX').hidden=!(custom||edited);$('delX').textContent=custom?'Delete spot':'Restore original';armDel=false
  $('errorX').textContent='';paintX();$('editX').showModal();$('editX').scrollTop=0
 }
+function fillRepl(){const day=$('dayX').value,id=editId,L=S.plan[day]||[],R=revealed();const full=day&&!$('dayX').disabled&&!L.includes(id)&&L.length>=S.perDay;$('replWrap').hidden=!full;if(full){const o=L.map((x,j)=>R.has(x)||isLocked(x)?'':'<option value="'+j+'">'+esc(byId[x]?.n||x)+'</option>').join('');$('replX').innerHTML='<option value="">Choose the pick to replace</option>'+o}}
+$('dayX').addEventListener('change',fillRepl)
+$('editX').addEventListener('close',()=>{const r=FLOW.ret;FLOW.ret=null;if(r!=null&&r>=0&&planner){FLOW.day=r;FLOW.filter='all';setTab('days')}})
 $('cancelX').onclick=()=>$('editX').close()
 let armDel=false
 $('delX').onclick=async()=>{
@@ -865,7 +949,7 @@ $('delX').onclick=async()=>{
   if(custom){for(const k in S.plan)S.plan[k]=S.plan[k].filter(x=>x!==id);S.queue=S.queue.filter(x=>x!==id);delete S.note[id];delete S.off[id];delete S.done[id]}})
  if(ok){$('editX').close();toastX((custom?'Deleted · ':'Restored · ')+name)}}
 $('addX').onclick=()=>editX('')
-$('ptable').addEventListener('click',e=>{const id=e.target.closest('[data-edit]')?.dataset.edit;if(id)editX(id)})
+$('ptable').addEventListener('click',e=>{const id=e.target.closest('[data-edit]')?.dataset.edit;if(id){if(byId[id]?.c==='spicy'){setTab('spicy');return}editX(id,FLOW.spotFor?keyIdx(FLOW.spotFor):null)}})
 $('editForm').onsubmit=async e=>{
  e.preventDefault();if(!isOwner()||!ready)return
  const v=k=>$(k+'X').value.trim(),err=t=>$('errorX').textContent=t
@@ -875,7 +959,7 @@ $('editForm').onsubmit=async e=>{
  const id=editId||'spot'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),day=v('day')
  const a={n:v('name'),c:v('cat'),p:v('price'),d:v('desc'),e:+v('cost'),xy,la:v('lat')?+v('lat'):null,lo:v('lon')?+v('lon'):null}
  let bumped=''
- if(day&&!$('dayX').disabled&&!S.plan[day]?.includes(id)&&(S.plan[day]||[]).length>=S.perDay){const R=revealed(),L=S.plan[day];let j=L.length-1;while(j>=0&&R.has(L[j]))j--;if(j<0)return err('Everything on that day is already revealed. Choose another day.');bumped=L[j]}
+ if(day&&!$('dayX').disabled&&!S.plan[day]?.includes(id)&&(S.plan[day]||[]).length>=S.perDay){if(!$('replX').options.length||$('replX').options.length<2)return err('Everything on that day is revealed or locked. Choose another day.');if($('replX').value==='')return err('That day is full. Choose which pick to replace, or pick another day.');bumped=S.plan[day][+$('replX').value]}
  $('saveX').disabled=true
  const ok=await commit(()=>{
  S.catalog=catalogX({...S.catalog,[id]:a})
@@ -886,8 +970,6 @@ $('editForm').onsubmit=async e=>{
  $('saveX').disabled=false
  if(ok){$('editX').close();toastX('Saved · '+a.n+(bumped&&byId[bumped]?' (replaced '+byId[bumped].n+' that day)':''))}else err('Save failed. Check connection and retry.')
 }
-$('manageX').onclick=()=>setTab('spots')
-$('calendarX').onclick=()=>setTab('days')
 $('exportX').onclick=()=>{
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state:S,activities:A,positions:POS},null,2)],{type:'application/json'}));a.download='korsou-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
@@ -895,7 +977,6 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.st
 function setTab(t){$("planner").scrollTop=0;plTab=t;try{localStorage.setItem("korsou-pltab",t)}catch(e){}document.querySelectorAll("#plTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));document.querySelectorAll(".pl-pane").forEach(p=>p.hidden=p.dataset.pane!==t);renderPlanner()}
 $("plTabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b){setTab(b.dataset.tab);$("planner").scrollTop=0}});
 $("plBack").onclick=()=>{if(dirtyV||dirtyS){if(!confirm("You have unsaved lines. Leave anyway?"))return}history.replaceState(null,"",location.pathname+location.search);renderAll()};
-$("testDay").innerHTML=`<option value="">Real date</option>`+Array.from({length:TRIPN},(_,i)=>`<option value="${i}">Day ${i+1} (${tripDay(i).getDate()} Jan)</option>`).join("");
 $("spCat").innerHTML=`<option value="">All types</option>`+WHEEL.map(c=>`<option value="${c}">${esc(CAT[c][0])}</option>`).join("");
 const itemRow=(a,extra)=>`<div class="pl-it"><img src="${icon(a.c)}" alt=""><span><button class="quickX" data-quick="${a.id}">${esc(a.n)}</button><small>${esc(CAT[a.c][0])}${a.p?" · "+esc(a.p):""}</small></span>${extra||""}</div>`;
 function dayList(i){if(i<0||i>=TRIPN)return `<p class="pl-empty">Trip's over.</p>`;const R=revealed(),k=dkey(tripDay(i)),L=(S.plan[k]||[]).filter(id=>byId[id]);const run=RUNDAYS.indexOf(i);
@@ -906,32 +987,43 @@ function renderOverview(){const RS=revealed(),ti=tripIdx();const paid=A.filter(a
   $("plToday").innerHTML=dayList(base);$("plTom").innerHTML=dayList(base+1);
   const Q=S.queue.filter(id=>byId[id]&&!RS.has(id));$("plQueue").innerHTML=Q.map((id,i)=>itemRow(byId[id],`<span class="chip q">#${i+1}</span><button data-uq="${id}">Remove</button>`)).join("")||`<p class="pl-empty">Nothing queued.</p>`;
   const rec=[...S.log].reverse().slice(0,6);$("plRecent").innerHTML=rec.map(l=>{const d=l.at.split("-");return itemRow(byId[l.id],`<span class="chip ${S.done[l.id]?"done":"rev"}">${+d[2]} Jan</span>`)}).join("")||`<p class="pl-empty">Nothing yet. She hasn't spun.</p>`;
-  $("testDay").value=fakeDay==null?"":String(fakeDay)}
+  flowOverview()}
 function renderSpots(){const f=document.activeElement;if(f&&f.closest&&f.closest("#ptable")&&f.tagName==="INPUT")return;const RS=revealed(),q=$("spQ").value.trim().toLowerCase(),c=$("spCat").value,st=$("spSt").value;
   const L=A.filter(a=>{const s=S.off[a.id]?"off":S.done[a.id]?"done":RS.has(a.id)?"rev":"locked";if(c&&a.c!==c)return false;if(st==="q"?!S.queue.includes(a.id):st&&s!==st)return false;return !q||(a.n+" "+(a.p||"")+" "+(S.note[a.id]||"")).toLowerCase().includes(q)});
   $("ptable").innerHTML=L.map(a=>{const off=!!S.off[a.id],rev=RS.has(a.id),qi=S.queue.indexOf(a.id);const chip=off?`<span class="chip off">Skipped</span>`:S.done[a.id]?`<span class="chip done">Done</span>`:rev?`<span class="chip rev">Revealed</span>`:`<span class="chip">Locked</span>`;
-    return `<div class="sp${off?" isoff":""}"><img src="${icon(a.c)}" alt=""><div class="spm"><b>${esc(a.n)}</b> ${chip}<small>${esc(CAT[a.c][0])}${a.p?" · "+esc(a.p):""}</small>${a.f?`<span class="flag">${esc(a.f)}</span>`:""}</div><div class="spa">${rev||off?"":`<button data-q="${a.id}" class="${qi>=0?"on":""}">${qi>=0?"Queued #"+(qi+1):"Queue next"}</button>`}${rev?"":`<button data-off="${a.id}">${off?"Bring back":"Skip"}</button>`}${a.la!=null?`<a href="${mapsUrl(a)}" target="_blank" rel="noopener">Maps</a>`:""}<button class="primary" data-edit="${a.id}">${a.c==="spicy"?"Edit list":"Edit"}</button></div></div>`}).join("")||`<p class="pl-empty">No spots match.</p>`}
+    return `<div class="sp${off?" isoff":""}"><img src="${icon(a.c)}" alt=""><div class="spm"><b>${esc(a.n)}</b> ${chip}<small>${esc(CAT[a.c][0])}${a.p?" · "+esc(a.p):""}</small>${a.f?`<span class="flag">${esc(a.f)}</span>`:""}</div><div class="spa">${rev||off?"":`<button data-q="${a.id}" class="${qi>=0?"on":""}">${qi>=0?"Queued #"+(qi+1):"Queue next"}</button>`}${rev?"":`<button data-off="${a.id}">${off?"Bring back":"Skip"}</button>`}${a.la!=null?`<a href="${mapsUrl(a)}" target="_blank" rel="noopener">Maps</a>`:""}<button class="primary" data-edit="${a.id}">${a.c==="spicy"?"Edit cards":"Edit"}</button>${flowSpotBtn(a)}</div></div>`}).join("")||`<p class="pl-empty">No spots match.</p>`;const k=FLOW.spotFor;$("spotFor").innerHTML=k?`<div class="flowWarn info"><b>Adding to ${esc(dayName(keyIdx(k)))}</b><p>${(S.plan[k]||[]).length}/${S.perDay} picks planned. ${(S.plan[k]||[]).length>=S.perDay?"The day is full, so adding asks which pick to replace.":"Choose a spot below."}</p><button type="button" data-fspotdone>Back to ${esc(dayName(keyIdx(k)))}</button></div>`:""}
 // ----- line editors (drafts so live updates don't wipe your typing) -----
 let dJ=null,dV=null,dSp=null,dirtyV=false,dirtyS=false;
-function loadDrafts(force){if(force||!dirtyV){dJ=jokeItems().map(j=>({t:j.t,p:j.p||""}));dV={};for(const v of VOICE){const o=S.voice[v.k];dV[v.k]={t:o&&o.t.trim()?o.t:v.d,p:o&&POSES.includes(o.p)?o.p:v.p}}}if(force||!dirtyS)dSp=(S.spicy==null?SPICY0:S.spicy.split("\n")).map(x=>x.trim()).filter(Boolean)}
+let dDuo=null;
+function loadDrafts(force){if(force||!dirtyV){dJ=jokeItems().map(j=>({t:j.t,p:j.p||""}));dV={};for(const v of VOICE)dV[v.k]={vs:vVariants(v.k).map(x=>({t:x.t,p:x.p||v.p,sp:x.sp||"twitty",day:x.day||"",cat:x.cat||"",act:x.act||""}))};dDuo={};for(const k in DUOK)dDuo[k]={twitty:S.duo?.[k]?.twitty||"",frances:S.duo?.[k]?.frances||""}}if(force||!dirtyS)dSp=cardsList().map(c=>({...c}))}
 function markV(on){dirtyV=on;$("voiceDirty").textContent=on?"Unsaved changes":"All saved";$("voiceDirty").className=on?"dirty":"";$("voiceSave").disabled=!on;plSaveSt()}
 function markS(on){dirtyS=on;$("spicyDirty").textContent=on?"Unsaved changes":"All saved";$("spicyDirty").className=on?"dirty":"";$("spicySave").disabled=!on;plSaveSt()}
 function plSaveSt(){const d=dirtyV||dirtyS;$("plSaveSt").textContent=d?"Unsaved":"";$("plSaveSt").className="pl-save"+(d?" dirty":"")}
 const fitAll=sel=>document.querySelectorAll(sel+" textarea").forEach(fit);function fit(el){el.style.height="auto";el.style.height=el.scrollHeight+2+"px"}
 const rowsFor=s=>Math.min(6,Math.max(2,Math.ceil(s.length/48)));
-function renderJokes(){$("jokeList").innerHTML=dJ.map((x,i)=>`<div class="ln"><span class="n">${i+1}</span><textarea data-j="${i}" rows="1" aria-label="Joke ${i+1}">${esc(x.t)}</textarea>${pkBtn("j:"+i,x.p,true)}<button data-jt="${i}" aria-label="Test joke ${i+1}">▶</button><button data-jd="${i}" aria-label="Delete joke ${i+1}">✕</button></div>`).join("")||`<p class="pl-empty">No jokes. He'll use the starter ones.</p>`;fitAll("#jokeList")}
+function renderJokes(){setTimeout(vFilter);$("jokeList").innerHTML=dJ.map((x,i)=>`<div class="ln"><span class="n">${i+1}</span><textarea data-j="${i}" rows="1" aria-label="Joke ${i+1}">${esc(x.t)}</textarea>${pkBtn("j:"+i,x.p,true)}<button data-jt="${i}" aria-label="Test joke ${i+1}">▶</button><button data-jd="${i}" aria-label="Delete joke ${i+1}">✕</button></div>`).join("")||`<p class="pl-empty">No jokes. He'll use the starter ones.</p>`;fitAll("#jokeList")}
 const PLAB={wave:"Waving",happy:"Happy",nervous:"Nervous",love:"In love",cry:"Crying",meh:"Meh",scheme:"Scheming",search:"Searching",wow:"Wow",angry:"Angry",sleep:"Sleepy",cool:"Cool",spicy:"Spicy",camera:"Camera",flying:"Flying",pointing:"Pointing",running:"Running",salsa:"Salsa",snorkel:"Snorkel",map:"Reading map",facepalm:"Facepalm",megaphone:"Shouting",sob:"Sobbing",phone:"On the phone",leaving:"Leaving",shades:"Shades down"};
 const twImg=p=>"a/twit/"+p+".webp";
 const pkBtn=(key,p,allowRandom)=>`<button type="button" class="pk" data-pk="${key}" aria-label="Emote: ${esc(p?PLAB[p]:"Random")}. Change">${p?`<img src="${twImg(p)}" alt="" loading="lazy">`:`<span class="pkr">?</span>`}<span>${esc(p?PLAB[p]:"Random")}</span></button>`;
 let pkKey=null;
-function openPk(btn){const k=btn.dataset.pk,joke=k.startsWith("j:"),cur=joke?dJ[+k.slice(2)].p:dV[k.slice(2)].p;pkKey=k;const pop=$("pkPop");
+function pkCur(k){if(k.startsWith("j:"))return dJ[+k.slice(2)].p;const [,m,i]=k.split(":");return dV[m].vs[+i].p}
+function openPk(btn){const k=btn.dataset.pk,joke=k.startsWith("j:"),cur=pkCur(k);pkKey=k;const pop=$("pkPop");
   pop.innerHTML=`<div class="pkh"><b>Pick his emote</b><button type="button" data-pkx aria-label="Close">×</button></div><div class="pkg">${joke?`<button type="button" data-pp="" class="${cur?"":"on"}"><span class="pkr">?</span><small>Random</small></button>`:""}${POSES.map(p=>`<button type="button" data-pp="${p}" class="${p===cur?"on":""}"><img src="${twImg(p)}" alt="" loading="lazy"><small>${PLAB[p]}</small></button>`).join("")}</div>`;
   pop.hidden=false;const r=btn.getBoundingClientRect(),w=Math.min(420,innerWidth-16);pop.style.width=w+"px";pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+"px";const below=r.bottom+8,h=pop.offsetHeight;pop.style.top=(below+h>innerHeight-8?Math.max(8,r.top-h-8):below)+"px";pop.querySelector(".on")?.focus()}
 function closePk(){$("pkPop").hidden=true;pkKey=null}
-function setPose(p){const k=pkKey;if(!k)return;if(k.startsWith("j:")){dJ[+k.slice(2)].p=p;renderJokes()}else{dV[k.slice(2)].p=p||VD[k.slice(2)].p;renderVoice()}markV(true);closePk();const L=k.startsWith("j:")?dJ[+k.slice(2)].t:VD[k.slice(2)]&&dV[k.slice(2)].t.split("\n")[0];if(p&&L)say(L.split("{route}").join(ROUTES[0]),4500,p);else if(p)pose(p,4500)}
-function renderVoice(){const open=new Set([...document.querySelectorAll("#voiceList details[open]")].map(d=>d.dataset.k));$("voiceList").innerHTML=VOICE.map(v=>{const o=dV[v.k],n=o.t.split("\n").filter(x=>x.trim()).length,custom=o.t.trim()!==v.d||o.p!==v.p;
-  return `<details class="vc" data-k="${v.k}"${open.has(v.k)?" open":""}><summary><img src="a/twit/${o.p}.webp" alt="" loading="lazy"><span><b>${esc(v.l)}</b><small>${esc(v.w)} · ${n} version${n===1?"":"s"}${custom?" · edited":""}</small></span></summary><div class="vbody"><textarea data-v="${v.k}" rows="2" aria-label="${esc(v.l)} lines">${esc(o.t)}</textarea><div class="prow"><span class="pkl">Emote</span>${pkBtn("v:"+v.k,o.p)}<button data-vt="${v.k}">▶ Test</button>${custom?`<button data-vr="${v.k}">Use default</button>`:""}</div></div></details>`}).join("");fitAll("#voiceList")}
-function renderSpicyEd(){$("spicyList").innerHTML=dSp.map((x,i)=>`<div class="ln"><span class="n">${i+1}</span><textarea data-s="${i}" rows="1" aria-label="Spicy spin ${i+1}">${esc(x)}</textarea><button data-sd="${i}" aria-label="Delete spicy spin ${i+1}">✕</button></div>`).join("")||`<p class="pl-empty">Empty. The Spicy slice is off.</p>`;fitAll("#spicyList")}
+function setPose(p){const k=pkKey;if(!k)return;let L="";if(k.startsWith("j:")){dJ[+k.slice(2)].p=p;L=dJ[+k.slice(2)].t;renderJokes()}else{const [,m,i]=k.split(":"),x=dV[m].vs[+i];x.p=p||VD[m].p;L=x.t;renderVoice()}markV(true);closePk();if(p&&L)say(L.split("{route}").join(ROUTES[0]),4500,p);else if(p)pose(p,4500)}
+const vIsDefault=k=>{const vs=dV[k].vs,v=VD[k];return vs.length===1&&vs[0].t.trim()===v.d&&vs[0].p===v.p&&vs[0].sp==="twitty"&&!vs[0].day&&!vs[0].cat&&!vs[0].act};
+const actOpts=sel=>'<option value="">Any spot</option>'+A.filter(a=>a.c!=="spicy").slice().sort((a,b)=>a.n.localeCompare(b.n)).map(a=>`<option value="${esc(a.id)}"${a.id===sel?" selected":""}>${esc(a.n)}</option>`).join("");
+const dayOpts=sel=>'<option value="">Any day</option>'+tripKeys().map((k,i)=>`<option value="${k}"${k===sel?" selected":""}>${dayName(i)}</option>`).join("");
+const catOpts=sel=>'<option value="">Any category</option>'+WHEEL.map(c=>`<option value="${c}"${c===sel?" selected":""}>${esc(CAT[c][0])}</option>`).join("");
+function renderVoice(){const open=new Set([...document.querySelectorAll("#voiceList details[open]")].map(d=>d.dataset.k));$("voiceList").innerHTML=VOICE.map(v=>{const vs=dV[v.k].vs,custom=!vIsDefault(v.k),tg=vs.filter(x=>x.day||x.cat||x.act).length,fr=vs.filter(x=>x.sp==="frances").length;
+  return `<details class="vc" data-k="${v.k}"${open.has(v.k)?" open":""}><summary><img src="${vs[0]?.sp==="frances"?"a/fran/"+(FRAN.includes(vs[0].p)?vs[0].p:"love")+".webp":"a/twit/"+(POSES.includes(vs[0]?.p)?vs[0].p:v.p)+".webp"}" alt="" loading="lazy"><span><b>${esc(v.l)}</b><small>${esc(v.w)} · ${vs.length} version${vs.length===1?"":"s"}${tg?" · "+tg+" targeted":""}${fr?" · "+fr+" by Frances":""}${custom?" · edited":""}</small></span></summary><div class="vbody">${vs.map((x,i)=>`<div class="vv" data-vk="${v.k}" data-vi="${i}"><textarea data-vtx rows="2" aria-label="${esc(v.l)} version ${i+1}">${esc(x.t)}</textarea><div class="vvo"><label>Speaker <select data-vsp><option value="twitty"${x.sp!=="frances"?" selected":""}>Twitty</option><option value="frances"${x.sp==="frances"?" selected":""}>Frances</option></select></label>${x.sp==="frances"?`<label>Frances <select data-vfp>${FRAN.map(p=>`<option${p===x.p?" selected":""}>${p}</option>`).join("")}</select></label>`:pkBtn("v:"+v.k+":"+i,POSES.includes(x.p)?x.p:v.p)}<label>Day <select data-vday>${dayOpts(x.day)}</select></label><label>Category <select data-vcat>${catOpts(x.cat)}</select></label><label>Spot <select data-vact>${actOpts(x.act)}</select></label><button type="button" data-vprev>▶ Preview</button>${vs.length>1?`<button type="button" data-vdel aria-label="Delete version ${i+1}">✕</button>`:""}</div></div>`).join("")}<div class="prow"><button type="button" data-vadd="${v.k}">+ Add version</button>${custom?`<button type="button" data-vr="${v.k}">Use default</button>`:""}</div></div></details>`}).join("");fitAll("#voiceList");vFilter()}
+function renderDuo(){$("duoList").innerHTML=Object.entries(DUOK).map(([k,l])=>{const base=DUO[k]||{},o=dDuo[k];return `<div class="vv duo" data-dk="${k}"><b>${esc(l)}</b><label>Twitty <input data-dtw value="${esc(o.twitty)}" placeholder="${esc(base.twitty||"")}" maxlength="200"></label><label>Frances <input data-dfr value="${esc(o.frances)}" placeholder="${esc(base.frances||"")}" maxlength="200"></label><button type="button" data-dprev>▶ Preview</button></div>`}).join("");vFilter()}
+function vFilter(){const q=($("vSearch").value||"").trim().toLowerCase(),m=FLOW.vmode;document.querySelectorAll("#vFilter [data-vmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vmode===m)));document.querySelectorAll("[data-vbox]").forEach(b=>b.hidden=b.dataset.vbox!==m);
+  const box=document.querySelector('[data-vbox="'+m+'"]');if(!box)return;const rows=m==="tap"?box.querySelectorAll("#jokeList .ln"):m==="duo"?box.querySelectorAll("#duoList .vv"):box.querySelectorAll("#voiceList details");
+  for(const el of rows){const txt=(el.textContent+" "+[...el.querySelectorAll("textarea,input")].map(x=>x.value+" "+(x.placeholder||"")).join(" ")).toLowerCase();el.hidden=!!q&&!txt.includes(q)}}
+function renderSpicyEd(){$("teaseOn").checked=!!S.tease;$("spicyList").innerHTML=dSp.map((x,i)=>`<div class="ln crd${x.tag==="tease"?" tease":""}"><span class="n">${i+1}</span><textarea data-s="${i}" rows="1" aria-label="Surprise card ${i+1}">${esc(x.t)}</textarea><div class="tagSw" role="group" aria-label="Card type"><button type="button" data-stag="sweet" data-si="${i}" aria-pressed="${x.tag!=="tease"}">Sweet</button><button type="button" data-stag="tease" data-si="${i}" aria-pressed="${x.tag==="tease"}">Teasing</button></div><button type="button" data-sprev="${i}" aria-label="Preview card ${i+1}">▶</button><button data-sd="${i}" aria-label="Delete card ${i+1}">✕</button></div>`).join("")||`<p class="pl-empty">No cards. The heart slice is off.</p>`;fitAll("#spicyList");
+  const R=revealed(),rows=dayRows().filter(r=>r.ids.some(id=>byId[id]?.c==="spicy"));$("cardSched").innerHTML=rows.map(r=>r.ids.map((id,j)=>byId[id]?.c!=="spicy"?"":`<div class="flowLine" data-fk="${r.k}" data-fj="${j}">${fbtn(esc(r.date),'data-fday="'+r.i+'"')}<span>${esc(byId[id].n)}<small>${byId[id].tease?"Teasing":"Sweet"}${R.has(id)?" · Revealed":""}${isLocked(id)?" · Locked":""}</small></span>${!R.has(id)&&!r.past&&!isLocked(id)?fbtn(armLbl("cs"+r.k+j,"Swap","Confirm swap"),"data-cswap")+fbtn(armLbl("cp"+r.k+j,"Pass","Confirm pass"),"data-cpass"):""}</div>`).join("")).join("")||`<p class="pl-empty">No cards on the calendar yet. They're drawn when you roll the trip.</p>`}
 ["jokeList","voiceList","spicyList"].forEach(i=>$(i).addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")fit(e.target)}));
 addEventListener("resize",()=>{if(planner)fitAll(".pl-pane:not([hidden])")});
 $("voiceList").addEventListener("toggle",e=>fitAll("#voiceList"),true);
@@ -942,48 +1034,200 @@ $("planner").addEventListener("scroll",()=>{if(!$("pkPop").hidden)closePk()},{pa
 $("jokeList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.jt!=null){const j=dJ[+b.dataset.jt],x=(j?.t||"").trim();if(x)say(x,7000,j.p||TAPMIX[Math.floor(Math.random()*TAPMIX.length)])}if(b.dataset.jd!=null){dJ.splice(+b.dataset.jd,1);markV(true);renderJokes()}});
 $("jokeAdd").onclick=()=>{dJ.push({t:"",p:""});markV(true);renderJokes();const L=$("jokeList").querySelectorAll("textarea");L[L.length-1]?.focus()};
 $("jokeDef").onclick=()=>{const have=new Set(dJ.map(x=>x.t.trim()));dJ=[...dJ.filter(x=>x.t.trim()),...JOKES.filter(j=>!have.has(j)).map(t=>({t,p:""}))];markV(true);renderJokes()};
-$("voiceList").addEventListener("input",e=>{const k=e.target.dataset.v;if(k){dV[k].t=e.target.value;markV(true)}});
-$("voiceList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.vt||b.dataset.vr;if(!k)return;if(b.dataset.vt){const L=dV[k].t.split("\n").map(x=>x.trim()).filter(Boolean);let x=L.length?L[Math.floor(Math.random()*L.length)]:VD[k].d;x=x.split("{route}").join(ROUTES[0]);say(x,7000,dV[k].p)}else{dV[k]={t:VD[k].d,p:VD[k].p};markV(true);renderVoice()}});
-$("voiceSave").onclick=()=>commit(()=>{const J=dJ.map(x=>({t:x.t.trim().slice(0,600),p:x.p||""})).filter(x=>x.t);S.jokes=J;S.lines=J.map(x=>x.t).join("\n").slice(0,8000);S.voice={};for(const v of VOICE){const o=dV[v.k],tt=o.t.trim();if(tt!==v.d||o.p!==v.p)S.voice[v.k]={t:tt.slice(0,4000),p:o.p}}markV(false)},"New material loaded. Frances is not ready.","scheme");
-$("spicyList").addEventListener("input",e=>{const i=e.target.dataset.s;if(i!=null){dSp[+i]=e.target.value;markS(true)}});
-$("spicyList").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.sd!=null){dSp.splice(+b.dataset.sd,1);markS(true);renderSpicyEd()}});
-$("spicyAdd").onclick=()=>{dSp.push("");markS(true);renderSpicyEd();const L=$("spicyList").querySelectorAll("textarea");L[L.length-1]?.focus()};
-$("spicySave").onclick=()=>commit(()=>{S.spicy=dSp.map(x=>x.trim()).filter(Boolean).join("\n").slice(0,8000);syncSpicy(S.spicy);S.log=S.log.filter(l=>byId[l.id]);S.queue=S.queue.filter(i=>byId[i]);for(const k in S.plan)S.plan[k]=S.plan[k].filter(i=>byId[i]);for(const k in S.done)if(!byId[k])delete S.done[k];markS(false)},"Spicy list saved. I didn't read it. I read it.","cheeky");
+$("voiceList").addEventListener("input",e=>{const r=e.target.closest(".vv");if(r&&"vtx" in e.target.dataset){dV[r.dataset.vk].vs[+r.dataset.vi].t=e.target.value;markV(true)}});
+$("voiceList").addEventListener("change",e=>{const r=e.target.closest(".vv");if(!r)return;const x=dV[r.dataset.vk].vs[+r.dataset.vi],d=e.target.dataset;if("vsp" in d){x.sp=e.target.value;x.p=x.sp==="frances"?"love":VD[r.dataset.vk].p;markV(true);renderVoice();return}if("vfp" in d)x.p=e.target.value;if("vday" in d)x.day=e.target.value;if("vcat" in d)x.cat=e.target.value;if("vact" in d)x.act=e.target.value;markV(true)});
+$("duoList").addEventListener("input",e=>{const r=e.target.closest("[data-dk]");if(!r)return;const o=dDuo[r.dataset.dk];if("dtw" in e.target.dataset)o.twitty=e.target.value;if("dfr" in e.target.dataset)o.frances=e.target.value;markV(true)});
+$("duoList").addEventListener("click",e=>{const b=e.target.closest("[data-dprev]");if(!b)return;const k=b.closest("[data-dk]").dataset.dk,base=DUO[k]||{},o=dDuo[k];toastX("Twitty: "+(o.twitty||base.twitty||"…")+"  ·  Frances: "+(o.frances||base.frances||"…"))});
+$("vFilter").addEventListener("click",e=>{const b=e.target.closest("[data-vmode]");if(b){FLOW.vmode=b.dataset.vmode;vFilter()}});
+$("vSearch").addEventListener("input",vFilter);
+$("voiceList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".vv");if(r&&"vprev" in b.dataset){const x=dV[r.dataset.vk].vs[+r.dataset.vi],t=(x.t||VD[r.dataset.vk].d).split("{route}").join(ROUTES[0]);if(x.sp==="frances")say(t,7000,"love","frances",x.p);else say(t,7000,x.p);return}if(r&&"vdel" in b.dataset){dV[r.dataset.vk].vs.splice(+r.dataset.vi,1);markV(true);renderVoice();return}if(b.dataset.vadd){const k=b.dataset.vadd;dV[k].vs.push({t:"",p:VD[k].p,sp:"twitty",day:"",cat:"",act:""});markV(true);renderVoice();const L=document.querySelectorAll('#voiceList .vv[data-vk="'+k+'"] textarea');L[L.length-1]?.focus();return}if(b.dataset.vr){const k=b.dataset.vr;dV[k]={vs:[{t:VD[k].d,p:VD[k].p,sp:"twitty",day:"",cat:"",act:""}]};markV(true);renderVoice()}});
+$("voiceSave").onclick=()=>commit(()=>{const J=dJ.map(x=>({t:x.t.trim().slice(0,600),p:x.p||""})).filter(x=>x.t);S.jokes=J;S.lines=J.map(x=>x.t).join("\n").slice(0,8000);S.voice={};for(const v of VOICE){if(vIsDefault(v.k))continue;const vs=dV[v.k].vs.map(x=>({t:x.t.trim().slice(0,600),p:x.p,sp:x.sp,day:x.day,cat:x.cat,act:x.act})).filter(x=>x.t);if(!vs.length)continue;const g=vs.filter(x=>x.sp==="twitty"&&!x.day&&!x.cat&&!x.act);S.voice[v.k]={t:(g.length?g:vs).map(x=>x.t).join("\n").slice(0,4000),p:vs[0].sp==="twitty"?vs[0].p:v.p,v:vs}}S.duo={};for(const k in dDuo){const o=dDuo[k],x={};if(o.twitty.trim())x.twitty=o.twitty.trim().slice(0,200);if(o.frances.trim())x.frances=o.frances.trim().slice(0,200);if(Object.keys(x).length)S.duo[k]=x}markV(false)},"New material loaded. Frances is not ready.","scheme");
+$("spicyList").addEventListener("input",e=>{const i=e.target.dataset.s;if(i!=null){dSp[+i].t=e.target.value;markS(true)}});
+$("spicyList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.sd!=null){dSp.splice(+b.dataset.sd,1);markS(true);renderSpicyEd();return}if(b.dataset.stag){dSp[+b.dataset.si].tag=b.dataset.stag;markS(true);renderSpicyEd();return}if(b.dataset.sprev!=null){const x=dSp[+b.dataset.sprev],pv=$("cardPrev");pv.hidden=false;pv.innerHTML=`<img src="${icon("spicy")}" alt=""><div><small>What she sees · ${x.tag==="tease"?"Teasing":"Sweet"}${x.tag==="tease"&&!S.tease?" · hidden while teasing is off":""}</small><h4>${esc(x.t||"(empty card)")}</h4><p>${x.tag==="tease"?"Tonight's teasing card. The details stay between you two.":"Tonight's sweet surprise. Just for the two of you."}</p><p class="pl-hint">She can swap it or pass without losing the spin.</p></div><button type="button" data-cpx aria-label="Close preview">×</button>`}});
+$("cardPrev").addEventListener("click",e=>{if(e.target.closest("[data-cpx]"))$("cardPrev").hidden=true});
+$("teaseOn").addEventListener("change",e=>commit(()=>{S.tease=e.target.checked}));
+$("cardSched").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const line=b.closest(".flowLine[data-fk]");if(!line)return;const k=line.dataset.fk,j=+line.dataset.fj,id=S.plan[k]?.[j];if(!id)return;
+  if("cswap" in b.dataset){if(!armed("cs"+k+j))return;const nid=cardSwap(k,id);if(nid)calOp(()=>{S.plan[k][j]=nid})}
+  if("cpass" in b.dataset){if(!armed("cp"+k+j))return;calOp(()=>{S.plan[k].splice(j,1)})}});
+$("spicyAdd").onclick=()=>{dSp.push({id:"sp"+hsh("new"+Date.now()+Math.random()),t:"",tag:"sweet"});markS(true);renderSpicyEd();const L=$("spicyList").querySelectorAll("textarea");L[L.length-1]?.focus()};
+$("spicySave").onclick=()=>commit(()=>{const seen=new Set();S.cards=dSp.map(x=>({id:x.id,t:x.t.trim().slice(0,300),tag:x.tag==="tease"?"tease":"sweet"})).filter(x=>x.t&&!seen.has(x.id)&&seen.add(x.id));S.spicy=S.cards.map(x=>x.t).join("\n").slice(0,8000);syncSpicy(S);S.log=S.log.filter(l=>byId[l.id]);S.queue=S.queue.filter(i=>byId[i]);for(const k in S.plan)S.plan[k]=S.plan[k].filter(i=>byId[i]);for(const k in S.done)if(!byId[k])delete S.done[k];markS(false)},"Cards saved. I didn't read them. I read them.","cheeky");
 addEventListener("beforeunload",e=>{if(dirtyV||dirtyS){e.preventDefault();e.returnValue=""}});
 // ----- render -----
-function renderPlanner(){planner=location.hash==="#planner"&&ready&&isOwner();$("planner").hidden=!planner;document.body.style.overflow=planner?"hidden":"";document.body.classList.toggle("pl",planner);document.body.classList.toggle("plv",planner&&plTab==="voice");if(!planner)return;$("pageX").textContent=tabsX[plTab];$("modeX").textContent=local?"OFFLINE DEMO · LOCAL SAVES":"OWNER WORKSPACE";$("rollAll").textContent=armRoll?"Confirm re-roll":Object.keys(S.plan).length?"Re-roll whole trip":"Generate trip";
-  document.querySelectorAll("#plTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===plTab));document.querySelectorAll(".pl-pane").forEach(p=>p.hidden=p.dataset.pane!==plTab);
-  $("plSub").textContent=(fakeDay!=null?`TEST MODE: Day ${fakeDay+1} · `:"")+dayLabel();
-  if(plTab==="ov")renderOverview();if(plTab==="days")renderUpcoming();if(plTab==="spots")renderSpots();
-  if(plTab==="voice"||plTab==="spicy"){const f=document.activeElement;const typing=f&&f.closest&&f.closest("#voiceList,#jokeList,#spicyList");if(!dJ)loadDrafts(true);else if(!typing)loadDrafts(false);if(!typing){if(plTab==="voice"){renderJokes();renderVoice()}else renderSpicyEd()}}
-  if(plTab==="tools"){$("perDay").value=String(S.perDay);$("plRuns").innerHTML=RUNDAYS.map((d,i)=>{const r=S.runs[i]||{};return `<div class="pl-it"><span><b>${WD[tripDay(d).getDay()]} ${tripDay(d).getDate()} Jan</b><small>${esc(ROUTES[i])}</small></span>${r.ok?`<span class="chip done">Ran it</span>`:""}</div>`}).join("")}}
-$("upcoming").addEventListener("click",e=>{const r=e.target.dataset.roll,sw=e.target.dataset.swap;if(r)commit(()=>{const R=revealed();S.plan[r]=rollDay(r,(S.plan[r]||[]).filter(i=>R.has(i)))});if(sw){const[k,j]=sw.split("|");commit(()=>swapPick(k,+j))}});
-let armRoll=false;$("rollAll").onclick=()=>{if(!Object.keys(S.plan).length){commit(()=>rollTrip());return}if(!armRoll){armRoll=true;$("rollAll").textContent="Tap again to re-roll everything";setTimeout(()=>{armRoll=false;$("rollAll").textContent="Re-roll whole trip"},4000);return}armRoll=false;$("rollAll").textContent="Re-roll whole trip";commit(()=>rollTrip(),"Fresh trip rolled.","scheme")};
+function renderPlanner(){planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;$("planner").hidden=!planner;document.body.style.overflow=planner?"hidden":"";document.body.classList.toggle("pl",planner);document.body.classList.toggle("plv",planner&&plTab==="voice");if(!planner)return;$("pageX").textContent=tabsX[plTab];$("modeX").textContent=local?"OFFLINE DEMO · LOCAL SAVES":"OWNER WORKSPACE";$("rollAll").textContent=FLOW.arm==="all"?"Tap again to re-roll everything":Object.keys(S.plan).length?"Re-roll whole trip":"Generate trip";$("addX").hidden=!["spots","days"].includes(plTab);
+  document.querySelectorAll("#plTabs button").forEach(b=>{const on=b.dataset.tab===plTab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});document.querySelectorAll(".pl-pane").forEach(p=>p.hidden=p.dataset.pane!==plTab);
+  $("plSub").textContent=dayLabel();
+  if(plTab!=="spots"&&FLOW.spotFor)FLOW.spotFor=null;
+  if(plTab==="ov")renderOverview();if(plTab==="days")flowCalendar();if(plTab==="spots")renderSpots();if(plTab==="extras")flowExtras();if(plTab==="album")flowAlbum();
+  if(plTab==="voice"||plTab==="spicy"){const f=document.activeElement;const typing=f&&f.closest&&f.closest("#voiceList,#jokeList,#spicyList,#duoList");if(!dJ)loadDrafts(true);else if(!typing)loadDrafts(false);if(!typing){if(plTab==="voice"){renderJokes();renderVoice();renderDuo()}else renderSpicyEd()}}
+  if(plTab==="tools"){$("perDay").value=String(S.perDay)}}
+$("rollAll").onclick=()=>{if(!Object.keys(S.plan).length){calOp(()=>rollTrip());return}if(!armed("all"))return;calOp(()=>rollTrip())};
 $("ptable").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.q,o=b.dataset.off;if(id)commit(()=>{S.queue=S.queue.includes(id)?S.queue.filter(x=>x!==id):[...S.queue,id]});
   if(o)commit(()=>{if(S.off[o]){delete S.off[o];return}S.off[o]=true;S.queue=S.queue.filter(x=>x!==o);for(const k in S.plan){const j=S.plan[k].indexOf(o);if(j>=0){swapPick(k,j);if(S.plan[k][j]===o)S.plan[k].splice(j,1)}}},S.off[o]?"Back in the mix.":"Skipped. I swapped it out of the plan too.","pointing")});
 $("ptable").addEventListener("change",e=>{const id=e.target.dataset.note;if(!id)return;const v=e.target.value.trim().slice(0,300);commit(()=>{if(v)S.note[id]=v;else delete S.note[id]})});
 ["spQ","spCat","spSt"].forEach(i=>$(i).addEventListener("input",renderSpots));
 $("plQueue").addEventListener("click",e=>{const id=e.target.dataset.uq;if(id)commit(()=>{S.queue=S.queue.filter(x=>x!==id)})});
-$("testDay").onchange=e=>{fakeDay=e.target.value===""?null:+e.target.value;seenDays=null;renderAll();$("pmsg").textContent=fakeDay==null?"":"Simulated date. Spins and edits still save to this trip.";say(fakeDay==null?"Back to the real date.":"Test mode: pretending it's Day "+(fakeDay+1)+". Spin away. Reset the trip when you're done.",6000,"pointing")};
 $("perDay").onchange=e=>commit(()=>{S.perDay=+e.target.value},"Saved. Re-roll the trip in Days to use it.","happy");
 $("bonusBtn").onclick=()=>commit(()=>{const t=today();S.bonus[t]=(+S.bonus[t]||0)+1},"Extra spin granted. I'm soft. Don't tell her.","meh");
 $("undoBtn").onclick=()=>{if(S.log.length)commit(()=>{S.log.pop()},"Undone. She'll never know.","scheme")};
-let armReset=false;$("resetBtn").onclick=()=>{if(!armReset){armReset=true;$("resetBtn").textContent="Tap again to wipe the trip";setTimeout(()=>{armReset=false;$("resetBtn").textContent="Reset trip"},4000);return}armReset=false;$("resetBtn").textContent="Reset trip";commit(()=>{const keep={jokes:S.jokes,catalog:S.catalog,voice:S.voice,off:S.off,note:S.note,spicy:S.spicy,lines:S.lines,perDay:S.perDay};S=fresh();Object.assign(S,keep);syncSpicy(S.spicy);autoRolled=false},"Trip wiped. Fresh start.","nervous")};
+$("resetTxt").addEventListener("input",e=>{$("resetBtn").disabled=e.target.value.trim()!=="RESET"});
+$("resetBtn").onclick=()=>{if($("resetTxt").value.trim()!=="RESET")return;$("resetTxt").value="";$("resetBtn").disabled=true;FLOW.undo=[];commit(()=>{const keep={cards:S.cards,tease:S.tease,extras:S.extras,fav:S.fav,duo:S.duo,jokes:S.jokes,catalog:S.catalog,voice:S.voice,off:S.off,note:S.note,spicy:S.spicy,lines:S.lines,perDay:S.perDay};S=fresh();Object.assign(S,keep);syncSpicy(S);autoRolled=false}).then(ok=>ok&&toastX("Trip reset. Your lines, cards and notes are kept."))};
 addEventListener("hashchange",renderAll);
-$("kissBtn").onclick=()=>{const d=duoEl();if(d){d.lines=DUO;d.play("kiss")}};
-customElements.whenDefined("korsou-duo").then(()=>{const d=duoEl();if(d)d.lines=DUO});
+$("kissBtn").onclick=()=>{const d=duoEl();if(d){d.lines=duoLines();d.play("kiss")}};
+customElements.whenDefined("korsou-duo").then(()=>{const d=duoEl();if(d)d.lines=duoLines()});
 try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle("duo-on",e.isIntersecting&&e.intersectionRatio>.4)},{threshold:[0,.4,.7]}).observe($("duoSec"))}catch(e){}
 
-function renderAll(){planner=location.hash==="#planner"&&ready&&isOwner();renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
+function renderAll(){applyExtras();planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
 
 const ownerBtn=document.createElement("button");ownerBtn.textContent="Trip studio";ownerBtn.hidden=true;ownerBtn.className="ov";ownerBtn.style.cssText="right:10px;top:100px;background:#102648;color:white;border:2px solid white;border-radius:22px;padding:0 14px;min-height:40px;font-weight:800";ownerBtn.onclick=()=>location.hash="planner";$("mapwrap").append(ownerBtn);ownerBtn.addEventListener("pointerdown",e=>e.stopPropagation());
+// ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
+const FLOW={day:-1,filter:'all',undo:[],spotFor:null,ret:null,arm:'',armT:0,vmode:'events',vq:'',favOnly:false,preview:null};
+const fbtn=(label,attr)=>'<button type="button" '+(attr||'')+'>'+label+'</button>';
+const fjump=(t,l)=>fbtn(l,'data-ftab="'+t+'"');
+const tripKeys=()=>Array.from({length:TRIPN},(_,i)=>dkey(tripDay(i)));
+const dayName=i=>WD[tripDay(i).getDay()]+' '+tripDay(i).getDate()+' Jan';
+const keyIdx=k=>tripKeys().indexOf(k);
+const isLocked=id=>!!(S.locks&&S.locks[id]);
+function armed(key){if(FLOW.arm===key&&Date.now()-FLOW.armT<5000){FLOW.arm='';return true}FLOW.arm=key;FLOW.armT=Date.now();renderPlanner();setTimeout(()=>{if(FLOW.arm===key){FLOW.arm='';if(planner)renderPlanner()}},5000);return false}
+const armLbl=(key,a,b)=>FLOW.arm===key?b:a;
+
+// ----- day health -----
+function dayRows(){const rs=revealed(),seen=new Map(),keys=tripKeys(),runC={},ti=tripIdx();RUNDAYS.forEach(d=>runC[d]=(runC[d]||0)+1);
+  return keys.map((k,i)=>{const ids=(S.plan[k]||[]).slice(),issues=[],extra=[];const future=i>=Math.max(0,ti);
+    if(future&&ids.length<S.perDay)issues.push((S.perDay-ids.length)+' open slot'+(S.perDay-ids.length>1?'s':''));
+    if(ids.length>S.perDay)issues.push('Over capacity');
+    for(const id of ids){if(!byId[id])issues.push('Missing spot');else if(S.off[id]&&!rs.has(id))issues.push('Skipped spot still planned');else if(byId[id].tease&&!S.tease&&!rs.has(id))issues.push('Teasing card while teasing is off');if(seen.has(id))issues.push('Repeat of '+dayName(seen.get(id)));seen.set(id,i)}
+    const run=RUNDAYS.indexOf(i);if(run>=0){extra.push('Run');if(runC[i]>1)issues.push('Two runs on one day')}
+    const dance=(S.dance||[]).findIndex(x=>x&&x.d===k);if(dance>=0)extra.push('Dance night');
+    const cost=ids.reduce((s,id)=>s+(byId[id]?.e||0),0);
+    return {k,i,ids,issues:[...new Set(issues)],extra,run,dance,date:dayName(i),rev:ids.filter(id=>rs.has(id)).length,cost,past:i<ti}})}
+
+// ----- overview -----
+function flowOverview(){const all=dayRows(),bad=all.filter(r=>r.issues.length),keys=new Set(tripKeys());
+  const out=S.log.map((l,ix)=>({l,ix})).filter(x=>!keys.has(x.l.at));
+  $('flowBanner').innerHTML=`<small>3–20 JAN 2027 · OWNER</small><h3>${bad.length?bad.length+' day'+(bad.length>1?'s':'')+' to review':'Every day looks good'}</h3>
+  <div class="flowActs">${bad.length?fbtn('Review flagged days','class="primary" data-freview'):''}${fjump('days','Trip calendar')}${fjump('extras','Little detours')}${fjump('voice','Dialogue studio')}${fjump('spicy','Surprise cards')}${fjump('album','Memories')}</div>
+  ${bad.slice(0,5).map(r=>`<p class="flowFlag">${fbtn(esc(r.date),'data-fday="'+r.i+'"')}<span>${esc(r.issues.join(' · '))}</span></p>`).join('')}${bad.length>5?`<p class="flowFlag"><span>+${bad.length-5} more in the calendar</span></p>`:''}
+  ${out.length?`<div class="flowWarn" role="alert"><b>${out.length} reveal${out.length>1?'s':''} dated outside the trip</b><p>${out.map(x=>esc((byId[x.l.id]?.n||x.l.id)+' · '+x.l.at)).join('<br>')}</p><p>These look like test spins. They still count as revealed, so the wheel won't land on them. Nothing is removed unless you press the button.</p>${fbtn(armLbl('out','Remove these '+out.length+' test reveals','Tap again to remove them'),'class="warn" data-fclearout')}</div>`:''}`;
+  const sel=$('pvDay');if(sel&&!sel.options.length)sel.innerHTML=`<option value="">Today's real date</option>`+tripKeys().map((k,i)=>`<option value="${i}">${dayName(i)} · Day ${i+1}</option>`).join('')}
+
+// ----- calendar -----
+function flowCalendar(){const all=dayRows(),rs=revealed(),ti=tripIdx();
+  const shown=all.filter(r=>FLOW.filter==='all'||(FLOW.filter==='flags'?r.issues.length:FLOW.filter==='extra'?r.extra.length:r.ids.some(isLocked)));
+  $('flowCal').innerHTML=`<div class="flowFilters" role="group" aria-label="Filter days">${[['all','All days'],['flags','Needs review'],['extra','With detours'],['locked','Locked picks']].map(([v,l])=>fbtn(l,'data-ffilter="'+v+'" aria-pressed="'+(FLOW.filter===v)+'"')).join('')}${FLOW.undo.length?fbtn('↶ Undo last change','data-fundo'):''}${fjump('spots','Activity library')}</div>
+  <p class="pl-hint">Picks are listed in reveal order: the wheel lands on #1 first, then #2. Select a date to edit it. Locked picks survive re-rolls.</p>`+
+  shown.map(r=>{const ex=FLOW.day===r.i;
+    const chips=r.ids.map((id,j)=>`<span class="fchip${rs.has(id)?' rev':''}${isLocked(id)?' lk':''}">${j+1}. ${esc(byId[id]?.n||'Missing spot')}</span>`).join('')||'<span class="fchip empty">No picks yet</span>';
+    const meta=[r.rev+'/'+r.ids.length+' revealed',r.cost?'~$'+r.cost+' pp':'',...r.extra].filter(Boolean).join(' · ');
+    return `<section class="flowRow${ex?' expanded':''}${r.issues.length?' flagged':''}${r.i===ti?' today':''}${r.past?' past':''}"><button type="button" class="flowDate" data-fday="${r.i}" aria-expanded="${ex}"><strong>${esc(r.date)}<small>Day ${r.i+1}${r.i===ti?' · Today':''}</small></strong><span class="flowPicks">${chips}</span><small class="flowMeta">${esc(meta)}${r.issues.length?'<em>'+esc(r.issues.join(' · '))+'</em>':''}</small></button>${ex?flowDetail(r):''}</section>`}).join('')+(shown.length?'':'<p class="pl-empty">No matching dates.</p>')}
+function flowDetail(r){const rs=revealed(),can=!r.past,keys=tripKeys();
+  const lines=r.ids.map((id,j)=>{const a=byId[id],rv=rs.has(id),lk=isLocked(id),mov=can&&!rv;
+    return `<div class="flowLine" data-fk="${r.k}" data-fj="${j}"><b>${j+1}</b>${a?`<img src="${icon(a.c)}" alt="">`:''}<span>${esc(a?.n||'Missing spot')}<small>${esc(a?[CAT[a.c][0],a.p].filter(Boolean).join(' · '):'No longer in the library')}${rv?' · Revealed':''}${S.done[id]?' · Done':''}${lk?' · Locked':''}</small></span>
+    <div class="flowOps">${a&&a.c!=='spicy'?fbtn('Edit','data-quick="'+esc(id)+'" data-fret="'+r.i+'"'):''}${mov?fbtn('↑','data-fmv="-1" aria-label="Move '+esc(a?.n||'pick')+' earlier"')+fbtn('↓','data-fmv="1" aria-label="Move '+esc(a?.n||'pick')+' later"'):''}${mov&&!lk?fbtn(armLbl('sw'+r.k+j,'Swap','Confirm swap'),'data-fsw'):''}${can&&!rv?fbtn(lk?'Unlock':'Lock','data-flock="'+esc(id)+'" aria-pressed="'+lk+'"'):''}${mov&&!lk?`<label class="flowMove">Move to <select data-fmvto aria-label="Move ${esc(a?.n||'pick')} to another day"><option value="">Choose day</option>${keys.map((k,i)=>i===r.i||i<tripIdx()?'':`<option value="${k}">${dayName(i)}</option>`).join('')}</select></label>`+fbtn(armLbl('rm'+r.k+j,'Remove','Confirm remove'),'data-frm'):''}</div></div>`}).join('');
+  const run=r.run>=0?`<p class="urun">Morning run: ${esc(ROUTES[r.run]||'')} ${fjump('extras','Edit detours')}</p>`:'';
+  const dn=r.dance>=0?`<p class="urun">Dance night ${r.dance+1}${S.dance[r.dance]?.v?' · '+esc(S.dance[r.dance].v):''} ${fjump('extras','Edit detours')}</p>`:'';
+  return `<div class="flowDetail">${lines||'<p class="pl-empty">Nothing planned yet.</p>'}${run}${dn}<div class="flowActs">${can?fbtn('+ Pick from library','data-fpick="'+r.k+'"')+fbtn('+ New spot for this day','data-fnew="'+r.k+'"')+fbtn(armLbl('rr'+r.k,'Re-roll unlocked picks','Confirm re-roll'),'data-froll="'+r.k+'"'):'<span class="pl-hint">Past day: read-only.</span>'}${fjump('voice','Day dialogue')}</div></div>`}
+function snap(){FLOW.undo.push({plan:JSON.stringify(S.plan),locks:JSON.stringify(S.locks||{}),log:S.log.length});if(FLOW.undo.length>15)FLOW.undo.shift()}
+async function calOp(fn){snap();const ok=await commit(fn);if(!ok)FLOW.undo.pop();return ok}
+function calMove(k,j,dir){const L=S.plan[k]||[],t=j+dir,R=revealed();if(t<0||t>=L.length||R.has(L[t])||R.has(L[j]))return toastX('Revealed picks keep their place.');calOp(()=>{const P=S.plan[k];[P[j],P[t]]=[P[t],P[j]]})}
+function calMoveTo(k,j,k2){const id=(S.plan[k]||[])[j],to=S.plan[k2]||[];if(!id||!k2)return;if(keyIdx(k2)<tripIdx())return toastX('That day is in the past.');if(to.includes(id))return toastX('Already on that day.');
+  if(to.length>=S.perDay)return toastX(dayName(keyIdx(k2))+' is full. Open it and remove or swap a pick first. Nothing was moved.');calOp(()=>{S.plan[k].splice(j,1);(S.plan[k2]??=[]).push(id)})}
+
+// ----- library: add to a day -----
+function flowSpotBtn(a){const k=FLOW.spotFor;if(!k||a.c==='spicy'||S.off[a.id]||revealed().has(a.id))return'';const here=(S.plan[k]||[]).includes(a.id);if(here)return'<span class="chip q">On this day</span>';
+  const other=Object.keys(S.plan).find(x=>x!==k&&(S.plan[x]||[]).includes(a.id)),full=(S.plan[k]||[]).length>=S.perDay,d=dayName(keyIdx(k));
+  if(full&&FLOW.replFor===a.id){const R=revealed(),opts=(S.plan[k]||[]).map((id,j)=>R.has(id)||isLocked(id)?'':`<option value="${j}">${esc(byId[id]?.n||id)}</option>`).join('');return opts?`<label class="flowMove">${esc(d)} is full. Replace <select data-frepl="${esc(a.id)}"><option value="">Choose a pick</option>${opts}</select></label>`:`<span class="pl-hint">${esc(d)} is full and every pick is revealed or locked.</span>`}
+  return fbtn((other?'Move to ':'Add to ')+esc(d),'class="primary" data-fadd="'+esc(a.id)+'"')+(other?`<small class="pl-hint">Now on ${esc(dayName(keyIdx(other)))}</small>`:'')}
+function addToDay(id,k,replaceJ){const other=Object.keys(S.plan).find(x=>x!==k&&(S.plan[x]||[]).includes(id));
+  return calOp(()=>{if(other)S.plan[other]=S.plan[other].filter(x=>x!==id);const L=S.plan[k]??=[];if(replaceJ!=null)L[replaceJ]=id;else L.push(id);S.queue=S.queue.filter(x=>x!==id)}).then(ok=>{if(ok){FLOW.replFor=null;toastX('Added to '+dayName(keyIdx(k)));backToDay(k)}})}
+function backToDay(k){FLOW.spotFor=null;FLOW.day=keyIdx(k);FLOW.filter='all';setTab('days');requestAnimationFrame(()=>document.querySelector('#flowCal .flowDate[data-fday="'+FLOW.day+'"]')?.focus())}
+
+// ----- little detours -----
+const RUNDAYS0=[...RUNDAYS];let ROUTES0=[];
+function applyExtras(){const r=S.extras&&Array.isArray(S.extras.runs)?S.extras.runs:[];for(let j=0;j<RUNDAYS0.length;j++){const o=r[j]||{};RUNDAYS[j]=Number.isInteger(o.day)&&o.day>=0&&o.day<TRIPN?o.day:RUNDAYS0[j];ROUTES[j]=typeof o.route==='string'&&o.route.trim()?o.route:(ROUTES0[j]??ROUTES[j])}}
+function flowExtras(){const keys=tripKeys(),f=document.activeElement;if(f&&f.closest&&f.closest('#flowExtras')&&f.tagName==='INPUT')return;
+  const runs=RUNDAYS.map((d,j)=>{const g=S.runs[j]||{};return `<div class="flowLine fx"><b>Run ${j+1}</b><label>Day <select data-xrun="${j}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===d?' selected':''}>${dayName(i)}</option>`).join('')}</select></label><label class="grow">Suggested route <input data-xrun="${j}" data-f="route" value="${esc(ROUTES[j]||'')}" maxlength="140"></label>${fbtn('Open day','data-fday="'+d+'"')}<small>${g.ok?'Done'+(g.r?': '+esc(g.r):'')+(g.t?' · '+esc(g.t):''):'Not logged yet'} · photos stay linked to Run ${j+1}</small></div>`}).join('');
+  const dances=[0,1,2,3].map(i=>{const x=S.dance[i]||{},di=keys.indexOf(x.d);return `<div class="flowLine fx"><b>Night ${i+1}</b><label>Day <select data-xdance="${i}" data-f="d"><option value="">Not set</option>${keys.map((k,ii)=>`<option value="${k}"${k===x.d?' selected':''}>${dayName(ii)}</option>`).join('')}</select></label><label class="grow">Where <input data-xdance="${i}" data-f="v" value="${esc(x.v||'')}" maxlength="140" placeholder="Club, social or kitchen"></label>${di>=0?fbtn('Open day','data-fday="'+di+'"'):''}<small>${x.ok?'They danced'+(x.n?' · '+esc(x.n):''):'Not logged yet'} · photos stay linked to Night ${i+1}</small></div>`}).join('');
+  $('flowExtras').innerHTML=`<div class="pl-box"><h3>Morning runs</h3><p class="sub">Optional and separate from the wheel. They never use a spin. She sees each one on the morning of its day.</p>${runs}</div><div class="pl-box"><h3>Dance nights</h3><p class="sub">Four nights out. Pre-fill the date and place; she adds the song and the photos.</p>${dances}</div>`}
+
+// ----- dialogue variants -----
+const FRAN=['love','peace','photo','plotting','sleepy','crying'];
+const LASTV={};
+function vVariants(k){const v=VD[k],o=(S.voice||{})[k];if(o&&Array.isArray(o.v)&&o.v.length)return o.v;const L=o&&o.t?String(o.t).split('\n').map(x=>x.trim()).filter(Boolean):[];const p=o&&POSES.includes(o.p)?o.p:v.p;return (L.length?L:[v.d]).map(t=>({t,p,sp:'twitty',day:'',cat:'',act:''}))}
+function vpick(k,ctx){ctx=ctx||{};const vs=vVariants(k).filter(x=>x&&x.t&&String(x.t).trim());const fit=x=>(!x.act||x.act===ctx.act)&&(!x.day||x.day===ctx.day)&&(!x.cat||x.cat===ctx.cat);
+  const tier=x=>x.act?3:x.day?2:x.cat?1:0,ok=vs.filter(fit);let best=-1;for(const x of ok)best=Math.max(best,tier(x));const pool=ok.filter(x=>tier(x)===best);
+  if(!pool.length)return {t:VD[k].d,p:VD[k].p,sp:'twitty'};const t=pickLine('v:'+k+':'+best,pool.map(x=>x.t));return pool.find(x=>x.t===t)||pool[0]}
+function vline(k,vars,ctx){const r=vpick(k,ctx||{day:today()});LASTV[k]=r;let x=r.t;for(const n in vars||{})x=x.split('{'+n+'}').join(vars[n]);return x}
+function vpose(k){const r=LASTV[k];return r&&r.sp!=='frances'&&POSES.includes(r.p)?r.p:VD[k].p}
+function vsay(k,ms,vars,ctx){const t=vline(k,vars,ctx),r=LASTV[k];if(r&&r.sp==='frances')say(t,ms,'love','frances',FRAN.includes(r.p)?r.p:'love');else say(t,ms,vpose(k))}
+const ctxFor=a=>({act:a?.id||'',cat:a?.c||'',day:today()});
+const duoLines=()=>{const o={...DUO};for(const [k,v] of Object.entries(S.duo||{}))if(v&&typeof v==='object')o[k]={...(DUO[k]||{}),...v};return o};
+const DUOK={hello:'Daily hello',run:'Run morning',beach:'Beach reveal',photo:'Photo uploaded',dance:'Dance night logged / tap Twitty',kiss:'Blow a kiss',favorite:'Photo favourited',tap:'Tap Frances',rapid:'Tap Frances 4 times fast'};
+
+// ----- surprise cards -----
+function cardsList(st){st=st||S;if(Array.isArray(st.cards))return st.cards;return (st.spicy==null?SPICY0:String(st.spicy).split('\n')).map(x=>x.trim()).filter(Boolean).map(t=>({id:'sp'+hsh(t),t,tag:'sweet'}))}
+function parseCards(v){if(!Array.isArray(v))return null;const seen=new Set();return v.filter(c=>c&&typeof c.t==='string'&&c.t.trim()&&typeof c.id==='string'&&/^sp[a-z0-9]+$/.test(c.id)).filter(c=>!seen.has(c.id)&&seen.add(c.id)).slice(0,120).map(c=>({id:c.id,t:c.t.slice(0,300),tag:c.tag==='tease'?'tease':'sweet'}))}
+function cardSwap(k,id){const R=revealed(),used=new Set(Object.values(S.plan).flat());const P=A.filter(a=>a.c==='spicy'&&a.id!==id&&!R.has(a.id)&&!used.has(a.id)&&!S.off[a.id]&&!(a.tease&&!S.tease));if(!P.length)return toastX('No unused cards left to swap in.'),null;return P[Math.floor(Math.random()*P.length)].id}
+
+// ----- memories -----
+function photoDay(p){const a=p.a;const lg=S.log.find(l=>l.id===a);if(lg&&keyIdx(lg.at)>=0)return {k:lg.at,how:'visited'};
+  const pk=Object.keys(S.plan).sort().find(x=>(S.plan[x]||[]).includes(a));if(pk&&keyIdx(pk)>=0)return {k:pk,how:'planned'};
+  if(/^dance-\d$/.test(a)){const d=S.dance[+a.slice(6)]?.d;if(keyIdx(d)>=0)return {k:d,how:'dance'}}
+  if(/^run-\d$/.test(a)){const d=RUNDAYS[+a.slice(4)];if(d!=null)return {k:dkey(tripDay(d)),how:'run'}}
+  return {k:null,how:''}}
+function flowAlbum(){const groups=new Map(),fav=S.fav||{};let n=0;
+  for(const p of PH){if(FLOW.favOnly&&!fav[p.id])continue;n++;const {k}=photoDay(p),g=k||'other';if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p)}
+  const order=[...groups.keys()].sort((a,b)=>a==='other'?1:b==='other'?-1:a.localeCompare(b));
+  $('flowAlbum').innerHTML=`<div class="flowFilters">${fbtn('All photos','data-ffav="0" aria-pressed="'+!FLOW.favOnly+'"')}${fbtn('★ Favourites','data-ffav="1" aria-pressed="'+FLOW.favOnly+'"')}${PH.length?fbtn('Export list (CSV)','data-fexport'):''}</div><p class="pl-hint">${PH.length} photo${PH.length===1?'':'s'} · grouped by the day she actually visited each spot, otherwise its planned day. Photos stay private; links expire after 7 days and refresh when the page reloads.</p>`+
+   (order.map(g=>{const list=groups.get(g).sort((a,b)=>a.at-b.at),i=g==='other'?-1:keyIdx(g);return `<section class="pl-box"><h3>${g==='other'?'Other memories':esc(dayName(i))+' <small>Day '+(i+1)+'</small>'}${i>=0?' '+fbtn('Open day','data-fday="'+i+'"'):''}</h3><div class="flowPhotos">${list.map(p=>{const u=blob(p.asset),ok=u&&/^(https:|blob:|data:image\/|a\/)/.test(u);return `<figure><a href="${ok?esc(u):'#'}" target="_blank" rel="noopener"><img loading="lazy" src="${ok?esc(u):''}" alt="${esc(p.cap||nameOf(p.a))}"></a><figcaption><b>${esc(nameOf(p.a))}</b>${p.cap?'<span>'+esc(p.cap)+'</span>':''}</figcaption>${fbtn(fav[p.id]?'★':'☆','class="ffav" data-ffavp="'+esc(p.id)+'" aria-pressed="'+!!fav[p.id]+'" aria-label="'+(fav[p.id]?'Remove from favourites':'Add to favourites')+'"')}</figure>`}).join('')}</div></section>`}).join('')||`<div class="pl-box"><p class="pl-empty">${FLOW.favOnly?'No favourites yet. Tap ☆ on a photo.':'No photos yet. Photos you both add on the trip appear here, grouped by day.'}</p></div>`)}
+
+// ----- safe preview (no database writes) -----
+let previewMode=false,realS=null,pendingReal=null;
+function enterPreview(day){if(previewMode)return;realS=JSON.stringify(S);previewMode=true;fakeDay=day;seenDays=null;S=norm(JSON.parse(realS));history.replaceState(null,'',location.pathname+location.search);
+  $('pvTxt').textContent="Preview of Frances's view"+(day==null?'':' · Day '+(day+1)+', '+dayName(day))+'. Nothing you do here is saved.';$('pvBar').hidden=false;ownerBtn.hidden=true;renderAll();scrollTo(0,0);vsay(tripIdx()<0?'welcomePre':'welcome',6000)}
+function exitPreview(){if(!previewMode)return;previewMode=false;fakeDay=null;seenDays=null;S=pendingReal||norm(JSON.parse(realS));pendingReal=null;realS=null;$('pvBar').hidden=true;ownerBtn.hidden=!isOwner();$('dlg').classList.remove('on');document.body.classList.remove('dlg-on');closeSheet();history.replaceState(null,'',location.pathname+location.search+'#planner');renderAll()}
+
+// ----- events -----
+$('planner').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!planner||!isOwner())return;const d=b.dataset;
+  if(d.ftab){if(FLOW.spotFor&&d.ftab!=='spots')FLOW.spotFor=null;setTab(d.ftab);return}
+  if('freview' in d){FLOW.filter='flags';FLOW.day=-1;setTab('days');return}
+  if(d.ffilter){FLOW.filter=d.ffilter;renderPlanner();return}
+  if(d.fday!=null){const i=+d.fday;if(plTab==='days'){FLOW.day=FLOW.day===i?-1:i;renderPlanner()}else{FLOW.day=i;FLOW.filter='all';setTab('days')}requestAnimationFrame(()=>{const el=document.querySelector('#flowCal .flowDate[data-fday="'+i+'"]');el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})});return}
+  if('fundo' in d){const u=FLOW.undo.pop();if(!u)return;if(S.log.length!==u.log){FLOW.undo=[];renderPlanner();return toastX('She revealed something since that change, so undo is blocked to protect her progress.')}commit(()=>{const P=JSON.parse(u.plan);for(const k in P)P[k]=P[k].filter(id=>byId[id]);S.plan=P;S.locks=JSON.parse(u.locks)}).then(ok=>ok&&toastX('Undone'));return}
+  const line=b.closest('.flowLine[data-fk]'),k=line?.dataset.fk,j=line?+line.dataset.fj:-1;
+  if(d.fmv&&line){calMove(k,j,+d.fmv);return}
+  if('fsw' in d&&line){if(!armed('sw'+k+j))return;const before=S.plan[k][j];await calOp(()=>swapPick(k,j));if(S.plan[k][j]===before)toastX('No similar unused spot to swap in.');return}
+  if('frm' in d&&line){if(!armed('rm'+k+j))return;calOp(()=>{S.plan[k].splice(j,1)});return}
+  if(d.flock){const id=d.flock;calOp(()=>{S.locks=S.locks||{};if(S.locks[id])delete S.locks[id];else S.locks[id]=true});return}
+  if(d.froll){if(!armed('rr'+d.froll))return;const R=revealed();calOp(()=>{S.plan[d.froll]=rollDay(d.froll,(S.plan[d.froll]||[]).filter(i=>R.has(i)||isLocked(i)))});return}
+  if(d.fpick){FLOW.spotFor=d.fpick;FLOW.replFor=null;setTab('spots');return}
+  if(d.fnew){editX('',keyIdx(d.fnew),d.fnew);return}
+  if(d.fret!=null&&d.quick){FLOW.ret=+d.fret}
+  if(d.fadd){const id=d.fadd,kk=FLOW.spotFor;if(!kk)return;if((S.plan[kk]||[]).length>=S.perDay){FLOW.replFor=id;renderPlanner();return}addToDay(id,kk);return}
+  if('fspotdone' in d){backToDay(FLOW.spotFor);return}
+  if('fclearout' in d){if(!armed('out'))return;const keys=new Set(tripKeys());commit(()=>{S.log=S.log.filter(l=>keys.has(l.at))});return}
+  if('fpreview' in d){const v=$('pvDay').value;enterPreview(v===''?null:+v);return}
+  if(d.ffav!=null){FLOW.favOnly=d.ffav==='1';renderPlanner();return}
+  if(d.ffavp){const id=d.ffavp;commit(()=>{S.fav=S.fav||{};if(S.fav[id])delete S.fav[id];else S.fav[id]=true});return}
+  if('fexport' in d){const rows=[['day','activity','caption','favourite','uploaded','link']].concat(PH.map(p=>{const {k}=photoDay(p);return [k||'',nameOf(p.a),p.cap||'',S.fav?.[p.id]?'yes':'',new Date(p.at).toISOString(),blob(p.asset)]}));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='korsou-photos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return}
+});
+$('planner').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!planner||!isOwner())return;
+  if(d.fmvto!=null){const line=t.closest('.flowLine[data-fk]');if(line&&t.value)calMoveTo(line.dataset.fk,+line.dataset.fj,t.value);return}
+  if(d.frepl){if(t.value==='')return;addToDay(d.frepl,FLOW.spotFor,+t.value);return}
+  if(d.xrun!=null){const j=+d.xrun;if(d.f==='day'){const nd=+t.value,clash=RUNDAYS.findIndex((x,i)=>i!==j&&x===nd);if(clash>=0){t.value=RUNDAYS[j];return toastX('Run '+(clash+1)+' is already on that day. Pick another day.')}}
+    commit(()=>{S.extras=S.extras||{};const r=S.extras.runs=Array.isArray(S.extras.runs)?S.extras.runs:[];r[j]={...(r[j]||{}),[d.f]:d.f==='day'?+t.value:t.value.trim().slice(0,140)}});return}
+  if(d.xdance!=null){const i=+d.xdance;commit(()=>{S.dance[i]={...(S.dance[i]||{}),[d.f]:t.value.slice(0,140)}});return}
+});
+$('planner').addEventListener('keydown',e=>{const line=e.target.closest&&e.target.closest('.flowLine[data-fk]');if(line&&e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();calMove(line.dataset.fk,+line.dataset.fj,e.key==='ArrowUp'?-1:1)}});
+$('plTabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const tabs=[...$('plTabs').querySelectorAll('button[data-tab]')],i=tabs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();setTab(tabs[n].dataset.tab);tabs[n].focus()});
+$('pvExit').onclick=exitPreview;
+
 // ---------- boot ----------
 setNight(nightOn);apply();home(1);renderAll();
 function hideLoader(){const l=$("loader");l.classList.add("gone");setTimeout(()=>l.style.display="none",700)}
 $("islDay").decode?.().then(()=>setTimeout(hideLoader,500)).catch(()=>setTimeout(hideLoader,800));setTimeout(hideLoader,6000);
 (function hello(n){if(!ready&&n<40){setTimeout(()=>hello(n+1),300);return}if(location.hash==="#planner")return;const ti=tripIdx(),r=RUNDAYS.indexOf(ti);if(r>=0)vsay("run",11000,{route:ROUTES[r]});else vsay(ti<0?"welcomePre":"welcome",9000);try{const t=today();if(localStorage.getItem("korsou-duo-hello")!==t){localStorage.setItem("korsou-duo-hello",t);customElements.whenDefined("korsou-duo").then(()=>duoPlay(r>=0?"run":"hello"))}}catch(e){}})(0);
 async function loadPhotos(){if(!sb)return;const{data,error}=await sb.from("photos").select("id,a,path,cap,at");if(error||!data)return;PH=data.map(v=>({id:v.id,a:String(v.a||"free"),asset:String(v.path||""),cap:String(v.cap||""),at:+v.at||0})).filter(p=>p.asset);
-  const need=PH.map(p=>p.asset).filter(p=>!URLS[p]);if(need.length){const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path)URLS[x.path]=x.signedUrl})}renderGal();renderSlots();renderSheet()}
+  const need=PH.map(p=>p.asset).filter(p=>!URLS[p]);if(need.length){const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path)URLS[x.path]=x.signedUrl})}renderGal();renderSlots();renderSheet();if(planner&&plTab==="album")flowAlbum()}
 function gate(msg,showOut){$("gate").hidden=false;$("loader").classList.add("gone");if(msg)$("gateTxt").textContent=msg;$("gateOut").hidden=!showOut}
 $("gateForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const em=$("gateEmail").value.trim();if(!em)return;$("gateBtn").disabled=true;$("gateMsg").textContent="Sending…";try{if(location.hash==="#planner")localStorage.setItem("korsou-after-login","planner")}catch(e){}const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$("gateBtn").disabled=false;$("gateMsg").textContent=error?("Couldn't send: "+error.message):"Check your email and tap the link. You can close this tab.";});
 $("gatePwToggle").onclick=()=>{$("gatePwBox").hidden=false;$("gatePwToggle").hidden=true;$("gatePw").focus()};
@@ -1006,7 +1250,7 @@ $("gateOut").onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
   const{data,error}=await sb.from("trip_state").select("data").eq("id","main").maybeSingle();clearTimeout(tm);
   if(error){$("spinsLeft").textContent="Couldn't load. Refresh to retry.";return}
   S=norm(data?data.data:null);ready=true;ownerBtn.hidden=!isOwner();$("pwOpen").hidden=false;renderAll();loadPhotos();
-  sb.channel("korsou").on("postgres_changes",{event:"*",schema:"public",table:"trip_state"},p=>{if(p.new&&p.new.data){S=norm(p.new.data);renderAll()}}).on("postgres_changes",{event:"*",schema:"public",table:"photos"},()=>loadPhotos()).subscribe();
+  sb.channel("korsou").on("postgres_changes",{event:"*",schema:"public",table:"trip_state"},p=>{if(p.new&&p.new.data){if(previewMode){pendingReal=norm(p.new.data);return}S=norm(p.new.data);renderAll()}}).on("postgres_changes",{event:"*",schema:"public",table:"photos"},()=>loadPhotos()).subscribe();
   renderAll()})();
 }
 </script>
