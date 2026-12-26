@@ -228,6 +228,7 @@ html,body{overflow-x:clip}</style>
 <section id="days"><div class="wrap">
   <h2>Day by day</h2>
   <p class="sub">Jan 3 to 20. Each postcard stays locked until you spin. Then the plans appear.</p>
+  <div id="popToday" hidden></div>
   <div class="days" id="dayList"></div>
   <div class="dnav"><button id="dPrev" aria-label="Earlier days">‹</button><button id="dNext" aria-label="Later days">›</button></div>
 </div></section>
@@ -636,6 +637,7 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 @media(max-width:680px){#planner .flowRow button.flowDate{grid-template-columns:1fr auto}#planner .flowPicks{grid-row:2;grid-column:1/-1}#planner .flowMeta{grid-area:1/2;text-align:right}#planner .vv.duo{grid-template-columns:1fr}#planner .flowLine>span{min-width:0;flex-basis:calc(100% - 70px)}#planner .vvo select{max-width:100%}#pvBar{top:0;bottom:auto;left:0;right:0;transform:none;max-width:none;border-radius:0 0 14px 14px;flex-wrap:nowrap;justify-content:space-between;font-size:12px;line-height:1.25;padding:6px 8px 6px 12px}#pvBar button{min-height:34px;font-size:13px;padding:0 12px;flex:none}}
 body.pl:not(.plv) #bubble{display:none}
 </style>
+<dialog id="popC" aria-labelledby="popT"></dialog>
 <div id="pvBar" hidden role="status"><span id="pvTxt"></span><button type="button" id="pvExit">Exit preview</button></div>
 <style>#topbar .quietBtn{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:999px;border:0;background:#fffbedee;box-shadow:0 3px 0 #1c43652b;font-size:19px;display:grid;place-items:center;cursor:pointer;margin-left:auto}
 #topbar .quietBtn[aria-pressed=true]{background:#e6e1d4}
@@ -655,7 +657,7 @@ body.pl:not(.plv) #bubble{display:none}
 <section id="planner" hidden aria-label="Planner">
   <div class="pl-head"><header class="pl-top"><img src="a/brand/title.webp" alt="Frances in Kòrsou"><div><h2>Trip studio</h2><div class="sub" id="plSub"></div></div></header>
   <nav class="pl-tabs" role="tablist" id="plTabs">
-    <button role="tab" data-tab="ov">Overview</button><button role="tab" data-tab="days">Trip calendar</button><button role="tab" data-tab="spots">Activity library</button><button role="tab" data-tab="extras">Little detours</button><button role="tab" data-tab="voice">Dialogue studio</button><button role="tab" data-tab="album">Memories</button><button role="tab" data-tab="tools">Settings</button>
+    <button role="tab" data-tab="ov">Overview</button><button role="tab" data-tab="days">Trip calendar</button><button role="tab" data-tab="spots">Activity library</button><button role="tab" data-tab="extras">Surprise pop-ups</button><button role="tab" data-tab="voice">Dialogue studio</button><button role="tab" data-tab="album">Memories</button><button role="tab" data-tab="tools">Settings</button>
   </nav><div class="footX">Curaçao · January 2027<br>3–20 Jan · 18 days</div></div>
   <div class="pl-body"><div class="barx"><div><small id="modeX">OWNER WORKSPACE</small><h2 id="pageX">Overview</h2></div><div><span id="plSaveSt" class="pl-save"></span> <button id="plBack">View map ↗</button> <button id="addX" class="primary">＋ Add spot</button></div></div>
 <div role="status" hidden id="noticeX"></div>
@@ -702,7 +704,7 @@ body.pl:not(.plv) #bubble{display:none}
 #planner .runSw{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px!important;min-height:44px;font-weight:800;font-size:14px!important;cursor:pointer}
 #planner .runSw input{width:22px!important;height:22px;accent-color:var(--sun);margin:0}
 #planner .runRow.off>label:not(.runSw),#planner .runRow.off .grow{opacity:.45}
-#planner .runSum{display:block;font-weight:800;color:#ffcf6b}
+#planner .runSum{display:block;font-weight:800;color:#9a5200}
 #planner .runRow.off .runSum{color:#a9b6e6}
 #planner .runAll{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:4px 0 6px;padding:10px 12px;border-radius:14px;background:#ffffff0d}
 #planner .runAll label{display:inline-flex;flex-direction:column;gap:3px;font-size:13px}
@@ -1073,7 +1075,7 @@ const preTrip=()=>tripIdx()<0&&!planner;
 function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&!O[a.id])}
 async function save(){if(previewMode)return;if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
 async function commit(fn,okMsg,m){const prev=JSON.stringify(S);fn();renderAll();try{await save();if(planner)toastX("Changes saved");else if(okMsg)say(okMsg,7000,m||"happy");return true}catch(e){S=norm(JSON.parse(prev));renderAll();if(planner)toastX("Save failed. Changes rolled back.");else vsay("saveFail",7000);return false}}
-function norm(d){const s=fresh();normStamps(d,s);s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object")return ss.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}if(d.stories&&typeof d.stories==="object"){s.stories={};for(const k in STORYK)if(Array.isArray(d.stories[k]))s.stories[k]=d.stories[k].filter(p=>Array.isArray(p)).slice(0,40).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);}if(d.couple&&typeof d.couple==="object"){s.couple={};for(const k in d.couple)if(/^\d+$/.test(k)&&+k<16&&Array.isArray(d.couple[k]))s.couple[k]=cpClean(d.couple[k])}if(d.members&&typeof d.members==="object"){s.members={};for(const k in d.members){const m=d.members[k];if(!m||typeof m!=="object"||!/^[^@\s]+@[^@\s]+$/.test(k))continue;const ms={};if(m.ms&&typeof m.ms==="object")for(const x in m.ms)if(/^[a-z]{2,12}$/.test(x)&&/^\d{4}-\d\d-\d\d$/.test(m.ms[x]))ms[x]=m.ms[x];s.members[k.toLowerCase()]={quiet:m.quiet===true,ms}}}s.tease=d.tease===true;if(d.regions&&typeof d.regions==="object")for(const k in d.regions){const v=d.regions[k];if(byId[k]&&typeof v==="string"&&/^(christoffel|jankok|willemstad|east|klein|none)$/.test(v))s.regions[k]=v}if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{}),...(r?.on===false?{on:false}:{}),...(typeof r?.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.t)?{t:r.t}:{})}))};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
+function norm(d){const s=fresh();normStamps(d,s);s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object")return ss.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}if(d.stories&&typeof d.stories==="object"){s.stories={};for(const k in STORYK)if(Array.isArray(d.stories[k]))s.stories[k]=d.stories[k].filter(p=>Array.isArray(p)).slice(0,40).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);}if(d.couple&&typeof d.couple==="object"){s.couple={};for(const k in d.couple)if(/^\d+$/.test(k)&&+k<16&&Array.isArray(d.couple[k]))s.couple[k]=cpClean(d.couple[k])}if(d.members&&typeof d.members==="object"){s.members={};for(const k in d.members){const m=d.members[k];if(!m||typeof m!=="object"||!/^[^@\s]+@[^@\s]+$/.test(k))continue;const ms={};if(m.ms&&typeof m.ms==="object")for(const x in m.ms)if(/^[a-z]{2,12}$/.test(x)&&/^\d{4}-\d\d-\d\d$/.test(m.ms[x]))ms[x]=m.ms[x];s.members[k.toLowerCase()]={quiet:m.quiet===true,ms}}}s.tease=d.tease===true;if(d.regions&&typeof d.regions==="object")for(const k in d.regions){const v=d.regions[k];if(byId[k]&&typeof v==="string"&&/^(christoffel|jankok|willemstad|east|klein|none)$/.test(v))s.regions[k]=v}if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{}),...(r?.on===false?{on:false}:{}),...(typeof r?.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.t)?{t:r.t}:{})}))};if(d.extras&&Array.isArray(d.extras.pops))s.extras={...(s.extras||{}),pops:popNorm(d.extras.pops)};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
 
 // ---------- wheel ----------
 let wRot=0,spinning=false;
@@ -1178,7 +1180,7 @@ $("sheet").querySelector(".close").onclick=closeSheet;
 const blob=id=>URLS[id]||"a/map/sea.webp";
 function thumbs(act){return PH.filter(p=>p.a===act).map(p=>`<a href="${blob(p.asset)}" target="_blank" rel="noopener"><img src="${blob(p.asset)}" alt="${esc(p.cap||"Trip photo")}" loading="lazy"></a>`).join("")}
 function renderSheet(){const b=$("sheetBody");
-  if(sheetDay!=null){const d=tripDay(sheetDay),k=dkey(d),L=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=runVis(sheetDay);b.innerHTML=`<h3>${WD[d.getDay()]} ${d.getDate()} Jan</h3><div class="kk">Day ${sheetDay+1}</div>${stampSheet(sheetDay)}<div class="day-list">${L.map(a=>`<button data-go="${a.id}"><img src="${icon(a.c)}" alt="">${esc(a.n)}${S.done[a.id]?" ✓":""}</button>`).join("")}</div>${run>=0?`<p class="pr">Run day: ${esc(ROUTES[run])}</p>`:""}`;return}
+  if(sheetDay!=null){const d=tripDay(sheetDay),k=dkey(d),L=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=runVis(sheetDay);b.innerHTML=`<h3>${WD[d.getDay()]} ${d.getDate()} Jan</h3><div class="kk">Day ${sheetDay+1}</div>${stampSheet(sheetDay)}<div class="day-list">${L.map(a=>`<button data-go="${a.id}"><img src="${icon(a.c)}" alt="">${esc(a.n)}${S.done[a.id]?" ✓":""}</button>`).join("")}</div>${run>=0?`<p class="pr">Run day: ${esc(ROUTES[run])}</p>`:""}${popLine(sheetDay).map(p=>`<p class="pr">${esc(p.n)}${p.d?": "+esc(p.d):""}</p>`).join("")}`;return}
   if(!sheetId)return;const a=byId[sheetId];if(!a){closeSheet();return}const open=revealed().has(a.id);
   if(!open&&!planner){b.innerHTML=`<div class="mystery"><img src="a/pins/pin-locked.webp" alt=""><h3>Still a secret</h3><p>Spin the wheel to unlock spots. This one is somewhere around here...</p><div class="acts" style="justify-content:center"><button class="pri" id="shSpin">Spin the wheel</button></div></div>`;$("shSpin").onclick=()=>{closeSheet();openWheel()};return}
   const dn=!!S.done[a.id];
@@ -1345,7 +1347,7 @@ function catalogX(data){
  return clean
 }
 $('planner').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(b)editX(b.dataset.quick)})
-const tabsX={ov:'Overview',days:'Trip calendar',spots:'Activity library',extras:'Little detours',voice:'Dialogue studio',album:'Memories',tools:'Settings'}
+const tabsX={ov:'Overview',days:'Trip calendar',spots:'Activity library',extras:'Surprise pop-ups',voice:'Dialogue studio',album:'Memories',tools:'Settings'}
 if(!Object.hasOwn(tabsX,plTab))plTab='ov'
 const pathsX={ov:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',days:'M3 6h18v15H3z M7 3v5m10-5v5M3 11h18',spots:'M12 22Q0 10 6 5a8 8 0 0 1 12 0Q24 10 12 22 M15 9a3 3 0 1 1-6 0a3 3 0 1 1 6 0',extras:'M4 20c3 0 4-4 7-4s3 3 6 3 M5 9a2 2 0 1 0 0.1 0 M17 4l3 3-3 3 M20 7h-7c-2 0-3 1-3 3',voice:'M3 4h18v13H10l-6 4z M7 9h10m-10 4h5',album:'M3 5h18v14H3z M3 15l5-5 4 4 3-3 6 6 M15 9h.01',tools:'M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11M9 4v4h4V4zM15 10v4h4v-4zM6 16v4h4v-4z'}
 document.querySelectorAll('#plTabs button').forEach(b=>b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+pathsX[b.dataset.tab]+'"/></svg>'+tabsX[b.dataset.tab])
@@ -1503,7 +1505,7 @@ $("resetBtn").onclick=()=>{if($("resetTxt").value.trim()!=="RESET")return;$("res
 addEventListener("hashchange",renderAll);
 try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle("duo-on",e.isIntersecting&&e.intersectionRatio>.4)},{threshold:[0,.4,.7]}).observe($("duoSec"))}catch(e){}
 
-function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?"Opens Jan 3":!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready}
+function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?"Opens Jan 3":!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready;setTimeout(popTick,50)}
 
 const ownerBtn={hidden:true}; // no visible way into the planner: owner opens #planner directly
 // ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
@@ -1524,6 +1526,7 @@ function dayRows(){const rs=revealed(),seen=new Map(),keys=tripKeys(),runC={},ti
     if(ids.length>S.perDay)extra.push((ids.length-S.perDay)+' surprise extra'+(ids.length-S.perDay>1?'s':''));
     for(const id of ids){if(!byId[id])issues.push('Missing spot');else if(S.off[id]&&!rs.has(id))issues.push('Skipped spot still planned');;if(seen.has(id))issues.push('Repeat of '+dayName(seen.get(id)));seen.set(id,i)}
     const run=RUNDAYS.indexOf(i);if(run>=0){extra.push(runCfg(run).on?'Run '+runCfg(run).t:'Run (off)');if(RUNDAYS.filter((d,k)=>d===i&&runCfg(k).on).length>1)issues.push('Two runs on one day')}
+    for(const p of popList())if(p.day===i&&p.n.trim())extra.push(p.n.trim()+' '+p.t);
     const dance=-1;
     const cost=ids.reduce((s,id)=>s+(byId[id]?.e||0),0);
     return {k,i,ids,issues:[...new Set(issues)],extra,run,dance,date:dayName(i),rev:ids.filter(id=>rs.has(id)).length,cost,past:i<ti}})}
@@ -1532,7 +1535,7 @@ function dayRows(){const rs=revealed(),seen=new Map(),keys=tripKeys(),runC={},ti
 function flowOverview(){const all=dayRows(),bad=all.filter(r=>r.issues.length),keys=new Set(tripKeys());
   const out=S.log.map((l,ix)=>({l,ix})).filter(x=>!keys.has(x.l.at));
   $('flowBanner').innerHTML=`<small>3–20 JAN 2027 · OWNER</small><h3>${bad.length?bad.length+' day'+(bad.length>1?'s':'')+' to review':'Every day looks good'}</h3>
-  <div class="flowActs">${bad.length?fbtn('Review flagged days','class="primary" data-freview'):''}${fjump('days','Trip calendar')}${fjump('extras','Little detours')}${fjump('voice','Dialogue studio')}${fjump('album','Memories')}</div>
+  <div class="flowActs">${bad.length?fbtn('Review flagged days','class="primary" data-freview'):''}${fjump('days','Trip calendar')}${fjump('extras','Surprise pop-ups')}${fjump('voice','Dialogue studio')}${fjump('album','Memories')}</div>
   ${bad.slice(0,5).map(r=>`<p class="flowFlag">${fbtn(esc(r.date),'data-fday="'+r.i+'"')}<span>${esc(r.issues.join(' · '))}</span></p>`).join('')}${bad.length>5?`<p class="flowFlag"><span>+${bad.length-5} more in the calendar</span></p>`:''}
   ${out.length?`<div class="flowWarn" role="alert"><b>${out.length} reveal${out.length>1?'s':''} dated outside the trip</b><p>${out.map(x=>esc((byId[x.l.id]?.n||x.l.id)+' · '+x.l.at)).join('<br>')}</p><p>These look like test spins. They still count as revealed, so the wheel won't land on them. Nothing is removed unless you press the button.</p>${fbtn(armLbl('out','Remove these '+out.length+' test reveals','Tap again to remove them'),'class="warn" data-fclearout')}</div>`:''}`;
   const sel=$('pvDay');if(sel&&!sel.options.length)sel.innerHTML=`<option value="">Today's real date</option>`+tripKeys().map((k,i)=>`<option value="${i}">${dayName(i)} · Day ${i+1}</option>`).join('')}
@@ -1540,7 +1543,7 @@ function flowOverview(){const all=dayRows(),bad=all.filter(r=>r.issues.length),k
 // ----- calendar -----
 function flowCalendar(){const all=dayRows(),rs=revealed(),ti=tripIdx();
   const shown=all.filter(r=>FLOW.filter==='all'||(FLOW.filter==='flags'?r.issues.length:FLOW.filter==='extra'?r.extra.length:r.ids.some(isLocked)));
-  $('flowCal').innerHTML=`<div class="flowFilters" role="group" aria-label="Filter days">${[['all','All days'],['flags','Needs review'],['extra','With detours'],['locked','Locked picks']].map(([v,l])=>fbtn(l,'data-ffilter="'+v+'" aria-pressed="'+(FLOW.filter===v)+'"')).join('')}${FLOW.undo.length?fbtn('↶ Undo last change','data-fundo'):''}${fjump('spots','Activity library')}</div>
+  $('flowCal').innerHTML=`<div class="flowFilters" role="group" aria-label="Filter days">${[['all','All days'],['flags','Needs review'],['extra','With pop-ups'],['locked','Locked picks']].map(([v,l])=>fbtn(l,'data-ffilter="'+v+'" aria-pressed="'+(FLOW.filter===v)+'"')).join('')}${FLOW.undo.length?fbtn('↶ Undo last change','data-fundo'):''}${fjump('spots','Activity library')}</div>
   <p class="pl-hint">The wheel holds a day's main events (${S.perDay}) as equal slices and picks at random. Anything you add after those is a surprise extra: she only finds out once the main ones are revealed. Use the arrows to change which is which. Locked picks survive re-rolls.</p>`+
   shown.map(r=>{const ex=FLOW.day===r.i;
     const chips=r.ids.map((id,j)=>`<span class="fchip${rs.has(id)?' rev':''}${isLocked(id)?' lk':''}">${j<S.perDay?j+1+'.':'＋'} ${esc(byId[id]?.n||'Missing spot')}</span>`).join('')||'<span class="fchip empty">No picks yet</span>';
@@ -1550,9 +1553,9 @@ function flowDetail(r){const rs=revealed(),can=!r.past,keys=tripKeys();
   const lines=r.ids.map((id,j)=>{const a=byId[id],rv=rs.has(id),lk=isLocked(id),mov=can&&!rv;
     return `<div class="flowLine" data-fk="${r.k}" data-fj="${j}"><b>${j<S.perDay?j+1:"＋"}</b>${a?`<img src="${icon(a.c)}" alt="">`:''}<span>${esc(a?.n||'Missing spot')}<small>${esc(a?[CAT[a.c][0],a.p].filter(Boolean).join(' · '):'No longer in the library')}${j>=S.perDay?' · Surprise extra':''}${rv?' · Revealed':''}${S.done[id]?' · Done':''}${lk?' · Locked':''}</small></span>
     <div class="flowOps">${a?fbtn('Edit','data-quick="'+esc(id)+'" data-fret="'+r.i+'"'):''}${mov?fbtn('↑','data-fmv="-1" aria-label="Move '+esc(a?.n||'pick')+' earlier"')+fbtn('↓','data-fmv="1" aria-label="Move '+esc(a?.n||'pick')+' later"'):''}${mov&&!lk?fbtn(armLbl('sw'+r.k+j,'Swap','Confirm swap'),'data-fsw'):''}${can&&!rv?fbtn(lk?'Unlock':'Lock','data-flock="'+esc(id)+'" aria-pressed="'+lk+'"'):''}${mov&&!lk?`<label class="flowMove">Move to <select data-fmvto aria-label="Move ${esc(a?.n||'pick')} to another day"><option value="">Choose day</option>${keys.map((k,i)=>i===r.i||i<tripIdx()?'':`<option value="${k}">${dayName(i)}</option>`).join('')}</select></label>`+fbtn(armLbl('rm'+r.k+j,'Remove','Confirm remove'),'data-frm'):''}</div></div>`}).join('');
-  const run=r.run>=0?`<p class="urun">Morning run: ${esc(ROUTES[r.run]||'')} · ${esc(runWhen(r.run))} ${fjump('extras','Edit detours')}</p>`:'';
-  const dn='';
-  return `<div class="flowDetail">${lines||'<p class="pl-empty">Nothing planned yet.</p>'}${run}${dn}<div class="flowActs">${can?fbtn('+ Add an event','data-fpick="'+r.k+'"')+fbtn('+ New event for this day','data-fnew="'+r.k+'"')+fbtn(armLbl('rr'+r.k,'Re-roll unlocked picks','Confirm re-roll'),'data-froll="'+r.k+'"'):'<span class="pl-hint">Past day: read-only.</span>'}${fjump('voice','Day dialogue')}</div></div>`}
+  const run=r.run>=0?`<p class="urun">Morning run: ${esc(ROUTES[r.run]||'')} · ${esc(runWhen(r.run))} ${fjump('extras','Edit pop-ups')}</p>`:'';
+  const dn=popList().filter(p=>p.day===r.i).sort((a,b)=>popMin(a.t)-popMin(b.t)).map(p=>`<p class="urun">Pop-up: ${esc(p.n.trim()||'(no title yet)')} · ${p.t} ${fjump('extras','Edit pop-ups')}</p>`).join('');
+  return `<div class="flowDetail">${lines||'<p class="pl-empty">Nothing planned yet.</p>'}${run}${dn}<div class="flowActs">${can?fbtn('+ Add an event','data-fpick="'+r.k+'"')+fbtn('+ New event for this day','data-fnew="'+r.k+'"')+fbtn(armLbl('rr'+r.k,'Re-roll unlocked picks','Confirm re-roll'),'data-froll="'+r.k+'"'):'<span class="pl-hint">Past day: read-only.</span>'}${can?fbtn('+ Pop-up','data-popadd="dance" data-popday="'+r.i+'"'):''}${fjump('voice','Day dialogue')}</div></div>`}
 function snap(){FLOW.undo.push({plan:JSON.stringify(S.plan),locks:JSON.stringify(S.locks||{}),log:S.log.length});if(FLOW.undo.length>15)FLOW.undo.shift()}
 async function calOp(fn){snap();const ok=await commit(fn);if(!ok)FLOW.undo.pop();return ok}
 function calMove(k,j,dir){const L=S.plan[k]||[],t=j+dir,R=revealed();if(t<0||t>=L.length||R.has(L[t])||R.has(L[j]))return toastX('Revealed picks keep their place.');calOp(()=>{const P=S.plan[k];[P[j],P[t]]=[P[t],P[j]]})}
@@ -1574,7 +1577,7 @@ function applyExtras(){const r=S.extras&&Array.isArray(S.extras.runs)?S.extras.r
 function flowExtras(){const keys=tripKeys(),f=document.activeElement;if(f&&f.closest&&f.closest('#flowExtras')&&f.tagName==='INPUT'&&f.type!=='checkbox')return;
   const runs=RUNDAYS.map((d,j)=>{const g=S.runs[j]||{},c=runCfg(j);return `<div class="flowLine fx runRow${c.on?'':' off'}"><b>Run ${j+1}</b><label class="runSw"><input type="checkbox" data-xrun="${j}" data-f="on"${c.on?' checked':''} aria-label="Run ${j+1} on"> ${c.on?'On':'Off'}</label><label>Day <select data-xrun="${j}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===d?' selected':''}>${dayName(i)}</option>`).join('')}</select></label><label>Shows from <select data-xrun="${j}" data-f="t" aria-label="Run ${j+1} reveal time">${runTimeOpts(c.t)}</select></label><label class="grow">Suggested route <input data-xrun="${j}" data-f="route" value="${esc(ROUTES[j]||'')}" maxlength="140"></label>${fbtn('Open day','data-fday="'+d+'"')}<small><span class="runSum">${esc(runWhen(j))}</span>${g.ok?'Done'+(g.r?': '+esc(g.r):'')+(g.t?' · '+esc(g.t):''):'Not logged yet'} · photos stay linked to Run ${j+1}</small></div>`}).join('');
   const t0=runCfg(0).t;
-  $('flowExtras').innerHTML=`<div class="pl-box"><h3>Morning runs</h3><p class="sub">Optional and separate from the wheel. They never use a spin. Choose the day, the time it appears for her (Curaçao time) or switch a run off. Twitty announces it when it appears.</p><div class="runAll"><label>Same time for every run <select id="xAllT">${runTimeOpts(t0)}</select></label>${fbtn('Apply to all runs','data-xall')}</div>${runs}</div>`}
+  $('flowExtras').innerHTML=popBox()+`<div class="pl-box"><h3>Morning runs</h3><p class="sub">Optional and separate from the wheel. They never use a spin. Choose the day, the time it appears for her (Curaçao time) or switch a run off. A card pops up on her screen at that time.</p><div class="runAll"><label>Same time for every run <select id="xAllT">${runTimeOpts(t0)}</select></label>${fbtn('Apply to all runs','data-xall')}</div>${runs}</div>`}
 
 // ----- dialogue variants -----
 const FRAN=['love','peace','photo','plotting','sleepy','crying'];
@@ -1771,7 +1774,7 @@ document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest
 // ----- run timing (owner controls when each run appears) -----
 const RUNT0="06:00";
 function runCfg(j){const o=(S.extras&&Array.isArray(S.extras.runs)&&S.extras.runs[j])||{};return {on:o.on!==false,t:/^([01]\d|2[0-3]):[0-5]\d$/.test(o.t||"")?o.t:RUNT0}}
-function runMinNow(){const n=new Date();return n.getHours()*60+n.getMinutes()}
+function runMinNow(){const n=new Date(cuTs()-144e5);return n.getUTCHours()*60+n.getUTCMinutes()}
 function runAtMin(j){const [h,m]=runCfg(j).t.split(":").map(Number);return h*60+m}
 function runShown(j){if(planner)return true;const c=runCfg(j);if(!c.on)return false;const d=RUNDAYS[j],ti=tripIdx();if(d==null||d>ti)return false;if(d<ti)return true;return runMinNow()>=runAtMin(j)}
 function runVis(i){return RUNDAYS.findIndex((d,j)=>d===i&&runShown(j))}
@@ -1788,6 +1791,40 @@ function runTick(){if(!ready)return;const sig=RUNDAYS.map((d,j)=>runShown(j)?1:0
 setInterval(runTick,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)runTick()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xall]");if(!b||!planner)return;const t=$("xAllT").value;if(!RUNTIMES.includes(t))return;
   commit(()=>{S.extras=S.extras||{};const r=S.extras.runs=Array.isArray(S.extras.runs)?S.extras.runs:[];for(let j=0;j<RUNDAYS.length;j++)r[j]={...(r[j]||{}),t}});toastX("All runs now show from "+t)});
+
+// ----- surprise pop-ups: the owner picks a day and a time; a card appears on her screen then -----
+const POPK={dance:["Dancing","a/twit/salsa.webp"],run:["Run","a/twit/running.webp"],food:["Food & drinks","a/icons/food.webp"],beach:["Beach","a/twit/snorkel.webp"],photo:["Photo stop","a/twit/camera.webp"],love:["Just us","a/twit/love.webp"],spicy:["Spicy","a/icons/spicy.webp"],other:["Something else","a/twit/megaphone.webp"]};
+const POPT=/^([01]\d|2[0-3]):[0-5]\d$/;
+const popList=()=>S.extras&&Array.isArray(S.extras.pops)?S.extras.pops:[];
+function popNorm(v){const seen=new Set();return (Array.isArray(v)?v:[]).filter(p=>p&&typeof p.id==="string"&&/^pop[a-z0-9]{4,40}$/.test(p.id)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,60).map(p=>({id:p.id,day:Number.isInteger(p.day)&&p.day>=0&&p.day<TRIPN?p.day:0,t:POPT.test(p.t||"")?p.t:"18:00",k:POPK[p.k]?p.k:"other",n:String(p.n||"").slice(0,80),d:String(p.d||"").slice(0,300)}))}
+function popMin(t){const [h,m]=t.split(":").map(Number);return h*60+m}
+// Everything that has already popped up on day i (runs and pop-ups), earliest first.
+function popsOn(i){const ti=tripIdx();if(planner||i==null||i<0||i>ti)return[];const now=runMinNow(),due=t=>i<ti||previewMode||now>=popMin(t);
+  const L=popList().filter(p=>p.day===i&&p.n.trim()&&due(p.t)).map(p=>({key:p.id,t:p.t,img:POPK[p.k][1],kk:POPK[p.k][0],n:p.n,d:p.d}));
+  RUNDAYS.forEach((d,j)=>{const c=runCfg(j);if(d===i&&c.on&&due(c.t))L.push({key:"run"+j+"-"+d,t:c.t,img:POPK.run[1],kk:"Run",n:"Run time!",d:ROUTES[j]||""})});
+  return L.sort((a,b)=>popMin(a.t)-popMin(b.t))}
+const POPS="korsou-pop-seen";let popMem=new Set(),popNow=null;
+function popSeen(k){if(popMem.has(k))return true;if(previewMode)return false;try{return (JSON.parse(localStorage.getItem(POPS))||[]).includes(k)}catch(e){return false}}
+function popMark(k){popMem.add(k);if(!previewMode)try{const L=JSON.parse(localStorage.getItem(POPS))||[];if(!L.includes(k)){L.push(k);localStorage.setItem(POPS,JSON.stringify(L.slice(-200)))}}catch(e){}}
+function popBusy(){return spinning||!$("gate").hidden||!!document.querySelector("#dlg.on,#sheet.on,#rgCard.on,dialog[open]")}
+function popOpen(p){popNow=p;const c=$("popC");c.innerHTML=`<img src="${p.img}" alt=""><small>Surprise! · ${esc(p.kk)}</small><h2 id="popT">${esc(p.n)}</h2>${p.d?`<p>${esc(p.d)}</p>`:""}<button type="button" id="popOk">Let's go!</button>`;hushStory();c.showModal();$("popOk").focus()}
+function popTick(){if(!ready)return;const L=popsOn(tripIdx());const b=$("popToday");if(b){const h=L.length?`<b>Today's surprises</b>`+L.map((p,x)=>`<button type="button" data-pop="${x}"><img src="${p.img}" alt="">${esc(p.n)}</button>`).join(""):"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}b.hidden=!L.length}
+  if(planner||popBusy()||document.hidden)return;const p=L.find(x=>!popSeen(x.key));if(p)popOpen(p)}
+setInterval(popTick,5000);document.addEventListener("visibilitychange",()=>setTimeout(popTick,300));
+$("popC").addEventListener("click",e=>{if(e.target.id==="popOk"||e.target.id==="popC")$("popC").close()});
+$("popC").addEventListener("close",()=>{if(popNow)popMark(popNow.key);popNow=null;setTimeout(popTick,600)});
+$("popToday").addEventListener("click",e=>{const b=e.target.closest("[data-pop]");if(!b)return;const p=popsOn(tripIdx())[+b.dataset.pop];if(p)popOpen(p)});
+const popLine=i=>popsOn(i).filter(p=>!p.key.startsWith("run"));
+// planner
+function popRows(){const P=popList(),keys=tripKeys();return P.map((p,j)=>({p,j})).sort((a,b)=>a.p.day-b.p.day||popMin(a.p.t)-popMin(b.p.t)).map(({p})=>`<div class="flowLine fx popRow" data-popid="${p.id}"><img src="${POPK[p.k][1]}" alt=""><label>What <select data-xpop="${p.id}" data-f="k">${Object.entries(POPK).map(([k,v])=>`<option value="${k}"${k===p.k?" selected":""}>${esc(v[0])}</option>`).join("")}</select></label><label>Day <select data-xpop="${p.id}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===p.day?" selected":""}>${dayName(i)}</option>`).join("")}</select></label><label>Pops up at <select data-xpop="${p.id}" data-f="t">${runTimeOpts(p.t)}</select></label><label class="grow">Title <input data-xpop="${p.id}" data-f="n" value="${esc(p.n)}" maxlength="80" placeholder="Put your dancing shoes on"></label><label class="grow">Details (optional) <input data-xpop="${p.id}" data-f="d" value="${esc(p.d)}" maxlength="300" placeholder="Where, what to wear, when to be ready"></label>${fbtn("Preview",'data-poppv="'+p.id+'"')}${fbtn(armLbl("pd"+p.id,"Delete","Confirm delete"),'data-popdel="'+p.id+'"')}<small class="popS">${p.n.trim()?"Pops up "+esc(dayName(p.day))+" at "+p.t:"Give it a title and it goes live"}</small></div>`).join("")}
+function popBox(){return `<div class="pl-box"><h3>Surprise pop-ups</h3><p class="sub">Dancing, drinks, anything. Pick the day and time, and a card pops up on her screen then. It doesn't use a spin and she sees nothing before that.</p>${popRows()||'<p class="pl-empty">No pop-ups yet.</p>'}<div class="flowActs">${fbtn("+ Dancing",'class="primary" data-popadd="dance"')}${fbtn("+ Something else",'data-popadd="other"')}</div></div>`}
+function popAdd(k,day){const id="pop"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(popList().length>=60)return toastX("That's the maximum of 60 pop-ups.");
+  commit(()=>{S.extras=S.extras||{};S.extras.pops=[...popList(),{id,day:Math.max(0,Math.min(TRIPN-1,day)),t:k==="dance"?"20:00":"18:00",k,n:"",d:""}]}).then(ok=>{if(!ok)return;if(plTab!=="extras")setTab("extras");const i=document.querySelector('[data-xpop="'+id+'"][data-f="n"]');if(i){i.scrollIntoView({block:"center"});i.focus()}})}
+$("planner").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.popadd){popAdd(d.popadd,d.popday!=null?+d.popday:Math.max(0,tripIdx()));return}
+  if(d.poppv){const p=popList().find(x=>x.id===d.poppv);if(p){popOpen({key:"pv",img:POPK[p.k][1],kk:POPK[p.k][0],n:p.n||"Your title",d:p.d});popNow=null}return}
+  if(d.popdel){if(!armed("pd"+d.popdel))return;commit(()=>{S.extras.pops=popList().filter(x=>x.id!==d.popdel)})}});
+$("planner").addEventListener("change",e=>{const d=e.target.dataset;if(!d.xpop)return;const v=e.target.value;commit(()=>{S.extras.pops=popList().map(p=>p.id===d.xpop?{...p,[d.f]:d.f==="day"?+v:v}:p)})});
 
 // ---------- boot ----------
 apply();home(1);renderAll();
@@ -1871,6 +1908,21 @@ svg#wheelFace{display:block;overflow:visible}
 #result .tagS{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font-size:11px;line-height:18px;vertical-align:1px;background:light-dark(#ffe1e8,#4a1f33);color:light-dark(#b4234f,#ffb3c8);text-transform:lowercase;letter-spacing:.3px}
 #result .hNote{font-size:12.5px;color:var(--soft);margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){#wheelFace.morph,#wheelFace.pulse,#result .hHeart{animation:none}}
+</style>
+<style>
+#popC{border:3px solid #13204a;border-radius:26px;background:#fff6dc;color:#13204a;padding:22px;width:min(360px,90vw);text-align:center;box-shadow:0 8px 0 #13204a55}
+#popC::backdrop{background:#0a1a4499}
+#popC[open]{animation:popIn .45s cubic-bezier(.3,1.6,.5,1)}@keyframes popIn{from{transform:scale(.6);opacity:0}}
+#popC img{height:150px;max-width:100%;object-fit:contain}
+#popC small{display:block;font:800 13px Nunito,sans-serif;color:#c2410c;margin-top:8px}
+#popC h2{font:700 27px/1.15 Fredoka,sans-serif;color:#0a2d8f;margin:4px 0 8px;overflow-wrap:anywhere}#popC p{margin:0 0 6px;font-weight:700;overflow-wrap:anywhere}
+#popC button{min-height:48px;border:0;border-radius:999px;background:#ffd23f;color:#0a2d8f;font:700 18px Fredoka,sans-serif;padding:0 26px;margin-top:12px;box-shadow:0 4px 0 #c99700}
+#popToday{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}#popToday[hidden]{display:none}
+#popToday button{display:inline-flex;align-items:center;gap:8px;min-height:48px;border:0;border-radius:999px;background:#fff;color:#13204a;font:700 15px Fredoka,sans-serif;padding:4px 16px 4px 8px;text-align:left}
+#popToday img{width:38px;height:38px;object-fit:contain}
+#planner .popRow{align-items:flex-end;flex-wrap:wrap}#planner .popRow>img{width:44px;height:44px;object-fit:contain}
+#planner .popRow .grow{flex:1 1 220px}#planner .popRow .popS{flex-basis:100%;font-weight:800}
+@media(prefers-reduced-motion:reduce){#popC[open]{animation:none}}
 </style>
 </body>
 </html>
