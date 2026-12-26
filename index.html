@@ -204,6 +204,7 @@ button.card{width:100%}
 #couple{width:min(440px,100%);min-height:300px}
 #kissBtn{min-height:48px;border-radius:999px;border:0;background:#ff5a8a;color:#fff;font:700 17px Fredoka,sans-serif;padding:0 22px;margin-top:10px;box-shadow:0 4px 0 #c23a64}
 body.duo-on #bird,body.duo-on #bubble{visibility:hidden}
+body.dlg-on #bird{z-index:61}body.dlg-on #bubble{z-index:62}body.dlg-on.duo-on #bird,body.dlg-on.duo-on #bubble{visibility:visible}
 </style>
 <section class="sec" id="duoSec" aria-label="Frances and Twitty"><div class="wrap">
   <h2>Just the two of us</h2><p class="sub">Tap either of us, switch outfits, or send a kiss.</p>
@@ -712,9 +713,9 @@ function norm(d){const s=fresh();s.catalog=catalogX(d?.catalog);if(!d||typeof d!
 let wRot=0,spinning=false;
 const availCats=()=>{const P0=pool().filter(a=>!a.rare);return WHEEL.filter(c=>P0.some(a=>a.c===c))};
 function openWheel(){if(!ready)return;$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone");$("fran").hidden=true;$("wheelFace").style.transition="none";$("wheelFace").style.transform=`rotate(${wRot}deg)`;
-  if(preTrip()){$("goSpin").disabled=true;$("dmsg").textContent="The wheel opens on Jan 3. Patience, tourist.";$("dlg").classList.add("on");fran("sleepy");vsay("early",6000);return}
-  const left=spinsLeft(),cats=availCats();$("goSpin").disabled=!left||!cats.length;$("dmsg").textContent=!cats.length?"Everything's unlocked. You did the whole island!":left?`${left} spin${left>1?"s":""} left today`:"No spins left today. New ones tomorrow morning.";$("dlg").classList.add("on");$("goSpin").focus();if(!left){fran("crying");vsay("noSpins",7000)}}
-function closeDlg(){if(spinning)return;$("dlg").classList.remove("on")}
+  if(preTrip()){$("goSpin").disabled=true;$("dmsg").textContent="The wheel opens on Jan 3. Patience, tourist.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");fran("sleepy");vsay("early",6000);return}
+  const left=spinsLeft(),cats=availCats();$("goSpin").disabled=!left||!cats.length;$("dmsg").textContent=!cats.length?"Everything's unlocked. You did the whole island!":left?`${left} spin${left>1?"s":""} left today`:"No spins left today. New ones tomorrow morning.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");$("goSpin").focus();if(!left){fran("crying");vsay("noSpins",7000)}}
+function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on")}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
 $("spinBtn").onclick=openWheel;$("flower").onclick=openWheel;
 function pickIn(cat){const P0=pool().filter(a=>a.c===cat&&!a.rare&&!S.queue.includes(a.id));const t=today();const lastPaid=S.log.filter(l=>l.at===t).some(l=>byId[l.id].e>=40);let c=lastPaid?P0.filter(a=>a.e<40):P0;if(!c.length)c=P0.length?P0:pool().filter(a=>a.c===cat);return c[Math.floor(Math.random()*c.length)]}
@@ -729,7 +730,7 @@ const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","
 function showResult(a){$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
   r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${POS[a.id]?"Show me on the map":"Nice!"}</button>${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
   const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000);fran("plotting")}else{vsay("rev_"+a.c,7000);fran(fr)}if(a.c==="beach")duoPlay("beach");
-  $("showMe").onclick=()=>{$("dlg").classList.remove("on");if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];pose("flying",2200);flyTo(x,y,Math.max(fitS()*3,1.4),1500,()=>{const el=pinEl[a.id];el.classList.add("pop");setTimeout(()=>{el.classList.remove("pop");openSheet(a.id)},900)})}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"})}};
+  $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];pose("flying",2200);flyTo(x,y,Math.max(fitS()*3,1.4),1500,()=>{const el=pinEl[a.id];el.classList.add("pop");setTimeout(()=>{el.classList.remove("pop");openSheet(a.id)},900)})}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"})}};
   const ag=$("again");if(ag)ag.onclick=()=>openWheel()}
 
 // ---------- sheet ----------
@@ -984,7 +985,7 @@ $("islDay").decode?.().then(()=>setTimeout(hideLoader,500)).catch(()=>setTimeout
 async function loadPhotos(){if(!sb)return;const{data,error}=await sb.from("photos").select("id,a,path,cap,at");if(error||!data)return;PH=data.map(v=>({id:v.id,a:String(v.a||"free"),asset:String(v.path||""),cap:String(v.cap||""),at:+v.at||0})).filter(p=>p.asset);
   const need=PH.map(p=>p.asset).filter(p=>!URLS[p]);if(need.length){const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path)URLS[x.path]=x.signedUrl})}renderGal();renderSlots();renderSheet()}
 function gate(msg,showOut){$("gate").hidden=false;$("loader").classList.add("gone");if(msg)$("gateTxt").textContent=msg;$("gateOut").hidden=!showOut}
-$("gateForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const em=$("gateEmail").value.trim();if(!em)return;$("gateBtn").disabled=true;$("gateMsg").textContent="Sending…";const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$("gateBtn").disabled=false;$("gateMsg").textContent=error?("Couldn't send: "+error.message):"Check your email and tap the link. You can close this tab.";});
+$("gateForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const em=$("gateEmail").value.trim();if(!em)return;$("gateBtn").disabled=true;$("gateMsg").textContent="Sending…";try{if(location.hash==="#planner")localStorage.setItem("korsou-after-login","planner")}catch(e){}const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$("gateBtn").disabled=false;$("gateMsg").textContent=error?("Couldn't send: "+error.message):"Check your email and tap the link. You can close this tab.";});
 $("gatePwToggle").onclick=()=>{$("gatePwBox").hidden=false;$("gatePwToggle").hidden=true;$("gatePw").focus()};
 $("gatePwBtn").onclick=async()=>{if(!sb)return;const em=$("gateEmail").value.trim(),pw=$("gatePw").value;if(!em||!pw){$("gateMsg").textContent="Type your email above and your app password.";return}$("gatePwBtn").disabled=true;$("gateMsg").textContent="Signing in…";const{error}=await sb.auth.signInWithPassword({email:em,password:pw});$("gatePwBtn").disabled=false;if(error){$("gateMsg").textContent=/invalid/i.test(error.message)?"Wrong password, or no app password set yet. Open the site in Safari or Chrome, sign in with the email link, then tap \"Set app password\" at the bottom of the page.":"Couldn't sign in: "+error.message;return}location.reload()};
 $("gatePw").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("gatePwBtn").click()}});
@@ -997,7 +998,7 @@ $("gateOut").onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
   sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:"implicit"}});
   const{data:{session}}=await sb.auth.getSession();
   if(!session){gate();sb.auth.onAuthStateChange((ev,s)=>{if(s)location.reload()});return}
-  me=session.user.email||"";
+  me=session.user.email||"";try{if(localStorage.getItem("korsou-after-login")==="planner"){localStorage.removeItem("korsou-after-login");history.replaceState(null,"",location.pathname+location.search+"#planner")}}catch(e){}
   const mem=await sb.rpc("is_member");if(mem.error||mem.data!==true){gate("This email ("+me+") isn't on the guest list for this trip. Ask Iyan to add it.",true);return}
   assets=true;db=true;
   const tm=setTimeout(()=>{if(!ready)$("spinsLeft").textContent="Still connecting…"},10000);
