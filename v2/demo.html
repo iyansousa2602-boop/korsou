@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Kòrsou • Preview</title>
+<style>body{background:#e2f7f4;color:#132e54;font:17px system-ui;margin:5vh auto;max-width:480px;padding:16px}article,aside{background:white;padding:20px;border-radius:24px;margin:15px 0;box-shadow:0 5px #15376114}aside{background:#153761;color:white}button,select{font:bold 15px system-ui;padding:12px;border:none;border-radius:16px;background:#ffda53;color:#13345e;margin:3px}button{cursor:pointer}select{background:#edf3fa}small{letter-spacing:2px;font-weight:bold}h1{letter-spacing:-1.5px}p{line-height:1.5}</style>
+<small>FRANCES IN KÒRSOU • PREVIEW</small><h1>What’s happening today?</h1>
+<select id=date aria-label=Day></select><button id=greet>Morning</button>
+<article><small>WHEEL • TEST A CATEGORY</small><p><select id=cat aria-label=Category></select><button id=reveal>Reveal</button><button id=done>Done</button></p><label><input type=checkbox id=tease> Allow teasing</label><p id=card></p></article>
+<aside aria-live=polite><small id=who></small><p id=line></p><button id=tap>Tap Twitty</button><button id=play>Hear line</button></aside>
+<article><small>OPTIONAL • NO SPIN NEEDED</small><p id=extra>Up for a little detour?</p><button id=run>Run</button><button id=walk>Walk</button><button id=dance>Dance</button><button id=skip>Pass</button></article>
+<script type=module>
+import {lines,cards} from './dialogue.mjs'
+import {pick} from './trip.mjs'
+const el=id=>document.getElementById(id), history=[]
+for(const l of lines.filter(l=>l.date))el('date').add(new Option(l.date,l.date))
+for(const l of lines.filter(l=>l.category&&!l.tease&&l.trigger==='reveal'))el('cat').add(new Option(l.category,l.category))
+function fire(trigger){
+ const category=el('cat').value,tease=el('tease').checked
+ const l=pick(lines,{date:el('date').value,category,tease,trigger,route:'Punda waterfront'},history)
+ if(!l)return
+ history.push(l.id)
+ el('line').textContent=l.text
+ el('who').textContent=(l.speaker+' / '+l.pose).toUpperCase()
+ el('card').textContent=trigger==='reveal'&&category==='spicy'?cards[tease?'tease':'pg'][Math.floor(Math.random()*4)]:''
+}
+for(const key of ['run','walk','dance','skip','reveal','tap','greet','done'])el(key).onclick=()=>fire(({greet:'open',done:'complete'})[key]||key)
+el('tease').onchange=el('cat').onchange=el('date').onchange=()=>{el('card').textContent='';fire('tap')}
+el('play').disabled=!window.speechSynthesis
+el('play').onclick=()=>{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(el('line').textContent))}
+fire('open')
+</script></html>
