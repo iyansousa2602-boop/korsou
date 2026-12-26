@@ -29,7 +29,7 @@ button{cursor:pointer}
 img{max-width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+html,body{overflow-x:clip}</style>
 </head>
 <body>
 
@@ -852,7 +852,7 @@ stage.addEventListener("pointerdown",e=>{if(e.target.closest(".ov"))return;stage
 stage.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const pv=ptrs.get(e.pointerId),dx=e.clientX-pv.x,dy=e.clientY-pv.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2&&g0){const g=gest();zoomAt(g.mx,g.my,g0.s*g.d/g0.d);moved+=10;return}
   moved+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/cam.s;cam.y-=dy/cam.s;apply()});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)g0=null;if(ptrs.size===2)g0={...gest(),s:cam.s};if(!ptrs.size)stage.classList.remove("drag")};
+const up=e=>{if(e.type==="pointerup"&&ptrs.size===1&&moved<=8&&rgOpen)closeRegion();ptrs.delete(e.pointerId);if(ptrs.size<2)g0=null;if(ptrs.size===2)g0={...gest(),s:cam.s};if(!ptrs.size)stage.classList.remove("drag")};
 stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
 stage.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.s*Math.exp(-e.deltaY*.0016))},{passive:false});
 $("zin").onclick=()=>flyTo(cam.x,cam.y,cam.s*1.6,320);$("zout").onclick=()=>flyTo(cam.x,cam.y,cam.s/1.6,320);$("home").onclick=()=>home(600);
@@ -910,13 +910,94 @@ function pose(p,ms=7000){p=ALIAS[p]||p;if(!POSES.includes(p))p="wave";const b=$(
 function talk(ms){const b=$("bird");b.classList.add("talk");clearTimeout(talkT);talkT=setTimeout(()=>b.classList.remove("talk"),ms)}
 function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!$("dlg").classList.contains("on"))pose("sleep")},75000)}
 $("bird").addEventListener("animationend",e=>{if(e.animationName==="hop")$("bird").classList.remove("hop")});
-function say(t,ms=7000,m,who,fp){$("sayWho").textContent=who==="frances"?"Frances says":"Twitty Bird says";const si=$("sayImg");si.hidden=who!=="frances";if(who==="frances")si.src="a/fran/"+(fp||"love")+".webp";$("say").textContent=t;$("bubble").classList.add("on");pose(m||"happy",ms);talk(Math.min(3200,t.length*50));clearTimeout(sayT);sayT=setTimeout(()=>$("bubble").classList.remove("on"),ms)}
+// ---------- Twitty's perch, dragging and speech-bubble placement ----------
+const PERCHES=["bl","br","ml","mr","tl","tr"];
+const SAYQ={full:"",pages:[],i:0,t:0,total:0,who:"",fp:"",m:""};
+let twPerch="bl",twLastDrag=0,twD=null,twRaf=0;
+const twKey=()=>"korsou-perch:"+(me||"guest");
+function sayFull(){return SAYQ.full}
+function sayPages(t){t=String(t||"").replace(/\s+/g," ").trim();const sent=t.match(/[^.!?…]+(?:[.!?…]+["'”’)]*|$)/g)||[t];const S2=sent.map(x=>x.trim()).filter(Boolean);
+  if(t.length<=90&&S2.length<3)return [t];const out=[];let cur="";
+  for(const x of S2){if(cur&&(cur+" "+x).length>90){out.push(cur);cur=x}else cur=cur?cur+" "+x:x}if(cur)out.push(cur);
+  const fin=[];for(const p of out){if(p.length<=140){fin.push(p);continue}const mid=p.length/2;let best=-1;const re=/[,;:—–] /g;let mm;while((mm=re.exec(p))){if(best<0||Math.abs(mm.index-mid)<Math.abs(best-mid))best=mm.index}
+    if(best>20&&best<p.length-20){fin.push(p.slice(0,best+1).trim());fin.push(p.slice(best+1).trim())}else fin.push(p)}
+  return fin.length?fin:[t]}
+const sayRead=p=>Math.max(2600,Math.min(8000,1300+p.length*55));
+function say(t,ms=7000,m,who,fp){clearTimeout(SAYQ.t);const pages=sayPages(t);const reads=pages.map(sayRead);const sum=reads.reduce((a,b)=>a+b,0);
+  SAYQ.full=String(t);SAYQ.pages=pages;SAYQ.i=0;SAYQ.who=who||"";SAYQ.fp=fp||"";SAYQ.m=m||"happy";
+  if(pages.length===1)reads[0]=ms;else if(ms>sum)reads[reads.length-1]+=ms-sum;
+  SAYQ.reads=reads;SAYQ.total=reads.reduce((a,b)=>a+b,0);
+  $("sayWho").textContent=who==="frances"?"Frances says":"Twitty Bird says";const si=$("sayImg");si.hidden=who!=="frances";if(who==="frances")si.src="a/fran/"+(fp||"love")+".webp";
+  pose(m||"happy",SAYQ.total);sayShow(0)}
+function sayShow(i){SAYQ.i=i;const p=SAYQ.pages[i]||"",n=SAYQ.pages.length;$("say").textContent=p;const d=$("sayDots");if(d){d.hidden=n<2;d.innerHTML=n<2?"":SAYQ.pages.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")+`<span>${i+1}/${n}</span>`}
+  const b=$("bubble");b.classList.add("on");b.classList.toggle("more",i<n-1);talk(Math.min(3200,p.length*50));twPlace();
+  clearTimeout(SAYQ.t);SAYQ.t=setTimeout(()=>{if(SAYQ.i<SAYQ.pages.length-1)sayShow(SAYQ.i+1);else sayStop(true)},SAYQ.reads[i]||4000)}
+function sayStop(natural){clearTimeout(SAYQ.t);$("bubble").classList.remove("on","more");if(!natural){SAYQ.full=""}SAYQ.pages=[];$("bird").classList.remove("talk")}
+function sayAdvance(){if(!$("bubble").classList.contains("on"))return;if(SAYQ.i<SAYQ.pages.length-1){sayShow(SAYQ.i+1);return}
+  try{if(typeof STC!=="undefined"&&STC.on&&STC.next&&SAYQ.full===STC.line){clearTimeout(STC.t);const nx=STC.next;STC.next=null;nx();return}}catch(e){}sayStop()}
+
+// perch geometry
+function twSize(){const b=$("bird");return b.offsetWidth||110}
+function twTopY(){const vw=innerWidth;return vw<700?140:112}
+function twPerchXY(p){const s=twSize(),vw=innerWidth,vh=innerHeight,m=4;const x=p[1]==="l"?m:vw-s-m;let y;
+  if(p[0]==="t")y=twTopY();else if(p[0]==="m")y=Math.round(vh*.45-s/2);else y=vh-s;return {x,y}}
+function twLift(x,s){if(twPerch[0]!=="b")return 0;let lift=0;for(const sel of["#rgCard.on","#sheet.on"]){const e=document.querySelector(sel);if(!e)continue;const r=e.getBoundingClientRect();if(!r.width||r.top>=innerHeight)continue;
+  if(r.left<x+s-10&&r.right>x+10)lift=Math.max(lift,Math.max(0,innerHeight-r.top-6))}return Math.min(lift,innerHeight*.6)}
+function twApply(anim){const b=$("bird");if(!b)return;const s=twSize(),{x,y}=twPerchXY(twPerch);b.dataset.perch=twPerch;b.style.transition=anim===false?"none":"";
+  b.style.left=x+"px";b.style.right="auto";if(twPerch[0]==="b"){b.style.top="auto";b.style.bottom=twLift(x,s)+"px"}else{b.style.bottom="auto";b.style.top=y+"px"}
+  const h=$("twHome");if(h){const hid=twPerch==="bl";if(h.hidden!==hid)h.hidden=hid;const hx=twPerch[1]==="l"?x+s-30:x+2;const hy=(twPerch[0]==="b"?innerHeight-s-twLift(x,s):y)+2;h.style.left=hx+"px";h.style.top=hy+"px"}
+  setTimeout(twPlace,anim===false?0:340)}
+function twSet(p,save){if(!PERCHES.includes(p))p="bl";twPerch=p;twApply();if(!save)return;try{localStorage.setItem(twKey(),p)}catch(e){}
+  try{if(!previewMode&&me&&S.members&&typeof commit==="function"){const cur=S.members[me]&&S.members[me].perch;if(cur!==p)commit(()=>{S.members[me]={...(S.members[me]||{}),perch:p}})}}catch(e){}}
+function twLoad(){let p=null;try{p=S.members&&me&&S.members[me]&&S.members[me].perch}catch(e){}if(!p){try{p=localStorage.getItem(twKey())}catch(e){}}if(p&&p!==twPerch)twSet(p,false);else twApply(false)}
+
+// bubble placement that avoids the important controls
+const TW_KEYS=["#spinBtn","#flower","#ctrls","#topbar h1","#dayChip","#quietBtn","#rgCard.on","#sheet.on","#dlg.on .dbox","#bkAdd","#bkLayout","#bkFilter",".dnav","#pvBar:not([hidden])","#kissBtn","dialog[open] button","dialog[open] input","dialog[open] select"];
+function twRects(){const out=[];for(const sel of TW_KEYS){for(const e of document.querySelectorAll(sel)){const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;const cs=getComputedStyle(e);if(cs.visibility==="hidden"||cs.display==="none"||+cs.opacity===0)continue;r.wt=/rgCard|sheet|dialog|dbox/.test(sel)?4:1;out.push(r)}}return out}
+const twOv=(a,r)=>Math.max(0,Math.min(a.x+a.w,r.right)-Math.max(a.x,r.left))*Math.max(0,Math.min(a.y+a.h,r.bottom)-Math.max(a.y,r.top));
+function twPlace(){const B=$("bubble"),bd=$("bird");if(!B||!B.classList.contains("on"))return;const vw=innerWidth,vh=innerHeight,m=8;const w=B.offsetWidth,h=B.offsetHeight;
+  let br=bd.getBoundingClientRect();const shown=br.width>0&&getComputedStyle(bd).display!=="none";if(!shown)br={left:6,right:6,top:vh-20,bottom:vh-20,width:0,height:0};
+  const cx=br.left+br.width/2,hy=br.top+br.height*.32,keys=twRects(),cl=(v,a,b)=>Math.max(a,Math.min(b,v));const C=[];
+  C.push({side:"up",x:cl(br.left+(br.left<vw/2?8:br.width-w-8),m,vw-w-m),y:br.top-h-14});
+  C.push({side:"down",x:cl(br.left+(br.left<vw/2?8:br.width-w-8),m,vw-w-m),y:br.bottom+14});
+  C.push({side:"right",x:br.right+4,y:cl(hy-h/2,m,vh-h-m)});
+  C.push({side:"left",x:br.left-w-4,y:cl(hy-h/2,m,vh-h-m)});
+  let best=null;C.forEach((c,i)=>{const fits=c.x>=m-1&&c.x+w<=vw-m+1&&c.y>=m-1&&c.y+h<=vh-m+1;if(!fits)return;const a={x:c.x,y:c.y,w,h};let sc=0;for(const r of keys)sc+=twOv(a,r)*(r.wt||1);sc+=twOv(a,{left:br.left+8,right:br.right-8,top:br.top+8,bottom:br.bottom})*.5;sc+=i*40;if(!best||sc<best.sc)best={...c,sc}});
+  if(!best)best={side:"up",x:cl(br.left,m,vw-w-m),y:cl(br.top-h-14,m,vh-h-m)};
+  B.dataset.side=best.side;B.style.left=Math.round(best.x)+"px";B.style.top=Math.round(best.y)+"px";B.style.bottom="auto";B.style.right="auto";
+  const t=best.side==="up"||best.side==="down"?cl(cx-best.x,22,w-22):cl(hy-best.y,20,h-20);B.style.setProperty("--tail",Math.round(t)+"px")}
+let twLate=0;const twReq=()=>{cancelAnimationFrame(twRaf);twRaf=requestAnimationFrame(()=>{twApply();twPlace()});clearTimeout(twLate);twLate=setTimeout(()=>{twApply();twPlace();setTimeout(()=>{twApply();twPlace()},520)},420)};
+
+// dragging
+function twDragged(){return Date.now()-twLastDrag<450}
+(function twInit(){const b=$("bird"),B=$("bubble");if(!b||!B)return;
+  if(!$("sayDots")){const d=document.createElement("span");d.id="sayDots";d.hidden=true;d.setAttribute("aria-hidden","true");B.appendChild(d)}
+  if(!$("twHome")){const h=document.createElement("button");h.id="twHome";h.type="button";h.hidden=true;h.setAttribute("aria-label","Send Twitty back to his perch");h.textContent="⌂";h.onclick=()=>twSet("bl",true);document.body.appendChild(h)}
+  B.addEventListener("click",e=>{if(e.target.closest(".x"))return;sayAdvance()});
+  b.addEventListener("pointerdown",e=>{if(e.button>0)return;const r=b.getBoundingClientRect();twD={id:e.pointerId,x0:e.clientX,y0:e.clientY,r,drag:false};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  b.addEventListener("pointermove",e=>{if(!twD||e.pointerId!==twD.id)return;const dx=e.clientX-twD.x0,dy=e.clientY-twD.y0;if(!twD.drag){if(Math.hypot(dx,dy)<8)return;twD.drag=true;b.classList.add("drag");B.classList.add("away")}
+    const s=twD.r.width;b.style.transition="none";b.style.left=Math.max(0,Math.min(innerWidth-s,twD.r.left+dx))+"px";b.style.top=Math.max(0,Math.min(innerHeight-s,twD.r.top+dy))+"px";b.style.bottom="auto";b.style.right="auto";e.preventDefault()});
+  const end=e=>{if(!twD||e.pointerId!==twD.id)return;const was=twD.drag;twD=null;b.classList.remove("drag");B.classList.remove("away");if(!was)return;twLastDrag=Date.now();
+    const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best="bl",bd=1e9;for(const p of PERCHES){const q=twPerchXY(p),d=Math.hypot(q.x+r.width/2-cx,q.y+r.height/2-cy);if(d<bd){bd=d;best=p}}
+    b.style.transition="";twSet(best,true)};
+  b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
+  b.addEventListener("dblclick",e=>{e.preventDefault();twLastDrag=Date.now();sayStop();twSet("bl",true)});
+  addEventListener("resize",twReq);addEventListener("scroll",()=>{if(B.classList.contains("on"))twReq()},{passive:true});
+  if(window.visualViewport)visualViewport.addEventListener("resize",twReq);
+  new MutationObserver(twReq).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+  twApply(false)})();
+(function twBoot(n){if(!ready||!me){if(n<120)setTimeout(()=>twBoot(n+1),400);return}twLoad()})(0);
+
+document.addEventListener("transitionend",e=>{if(e.target&&e.target.id&&/^(rgCard|sheet|dlg)$/.test(e.target.id))twReq()},true);
+document.addEventListener("animationend",e=>{if(e.target&&e.target.closest&&e.target.closest("#rgCard,#sheet,#dlg"))twReq()},true);
+(()=>{const mo=new MutationObserver(()=>{[150,450,900].forEach(ms=>setTimeout(()=>{twApply();twPlace()},ms))});for(const id of["rgCard","sheet","dlg"]){const el=document.getElementById(id);if(el)mo.observe(el,{attributes:true,attributeFilter:["class","hidden"]})}})();
+
 addEventListener("pointerdown",resetIdle,{passive:true});
 const TAPMIX=["cheeky","meh","happy","scheme","cheeky"];
 const jokeItems=()=>{if(Array.isArray(S.jokes)&&S.jokes.length)return S.jokes;const L=(S.lines||"").split("\n").map(x=>x.trim()).filter(Boolean);return (L.length?L:JOKES).map(t=>({t,p:""}))};
 const myLines=()=>jokeItems().map(j=>j.t);
 function joke(){const J=jokeItems();const pt=pickLine("joke",J.map(j=>j.t));let i=Math.max(0,J.findIndex(j=>j.t===pt));lastJoke=i;const z=$("bird").classList.contains("sleep");say((z?"Huh? I was resting my eyes. Anyway... ":"")+J[i].t,8000,J[i].p||TAPMIX[Math.floor(Math.random()*TAPMIX.length)])}
-$("bird").onclick=joke;$("bubble").querySelector(".x").onclick=()=>$("bubble").classList.remove("on");
+$("bird").onclick=()=>{if(twDragged())return;joke()};$("bubble").querySelector(".x").onclick=e=>{e.stopPropagation();sayStop()};
 setInterval(()=>{if(!$("bubble").classList.contains("on")&&!$("dlg").classList.contains("on")&&Math.random()<.5)joke()},50000);
 // Frances
 function fran(p){const f=$("fran");f.hidden=false;f.src="a/fran/"+p+".webp";f.classList.remove("in");void f.offsetWidth;f.classList.add("in")}
@@ -936,6 +1017,7 @@ let wRot=0,spinning=false;
 const availCats=()=>{const P0=pool().filter(a=>!a.rare);return WHEEL.filter(c=>P0.some(a=>a.c===c))};
 function openWheel(){if(!ready)return;$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone");$("fran").hidden=true;cancelAnimationFrame(wRaf);$("wheelPtr").style.transform="";wSndBtn();$("wheelFace").style.transition="none";$("wheelFace").style.transform=`rotate(${wRot}deg)`;
   if(preTrip()){$("goSpin").disabled=true;$("dmsg").textContent="The wheel opens on Jan 3. Patience, tourist.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");fran("sleepy");vsay("early",6000);return}
+  if(tripIdx()>=TRIPN&&!planner){$("goSpin").disabled=true;$("dmsg").textContent="That's a wrap. The wheel is resting now.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");fran("love");return}
   const left=spinsLeft(),cats=availCats();$("goSpin").disabled=!left||!cats.length;$("dmsg").textContent=!cats.length?"Everything's unlocked. You did the whole island!":left?`${left} spin${left>1?"s":""} left today`:"No spins left today. New ones tomorrow morning.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");$("goSpin").focus();if(!left){fran("crying");vsay("noSpins",7000)}}
 function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on")}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
@@ -1350,7 +1432,7 @@ $("kissBtn").onclick=()=>{const d=duoEl();if(d){d.lines=duoLines();d.play("kiss"
 customElements.whenDefined("korsou-duo").then(()=>{const d=duoEl();if(d)d.lines=duoLines()});
 try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle("duo-on",e.isIntersecting&&e.intersectionRatio>.4)},{threshold:[0,.4,.7]}).observe($("duoSec"))}catch(e){}
 
-function renderAll(){applyExtras();planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
+function renderAll(){applyExtras();planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
 
 const ownerBtn={hidden:true}; // no visible way into the planner: owner opens #planner directly
 // ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
@@ -1503,7 +1585,7 @@ function storyBusy(){return !!($("dlg")?.classList.contains("on")||$("sheet")?.c
 function storyMapInView(){const r=$("mapwrap")?.getBoundingClientRect();if(!r)return false;const vis=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);return vis>innerHeight*.45}
 function storyCanTalk(){return ready&&!document.hidden&&!storyQuiet()&&!storyBusy()&&!document.body.classList.contains("duo-on")}
 function storyMark(k){const m=storyMe();if(!m)return;m.ms??={};const v=k==='intro'?today():new Date().toISOString().slice(0,10);if(m.ms[k]===v)return;commit(()=>{const mm=storyMe();mm.ms??={};mm.ms[k]=v})}
-function hushStory(){clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;if(STC.on){STC.on=false;if($("say").textContent===STC.line)$("bubble").classList.remove("on");$("bird").classList.remove("talk")}}
+function hushStory(){clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;if(STC.on){STC.on=false;if(sayFull()===STC.line)sayStop();$("bird").classList.remove("talk")}}
 function story(ev){if(!STORYK[ev])return false;
   if(ev==='save'&&typeof memoryCount==='function'){const m=storyMe();if(memoryCount()>=5&&m&&!(m.ms&&m.ms.ending))ev='ending'}
   if(!storyCanTalk()){if(ev!=='idle'&&ev!=='intro'&&!storyQuiet()){STC.pend=ev;STC.pendAt=Date.now()}return false}
@@ -1513,8 +1595,8 @@ function story(ev){if(!STORYK[ev])return false;
   clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;STC.on=true;
   if(ev==='ending'||ev==='intro')storyMark(ev);
   const tw=String(pair[0]||'').trim(),fr=String(pair[1]||'').trim(),gap=still()?4200:3400;
-  const second=()=>{if(!STC.on||!storyCanTalk()||$("say").textContent!==STC.line){if(STC.on)hushStory();return}if(!fr){STC.on=false;return}STC.line=fr;say(fr,gap+1200,"love","frances","love");STC.t2=setTimeout(()=>{STC.on=false},gap+1200)};
-  if(tw){STC.line=tw;say(tw,gap+400,ev==='ending'?"love":ev==='spin'?"pointing":"happy");STC.t=setTimeout(second,gap)}else second();
+  const second=()=>{STC.next=null;if(!STC.on||!storyCanTalk()||sayFull()!==STC.line){if(STC.on)hushStory();return}if(!fr){STC.on=false;return}STC.line=fr;say(fr,gap+1200,"love","frances","love");STC.t2=setTimeout(()=>{STC.on=false},gap+1200)};
+  if(tw){STC.line=tw;STC.next=second;say(tw,gap+400,ev==='ending'?"love":ev==='spin'?"pointing":"happy");STC.t=setTimeout(second,Math.max(gap,SAYQ.total-300))}else second();
   return true}
 function storyPending(){if(STC.pend&&!storyBusy()&&Date.now()-STC.pendAt<30000){const ev=STC.pend;STC.pend=null;setTimeout(()=>story(ev),700)}else if(STC.pend&&Date.now()-STC.pendAt>=30000)STC.pend=null}
 new MutationObserver(()=>{if(STC.on&&storyBusy())hushStory();else if(STC.pend)storyPending()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open","class","hidden"]});
@@ -1596,5 +1678,37 @@ $("gateOut").onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
   renderAll()})();
 }
 </script>
+<style>
+/* Twitty's own perch + a speech bubble that steers clear of the buttons */
+#bird{width:clamp(112px,10vw,144px);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:left .32s cubic-bezier(.3,1.3,.5,1),top .32s cubic-bezier(.3,1.3,.5,1),bottom .32s cubic-bezier(.3,1.3,.5,1)}
+#bird::before{content:"";position:absolute;left:12%;right:12%;bottom:1%;height:13%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fff7dc 0 45%,#f4d78f 70%,#e2b25c 100%);box-shadow:0 3px 0 rgba(19,32,74,.18),0 6px 14px rgba(19,32,74,.18);opacity:.92;transition:transform .2s,opacity .2s}
+#bird[data-perch^="t"]::before,#bird[data-perch^="m"]::before{opacity:.75}
+#bird.drag{cursor:grabbing;z-index:70!important;transition:none}
+#bird.drag .box{transform:scale(1.08) rotate(-4deg)}
+#bird.drag::before{transform:scale(.7);opacity:.35}
+#twHome{position:fixed;z-index:42;width:30px;height:30px;border-radius:50%;border:2px solid #13204a;background:#ffd94a;color:#13204a;font:700 15px/1 Fredoka,sans-serif;padding:0;box-shadow:0 2px 0 rgba(0,0,0,.2);display:grid;place-items:center}
+#twHome[hidden]{display:none}
+body.duo-on #twHome,body.pl:not(.plv) #twHome{visibility:hidden}
+#bubble{left:14px;bottom:auto;width:max-content;max-width:min(320px,calc(100vw - 20px));transition:opacity .22s,transform .22s,left .28s ease,top .28s ease;cursor:pointer}
+#bubble.away{opacity:0!important}
+#bubble::after{left:var(--tail,52px);bottom:-14px;transform:translateX(-50%)}
+#bubble::before{content:"";position:absolute;border:9px solid transparent;pointer-events:none}
+#bubble[data-side="up"]::after{content:"";top:auto;bottom:-14px;border:12px solid transparent;border-top-color:#13204a;border-bottom:0}
+#bubble[data-side="up"]::before{left:var(--tail,52px);bottom:-9px;transform:translateX(-50%);border-top-color:#fff;border-bottom:0}
+#bubble[data-side="down"]::after{content:"";top:-14px;bottom:auto;border:12px solid transparent;border-bottom-color:#13204a;border-top:0}
+#bubble[data-side="down"]::before{left:var(--tail,52px);top:-9px;transform:translateX(-50%);border-bottom-color:#fff;border-top:0}
+#bubble[data-side="right"]::after{content:"";left:-14px;top:var(--tail,40px);bottom:auto;transform:translateY(-50%);border:12px solid transparent;border-right-color:#13204a;border-left:0}
+#bubble[data-side="right"]::before{left:-9px;top:var(--tail,40px);transform:translateY(-50%);border-right-color:#fff;border-left:0}
+#bubble[data-side="left"]::after{content:"";left:auto;right:-14px;top:var(--tail,40px);bottom:auto;transform:translateY(-50%);border:12px solid transparent;border-left-color:#13204a;border-right:0}
+#bubble[data-side="left"]::before{right:-9px;top:var(--tail,40px);transform:translateY(-50%);border-left-color:#fff;border-right:0}
+#sayDots{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:6px}
+#sayDots[hidden]{display:none}
+#sayDots i{width:7px;height:7px;border-radius:50%;background:#c9d0e8}
+#sayDots i.on{background:#f57c00}
+#sayDots span{font:800 11px Nunito,sans-serif;color:#56628a;margin-left:4px}
+#bubble.more #say::after{content:" …";color:#f57c00}
+@media(max-width:700px){#bird{width:96px}#bubble{max-width:min(272px,calc(100vw - 16px));font-size:14.5px;padding:10px 12px}#bubble img#sayImg{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){#bird,#bubble{transition:none!important}}
+</style>
 </body>
 </html>
