@@ -58,38 +58,64 @@ img{max-width:100%}
 
 <style>
 #mapwrap{position:relative}
-#stage{position:relative;height:min(88svh,940px);min-height:540px;overflow:hidden;perspective:2400px;background:#38c1d3 url(a/map/sea.webp) repeat;background-size:256px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-#stage::before{content:"";position:absolute;inset:-200px;background:url(a/brand/waves.webp) repeat;background-size:200px;opacity:.35;animation:seaDrift 40s linear infinite;pointer-events:none}
-@keyframes seaDrift{to{transform:translate(200px,100px)}}
-#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(4,60,110,.35));pointer-events:none;transition:background .8s}
-#stage.night{background-color:#0d3a5c}
-#stage.night::after{background:radial-gradient(ellipse at 50% 45%,rgba(6,20,60,.35),rgba(3,10,35,.8))}
+#stage{position:relative;height:min(86svh,900px);min-height:520px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  background:radial-gradient(120% 90% at 50% 42%,#c9f6ee 0%,#8fe3dc 30%,#4cc3d2 62%,#2a93bd 100%)}
+#sea{position:absolute;inset:-60px;pointer-events:none;opacity:.55;
+  background:radial-gradient(ellipse 60px 7px at 50% 50%,rgba(255,255,255,.55),transparent 70%) 0 0/170px 70px,
+             radial-gradient(ellipse 46px 5px at 50% 50%,rgba(255,255,255,.4),transparent 70%) 85px 35px/170px 70px;
+  animation:seaDrift 26s linear infinite}
+@keyframes seaDrift{to{transform:translate(170px,0)}}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 55%,rgba(6,58,104,.28) 100%)}
 #stage.drag{cursor:grabbing}
-#plane{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(var(--tilt,22deg)) rotateZ(var(--rot,0deg))}
-#world{position:absolute;left:0;top:0;width:2304px;height:1536px;transform-origin:0 0;transform-style:preserve-3d}
-.isl{position:absolute;left:0;top:0;width:2304px;height:1536px;pointer-events:none}
-#islNight{opacity:0;transition:opacity 1s}
-#stage.night #islNight{opacity:1}
-#clouds{position:absolute;inset:-12%;z-index:2;background:url(a/map/clouds.webp) center/cover no-repeat;pointer-events:none;opacity:.7;animation:cloudDrift 50s ease-in-out infinite alternate}
-@keyframes cloudDrift{to{transform:translate(6%,-2%)}}
-#stage.night #clouds{opacity:.3}
-.spr,.pin,.shd{position:absolute}
-.spr{pointer-events:none;transform:translate(-50%,-88%) rotateZ(calc(-1*var(--rot,0deg))) rotateX(calc(-1*var(--tilt,22deg)));transform-origin:50% 88%}
-#pins{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-.shd{width:26px;height:9px;margin:-4.5px 0 0 -13px;border-radius:50%;background:rgba(0,35,60,.35);transform:scale(calc(1/var(--s,1)));pointer-events:none}
-.shd[hidden],.pin[hidden]{display:none}
-.pin{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-96%) rotateZ(calc(-1*var(--rot,0deg))) rotateX(calc(-1*var(--tilt,22deg))) scale(calc(1/var(--s,1)));transform-origin:50% 96%}
-.pin .pb{position:relative;width:54px;height:54px;display:block}
-.pin .pb img{width:54px;height:54px;display:block;filter:drop-shadow(-1px 3px 1px rgba(0,0,0,.25))}
-.pin.lock .pb{animation:bob 2.6s ease-in-out infinite}
-.pin.lock:nth-of-type(3n) .pb{animation-delay:-.9s}.pin.lock:nth-of-type(3n+1) .pb{animation-delay:-1.7s}
-@keyframes bob{50%{translate:0 -6px}}
-.pin .ok{position:absolute;right:-4px;top:-2px;width:22px;height:22px}
-.pin .pl{margin-top:2px;font:800 12px/1.1 Nunito,sans-serif;background:rgba(255,255,255,.95);color:#13204a;border-radius:8px;padding:3px 7px;max-width:140px;text-align:center;display:none;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-#stage.zoomed .pin.open .pl{display:block}
-.pin.cl .pb b{position:absolute;inset:0;display:grid;place-items:center;font:700 19px/1 Fredoka,sans-serif;color:#0a2d8f;padding-bottom:2px}
-.pin.pop .pb{animation:popin .9s cubic-bezier(.3,1.8,.5,1)}
-@keyframes popin{0%{scale:0;translate:0 -50px}60%{scale:1.5}100%{scale:1}}
+#world{position:absolute;left:0;top:0;width:2304px;height:1536px;transform-origin:0 0;will-change:transform}
+#islShadow{position:absolute;left:1.5%;top:4.5%;width:100%;height:100%;pointer-events:none;opacity:.85}
+.isl{position:absolute;left:0;top:0;width:2304px;height:1536px;pointer-events:none;-webkit-user-drag:none}
+#boat{position:absolute;left:58%;top:7%;width:5.2%;pointer-events:none;animation:sail 18s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes sail{0%{translate:0 0;rotate:-2deg}50%{rotate:3deg}100%{translate:240px 60px;rotate:-1deg}}
+#pins,#dots{position:absolute;left:0;top:0;width:0;height:0}
+.rg{position:absolute;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+  transform:translate(-50%,-100%) scale(var(--ps,1));transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.rg .rb{position:relative;width:64px;height:64px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 4px #fff,0 6px 10px rgba(6,40,80,.28);display:grid;place-items:center;overflow:visible;animation:float 3.6s ease-in-out infinite}
+.rg:nth-child(2) .rb{animation-delay:-.8s}.rg:nth-child(3) .rb{animation-delay:-1.6s}.rg:nth-child(4) .rb{animation-delay:-2.3s}.rg:nth-child(5) .rb{animation-delay:-3s}
+@keyframes float{50%{translate:0 -5px}}
+.rg .rb img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.rg .rb img.st{width:116%;height:116%;margin:-8%;object-fit:contain;border-radius:0}
+.rg .rb::after{content:"";position:absolute;left:50%;bottom:-11px;width:0;height:0;border:7px solid transparent;border-top:9px solid #fff;translate:-50% 0}
+.rg .rn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.96);color:#13204a;border-radius:999px;padding:4px 6px 4px 11px;font:800 13px/1 Nunito,sans-serif;white-space:nowrap;box-shadow:0 2px 0 rgba(10,45,143,.22);margin-top:6px}
+.rg .rn i{font-style:normal;min-width:20px;height:20px;border-radius:999px;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 12px/1 Fredoka,sans-serif;padding:0 5px}
+.rg.none .rn{padding-right:11px}.rg.none .rn i{display:none}
+.rg.none .rb{background:#fff7e3}.rg.none .rb img.st{opacity:.82;filter:saturate(.7)}
+.rg.hot .rb{box-shadow:0 0 0 4px var(--sun),0 0 0 9px rgba(255,210,31,.35),0 6px 10px rgba(6,40,80,.28)}
+.rg.pop .rb{animation:popin .9s cubic-bezier(.3,1.8,.5,1)}
+@keyframes popin{0%{scale:.2}60%{scale:1.25}100%{scale:1}}
+.rg:focus-visible .rb{outline:3px solid var(--sun);outline-offset:4px}
+.dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;background:var(--c,#0a2d8f);box-shadow:0 2px 4px rgba(0,0,0,.3);padding:0;transform:scale(var(--ps,1));cursor:pointer}
+.dot.ok::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 11px/1 Nunito,sans-serif}
+.dot span{position:absolute;left:50%;top:27px;translate:-50% 0;white-space:nowrap;background:rgba(255,255,255,.95);color:#13204a;border-radius:8px;padding:2px 7px;font:800 12px/1.2 Nunito,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.15);display:none}
+#stage.close .dot span{display:block}
+#dots[hidden]{display:none}
+#rgCard{position:fixed;left:50%;bottom:0;z-index:50;width:min(520px,100%);max-height:78svh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:16px 18px 24px;transform:translate(-50%,105%);transition:transform .35s cubic-bezier(.3,1.2,.5,1);visibility:hidden}
+#rgCard.on{transform:translate(-50%,0);visibility:visible}
+#rgCard .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:-4px auto 10px}
+#rgCard .hd{display:flex;gap:12px;align-items:center;padding-right:44px}
+#rgCard .hd img{width:72px;height:72px;flex:none;rotate:-6deg}
+#rgCard h3{font-size:25px;margin:0}
+#rgCard .kk{font-weight:800;font-size:13px;color:var(--soft)}
+#rgCard .pr{font-style:italic;color:var(--soft);margin:10px 0 6px}
+#rgCard .close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;color:var(--soft);min-width:44px;min-height:44px}
+#rgCard .rl{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#rgCard .rl button{display:flex;align-items:center;gap:10px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:none;color:var(--ink);padding:6px 12px;text-align:left;font:800 16px Nunito,sans-serif;width:100%}
+#rgCard .rl img{width:34px;height:34px;flex:none}
+#rgCard .rl small{display:block;font-weight:700;font-size:12px;color:var(--soft)}
+#rgCard .rl .ck{margin-left:auto;color:#2fbf71;font-weight:900}
+#rgCard .empty{margin:12px 0}
+#rgCard .ph{display:flex;gap:8px;overflow-x:auto;margin:6px 0 4px}
+#rgCard .ph img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none;border:2px solid var(--line)}
+#rgCard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#rgCard .acts button{min-height:46px;border-radius:999px;border:0;padding:0 18px;font:800 15px Nunito,sans-serif;background:var(--line);color:var(--ink)}
+#rgCard .acts .pri{background:var(--sun);color:var(--blue);box-shadow:0 3px 0 #c99a00}
+@media(prefers-reduced-motion:reduce){#sea,#boat,.rg .rb{animation:none!important}#rgCard{transition:none}}
+@media(max-width:640px){.rg .rb{width:50px;height:50px;box-shadow:0 0 0 3px #fff,0 5px 8px rgba(6,40,80,.28)}.rg .rn{font-size:12px;padding:3px 5px 3px 9px}.rg .rn i{min-width:18px;height:18px;font-size:11px}}
 .ov{position:absolute;z-index:5}
 #topbar{left:10px;top:8px;right:96px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;pointer-events:none}
 #topbar>*{pointer-events:auto}
@@ -101,29 +127,31 @@ img{max-width:100%}
 @keyframes twirl{0%{transform:rotate(0)}14%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
 #ctrls{right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px}
 #ctrls button{width:44px;height:44px;border-radius:14px;border:0;background:#fff;color:var(--blue);font:700 19px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(10,45,143,.35)}
-#ctrls #tiltBtn{font-size:14px}
+#ctrls #home{font-size:17px}
 #spinBtn{left:50%;bottom:16px;transform:translateX(-50%);border:0;border-radius:999px;background:var(--sun);color:var(--blue);font:700 20px Fredoka,sans-serif;padding:12px 28px;min-height:58px;box-shadow:0 5px 0 #c99a00;white-space:nowrap}
 #spinBtn small{display:block;font:800 12px Nunito,sans-serif;opacity:.8}
 #spinBtn:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 #c99a00}
 #hint{left:50%;bottom:94px;transform:translateX(-50%);font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap}
-@media(max-width:640px){#mapwrap>button.ov:last-child{top:78px!important;right:8px!important}#spinBtn{bottom:12px;left:auto;right:12px;transform:none}#spinBtn:active{transform:translateY(3px)}#hint{display:none}#ctrls{top:auto;bottom:86px;transform:none;gap:6px}#ctrls button{width:42px;height:42px}#flower{width:64px;height:64px}}
+@media(max-width:640px){#stage{height:min(78svh,720px);min-height:480px}#spinBtn{bottom:12px;left:auto;right:12px;transform:none}#spinBtn:active{transform:translateY(3px)}#hint{display:none}#ctrls{top:auto;bottom:86px;transform:none;gap:6px}#ctrls button{width:42px;height:42px}#flower{width:64px;height:64px}}
 </style>
 <section id="mapwrap" aria-label="Interactive map of Curaçao">
   <div id="stage">
-    <div id="plane"><div id="world">
-      <img class="isl" id="islDay" src="a/map/day-lo.webp" alt="" width="2304" height="1536">
-      <img class="isl" id="islNight" alt="" width="2304" height="1536">
-      <div id="sprites"></div>
+    <div id="sea"></div>
+    <div id="world">
+      <img id="islShadow" src="a/isle/shadow.webp" alt="" width="384" height="256">
+      <img class="isl" id="islDay" src="a/isle/island-lo.webp" alt="Miniature Curaçao" width="2304" height="1536">
+      <img id="boat" src="a/isle/boat.webp" alt="" width="147" height="160">
+      <div id="dots" hidden></div>
       <div id="pins"></div>
-    </div></div>
-    <div id="clouds"></div>
+    </div>
   </div>
   <div class="ov" id="topbar"><h1 id="title"><img src="a/brand/title.webp" alt="Frances in Kòrsou" width="1086" height="362"></h1><span class="chip" id="dayChip">Day 1</span></div>
   <button class="ov" id="flower" aria-label="Open the surprise wheel"><img src="a/wheel/hub.webp" alt=""></button>
-  <div class="ov" id="ctrls"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="rotL" aria-label="Rotate island left">⟲</button><button id="rotR" aria-label="Rotate island right">⟳</button><button id="tiltBtn" aria-label="Toggle 3D view">2D</button><button id="nightBtn" aria-label="Switch day or night">☾</button><button id="home" aria-label="Show whole island">⌂</button></div>
-  <div class="ov" id="hint">Drag to move · scroll to zoom · ⟲ ⟳ to turn the island · shift-drag to tilt</div>
+  <div class="ov" id="ctrls"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="home" aria-label="Show the whole island">⤢</button></div>
+  <div class="ov" id="hint">Drag to look around · pinch or scroll to zoom · tap an area</div>
   <button class="ov" id="spinBtn">Spin the wheel<small id="spinsLeft">Loading…</small></button>
 </section>
+<div id="rgCard" role="dialog" aria-label="Island area"></div>
 
 <style>
 #bird{position:fixed;left:2px;bottom:0;z-index:40;width:clamp(124px,16vw,176px);aspect-ratio:1;border:0;background:none;padding:0}
@@ -171,6 +199,32 @@ img{max-width:100%}
 @keyframes flip{0%{transform:rotateY(180deg) scale(.85)}100%{transform:none}}
 .dnav{display:flex;gap:8px;margin-top:4px}
 .dnav button{min-height:44px;min-width:44px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:700 18px Fredoka,sans-serif}
+</style>
+<style>
+/* postcard stamps */
+.pc .pst{position:absolute;right:2.5%;top:1.5%;width:clamp(78px,30%,104px);height:auto;aspect-ratio:1;transform:rotate(var(--r,-6deg));filter:drop-shadow(0 2px 2px rgba(10,30,80,.28));pointer-events:none;z-index:2}
+.pc.st .sky{padding-right:33%}
+.pc.st .stamps{max-width:100%}
+.pc .pslot{position:absolute;right:5%;top:7%;width:clamp(56px,20%,70px);aspect-ratio:1;border-radius:50%;border:2.5px dashed rgba(10,45,143,.22);transform:rotate(-8deg);pointer-events:none}
+.pc.fresh .pst{animation:pstIn .7s .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pstIn{0%{transform:rotate(var(--r)) scale(1.9);opacity:0}100%{transform:rotate(var(--r)) scale(1);opacity:1}}
+#sheet .dst{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:light-dark(#fff6d6,#18295a)}
+#sheet .dst img{width:84px;height:84px;flex:none;transform:rotate(var(--r,-6deg));filter:drop-shadow(0 2px 2px rgba(10,30,80,.25))}
+#sheet .dst b{display:block;font:700 19px/1.15 Fredoka,sans-serif;color:light-dark(var(--blue),var(--sun))}
+#sheet .dst small{display:block;font:800 13px Nunito,sans-serif;color:var(--soft);margin-top:2px}
+#stampEd .stDays{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 20px}
+#stampEd .stRow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(92,114,144,.18)}
+#stampEd .stRow>b{flex:1;min-width:0;font:700 15px Fredoka,sans-serif;color:inherit;white-space:nowrap}
+#stampEd .stRow>b small{display:block;font:700 12px Nunito,sans-serif;color:#5c7290}
+#stampEd .stTh{width:44px;height:44px;flex:none;display:grid;place-items:center}
+#stampEd .stTh img{width:44px;height:44px}
+#stampEd .stTh i{font:700 11px Nunito,sans-serif;color:#5c7290;font-style:normal}
+#stampEd select{flex:0 1 190px;min-width:0;min-height:42px}
+#stampEd .stTxt{margin-top:12px}
+#stampEd .stTxt summary{cursor:pointer;font:700 16px Fredoka,sans-serif;color:#1f4fbf;min-height:40px;display:flex;align-items:center}
+#stampEd .stTxt .stRow{flex-wrap:wrap}
+#stampEd .stTxt label{flex:1 1 180px;display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;color:#5c7290}
+#stampEd .stTxt input{min-height:40px;width:100%}
 </style>
 <section id="days"><div class="wrap">
   <h2>Day by day</h2>
@@ -222,9 +276,6 @@ body.dlg-on #bird{z-index:61}body.dlg-on #bubble{z-index:62}body.dlg-on.duo-on #
 </div></section>
 
 <style>
-#dance{background:var(--blue);color:#fff;position:relative;overflow:hidden}
-#dance h2{color:var(--sun)}
-#dance .sub{color:#cdd8ff}
 .sechead{display:flex;align-items:flex-end;gap:12px}
 .sechead img{width:110px;height:110px;flex:none;margin-bottom:-6px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -243,35 +294,61 @@ body.dlg-on #bird{z-index:61}body.dlg-on #bubble{z-index:62}body.dlg-on.duo-on #
 .chk{flex-direction:row!important;align-items:center;gap:10px!important;min-height:44px}
 .chk input{width:24px!important;height:24px;min-height:0!important}
 </style>
-<section class="sec" id="dance"><div class="wrap">
-  <div class="sechead"><img src="a/twit/salsa.webp" alt="" width="420" height="420"><div><h2>Dance card</h2><p class="sub">Four nights out dancing. Write where you went and what played, then add the proof.</p></div></div>
-  <div class="slots" id="danceSlots"></div>
-</div></section>
 <section class="sec" id="run"><div class="wrap">
   <div class="sechead"><img src="a/twit/running.webp" alt="" width="420" height="420"><div><h2>Run club</h2><p class="sub">Run days are a surprise: about twice a week, revealed the morning of. Log it or it didn't happen.</p></div></div>
   <div class="slots" id="runSlots"></div>
 </div></section>
 
 <style>
-#mem{background:light-dark(#e9fbfb,#0d2149)}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,44vw),1fr));gap:22px 16px;padding:8px 4px}
-.pol{position:relative;aspect-ratio:1024/1208;margin:0;transform:rotate(var(--r,0deg));transition:transform .2s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
-.pol:hover{transform:rotate(0) scale(1.03)}
-.pol .ph{position:absolute;left:6.5%;top:5.5%;width:87%;height:74%;object-fit:cover;background:#ddd}
-.pol .fr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pol figcaption{position:absolute;left:7%;right:7%;bottom:3%;height:16%;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#13204a}
-.pol small{font:800 11px Nunito,sans-serif;color:#8a7a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pol input{min-height:30px;border:0;border-bottom:1.5px dashed #c9bfa5;background:transparent;padding:0 2px;font:600 15px 'Fredoka',sans-serif;color:#13204a;width:100%}
-.pol span{font:600 15px Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pol .rm{position:absolute;right:4%;top:2%;border:0;background:rgba(255,255,255,.9);color:#e53935;font-weight:800;font-size:12px;min-height:30px;border-radius:999px;padding:0 10px;z-index:2}
-.memtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
-.memtop img{width:96px;height:96px}
+#mem{background:light-dark(#fff3dc,#0d2149)}
+#mem .bk-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+#mem .bk-head img{width:104px;height:104px;flex:none;margin-bottom:-6px}
+#mem .bk-head small{display:block;font:800 12px Nunito,sans-serif;letter-spacing:.14em;color:light-dark(#b0703a,#ffcf6b)}
+#mem .bk-head h2{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+#mem .bk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+#mem .bk-bar select,#mem .bk-bar button{min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:700 15px Fredoka,sans-serif}
+#mem .bk-bar button.sun{background:var(--sun);border-color:var(--sun);color:#0a2d8f;box-shadow:0 4px 0 #e99b39}
+#mem .bk-bar button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#bkBoard{position:relative;margin:0 auto;border:7px solid light-dark(#fff,#1b3470);border-radius:16px;box-shadow:0 8px 24px #8e654022;overflow:hidden;min-height:440px;background:radial-gradient(light-dark(#ccae8255,#ffffff14) 1px,transparent 1.5px) 0 0/18px 18px,light-dark(#fffdf4,#10285c);touch-action:pan-y}
+#bkBoard.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px;padding:24px;align-content:start;min-height:0}
+#bkBoard .bk-day{grid-column:1/-1;font:700 17px Fredoka,sans-serif;color:var(--soft);margin:6px 0 -8px;text-align:left}
+#bkBoard .pic{display:block;border:0;color:#13204a;padding:8px 8px 12px;background:#fff;box-shadow:0 5px 14px #68432030;border-radius:3px;text-align:center;font:italic 700 15px/1.25 Georgia,serif;overflow-wrap:anywhere;cursor:pointer;user-select:none;-webkit-user-select:none}
+#bkBoard .pic:before{content:'';position:absolute;top:-8px;left:31%;width:38%;height:18px;background:#ffb39bbd;rotate:-4deg;pointer-events:none}
+#bkBoard .pic img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:8px;background:#eee;pointer-events:none}
+#bkBoard .pic .cap{display:block;min-height:1.2em}
+#bkBoard .pic small{display:block;font:800 11px Nunito,sans-serif;font-style:normal;color:#8a7a3a;margin-top:3px}
+#bkBoard.free .pic{position:absolute;width:clamp(104px,28%,210px);touch-action:none;cursor:grab}
+#bkBoard.free .pic.drag{cursor:grabbing;box-shadow:0 14px 26px #68432055;scale:1.04}
+#bkBoard.grid .pic{position:relative}
+#bkBoard .bk-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;color:var(--soft);font-weight:700;text-align:center}
+#bkBoard.grid .bk-empty{position:static;grid-column:1/-1}
+#bkBoard .bk-empty img{width:120px;height:120px}
+#bkBoard .bk-empty h3{font:italic 700 24px Georgia,serif;color:var(--ink);margin:6px 0}
+#bkStatus{font-size:13px;color:var(--soft);font-weight:700;min-height:1.4em;margin:10px 0 0;text-align:center}
+#bkDlg{border:0;border-radius:26px;background:light-dark(#fff6df,#13285a);color:var(--ink);padding:20px;width:min(420px,94vw);max-height:92svh;overflow:auto;text-align:center}
+#bkDlg::backdrop{background:#102b4c80;backdrop-filter:blur(4px)}
+#bkDlg h2{font:italic 700 26px Georgia,serif;margin:0 0 8px}
+#bkDlg label{display:grid;gap:4px;text-align:left;margin:10px 0;font:800 13px Nunito,sans-serif}
+#bkDlg input,#bkDlg select{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:600 16px Nunito,sans-serif;width:100%}
+#bkDlg input[type=file]{padding:8px}
+#bkDlg .bk-prev[hidden]{display:none}
+#bkDlg .bk-prev{display:block;margin:6px auto;max-width:80%;max-height:30svh;border-radius:8px;box-shadow:0 5px 14px #68432030;background:#fff;padding:6px}
+#bkDlg .bk-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#bkDlg .bk-row button{min-height:46px;border-radius:999px;border:0;padding:0 18px;font:700 16px Fredoka,sans-serif;background:light-dark(#efe4cc,#22407e);color:var(--ink)}
+#bkDlg .bk-row .sun{background:var(--sun);color:#0a2d8f;box-shadow:0 4px 0 #e99b39}
+#bkDlg .bk-row .rmv{background:#ffe1df;color:#c62828}
+#bkDlg .bk-link{font-size:13px;color:var(--soft);font-weight:700}
+#bkDlg [role=alert]{color:#d84315;font-weight:800;font-size:14px;min-height:1.3em;margin-top:8px}
+@media(max-width:680px){#bkBoard.grid{grid-template-columns:repeat(2,1fr);gap:16px;padding:16px}#mem .bk-head img{width:80px;height:80px}}
+@media(prefers-reduced-motion:reduce){#bkBoard .pic{transition:none}}
 </style>
-<section class="sec" id="mem"><div class="wrap">
-  <div class="sechead"><img src="a/fran/photo.webp" alt="" width="420" height="420"><div><h2>Memories</h2><p class="sub">Every photo from the trip, in one scrapbook.</p></div></div>
-  <div class="memtop"><label class="addph" style="color:light-dark(var(--blue),var(--sun))">+ Add a photo<input type="file" accept="image/*" multiple id="freeUp"></label><span id="memStatus" class="empty"></span></div>
-  <div class="gal" id="gal"></div>
+<section class="sec" id="mem" aria-label="Our scrapbook"><div class="wrap">
+  <div class="bk-head"><img src="a/fran/photo.webp" alt="" width="420" height="420"><div><small>OUR CURAÇAO SCRAPBOOK</small><h2>Little things we kept</h2><p class="sub">Every photo from the trip, in one scrapbook. Drag prints around, or switch to the album grid.</p></div></div>
+  <div class="bk-bar"><select id="bkFilter" aria-label="Filter by place"></select><button type="button" id="bkLayout" aria-pressed="false">Album grid</button><button type="button" id="bkAdd" class="sun">＋ Add memory</button></div>
+  <div id="bkBoard" class="free"></div>
+  <p id="bkStatus" role="status"></p>
 </div></section>
+<dialog id="bkDlg" aria-labelledby="bkTitle"></dialog>
 
 <style>
 #planner{position:fixed;inset:0;z-index:38;overflow:auto;background:#0d1838;color:#eef2ff;font-family:Nunito,sans-serif;padding-bottom:210px;-webkit-overflow-scrolling:touch}
@@ -400,7 +477,7 @@ body.pl #bird{width:92px}body.pl #bubble{bottom:100px}#planner select option{col
 #planner #editForm label{display:grid;gap:4px;font-weight:800}
 #editForm .full{grid-column:1/-1}
 #editForm textarea{resize:vertical}
-#planner #pinBoard{width:100%;position:relative;aspect-ratio:1.5;background:#6cd5dc url(a/map/day-lo.webp) center/contain no-repeat;cursor:crosshair;touch-action:none;border-radius:12px}
+#planner #pinBoard{width:100%;position:relative;aspect-ratio:1.5;background:#6cd5dc url(a/isle/island-lo.webp) center/contain no-repeat;cursor:crosshair;touch-action:none;border-radius:12px}
 #pinBoard img{position:absolute;width:10%;transform:translate(-50%,-94%);pointer-events:none}
 #editForm footer{position:sticky;bottom:0;background:white;padding:10px 0}
 #planner #noticeX{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#102648;color:white;border-radius:14px;padding:12px 22px;z-index:50}
@@ -506,6 +583,21 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 body.pl:not(.plv) #bubble{display:none}
 </style>
 <div id="pvBar" hidden role="status"><span id="pvTxt"></span><button type="button" id="pvExit">Exit preview</button></div>
+<style>#topbar .quietBtn{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:999px;border:0;background:#fffbedee;box-shadow:0 3px 0 #1c43652b;font-size:19px;display:grid;place-items:center;cursor:pointer;margin-left:auto}
+#topbar .quietBtn[aria-pressed=true]{background:#e6e1d4}
+#storyToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 132px);transform:translate(-50%,-8px);z-index:70;background:#13204a;color:#fff;font:700 14px Nunito,sans-serif;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center}
+#storyToast.on{opacity:1;transform:translate(-50%,0)}
+#planner .vv.story{grid-template-columns:1fr}
+#planner .vv.story .stw{color:#a9b6e6;font-size:12px;font-weight:700;margin-top:-4px}
+#planner .stPair{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;padding:6px 0;border-top:1px solid #ffffff12}
+#planner .stPair label{display:flex!important;flex-direction:column;align-items:stretch;text-align:left;gap:4px;font-size:12px;font-weight:800;color:#a9b6e6;margin:0}
+#planner .stPair input{min-height:40px;width:100%;box-sizing:border-box}
+#planner .stPair>button{width:44px;min-width:44px;padding:0}
+#planner .vv.story>[data-sadd]{justify-self:start}
+@media(max-width:680px){#planner .stPair{grid-template-columns:1fr 44px 44px}#planner .stPair label{grid-column:1/-1}#planner .stPair>button{grid-row:auto}#planner .stPair>[data-sprev]{grid-column:2}}
+#planner .vv.story{display:grid;gap:6px;padding:12px 0;border-top:1px solid #ffffff14}
+#planner .vv.story>b{font:700 16px Fredoka,sans-serif}
+</style>
 <section id="planner" hidden aria-label="Planner">
   <div class="pl-head"><header class="pl-top"><img src="a/brand/title.webp" alt="Frances in Kòrsou"><div><h2>Trip studio</h2><div class="sub" id="plSub"></div></div></header>
   <nav class="pl-tabs" role="tablist" id="plTabs">
@@ -527,7 +619,9 @@ body.pl:not(.plv) #bubble{display:none}
 <label class="full" id="replWrap" hidden>That day is full. Replace<select id="replX"></select></label>
 <div class="full shelf"><b>Map position</b><button type="button" id="clearX">Remove pin</button></div>
 <div id="pinBoard" class="full" role="button" tabindex="0" aria-label="Place pin with arrow keys"><img id="pinX" alt=""></div>
-<small class="full">Tap or drag to move the illustrated pin. GPS coordinates below control the Google Maps link separately.</small>
+<small class="full">The pin only shows up close on the map. GPS coordinates below control the Google Maps link separately.</small>
+<label class="full">Map area<select id="rgX"><option value="">Automatic (from the pin)</option><option value="christoffel">Christoffel</option><option value="jankok">Jan Kok</option><option value="willemstad">Willemstad</option><option value="east">East coast</option><option value="klein">Klein Curaçao</option><option value="none">Not on the map</option></select></label>
+<small class="full" id="rgHint"></small>
 <label>Latitude<input id="latX" type="number" step="any" min="-90" max="90"></label>
 <label>Longitude<input id="lonX" type="number" step="any" min="-180" max="180"></label>
 <footer class="full shelf"><button type="button" class="warn" id="delX" hidden>Delete spot</button><small role="alert" id="errorX"></small><button id="saveX" class="primary">Save spot</button></footer>
@@ -554,7 +648,7 @@ body.pl:not(.plv) #bubble{display:none}
       <div class="flowFilters" id="vFilter" role="group" aria-label="Dialogue"><button type="button" data-vmode="tap">Tap jokes</button><button type="button" data-vmode="events">Event lines</button><button type="button" data-vmode="duo">Frances &amp; Twitty</button><input type="search" id="vSearch" aria-label="Find a line or trigger" placeholder="Find a line or trigger"></div>
       <div class="pl-box" data-vbox="tap"><h3>Tap jokes</h3><p class="sub">What Twitty says when she taps him. Each joke plays once before any repeats.</p><div id="jokeList"></div><div class="prow"><button id="jokeAdd">+ Add a joke</button><button id="jokeDef">Load starter jokes</button></div></div>
       <div class="pl-box" data-vbox="events"><h3>Event lines</h3><p class="sub">Each moment can have several versions. Give a version a speaker, a day, a category or a spot to target it. When it plays, the most specific match wins: <b>spot › day › category › any</b>. Previews only show here and never play anything for Frances.</p><div id="voiceList"></div></div>
-      <div class="pl-box" data-vbox="duo"><h3>Frances &amp; Twitty scenes</h3><p class="sub">The two-person scenes in "Just the two of us". Leave a box empty to keep the original line.</p><div id="duoList"></div></div>
+      <div class="pl-box" data-vbox="duo"><h3>Frances &amp; Twitty scenes</h3><p class="sub">The two-person scenes in "Just the two of us". Leave a box empty to keep the original line.</p><div id="duoList"></div><h3 style="margin-top:18px">Little stories</h3><p class="sub">Short back-and-forths on the map: Twitty first, then Frances. One plays at a time and they stop when a window opens. Previews only show here.</p><div id="storyList"></div></div>
       <div class="pl-bar"><span id="voiceDirty">All saved</span><button id="voiceSave" disabled>Save lines</button></div>
     </div>
     <div class="pl-pane" data-pane="spicy" hidden>
@@ -565,7 +659,8 @@ body.pl:not(.plv) #bubble{display:none}
     <div class="pl-pane" data-pane="album" hidden><div id="flowAlbum"></div></div>
     <div class="pl-pane" data-pane="tools" hidden><div class="pl-box"><h3>Trip data</h3><p>Download activities, pin positions and current trip progress. Includes notes and surprises. Photos are stored separately.</p><button id="exportX">Download JSON</button></div>
       <div class="pl-box"><h3>Wheel</h3><div class="prow"><label>Spins per day <select id="perDay"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><p class="pl-hint">Changing this doesn't re-roll the plan. Press "Re-roll whole trip" in Days afterwards.</p></div>
-      <div class="pl-box"><h3>Danger zone</h3><p class="sub">Wipes spins, plan, stamps, locks, dance and run cards. Keeps your lines, surprise cards, notes, detour dates and photos. Download a backup first.</p><div class="prow"><label>Type RESET to confirm <input id="resetTxt" autocomplete="off" aria-label="Type RESET to confirm"></label><button class="warn" id="resetBtn" disabled>Reset trip</button></div></div>
+      <div class="pl-box" id="stampEd"></div>
+      <div class="pl-box"><h3>Danger zone</h3><p class="sub">Wipes spins, plan, stamps, locks and run cards. Keeps your lines, stories, surprise cards, notes, detour dates and photos. Download a backup first.</p><div class="prow"><label>Type RESET to confirm <input id="resetTxt" autocomplete="off" aria-label="Type RESET to confirm"></label><button class="warn" id="resetBtn" disabled>Reset trip</button></div></div>
     </div>
   </div>
 </section>
@@ -607,7 +702,7 @@ body.pl:not(.plv) #bubble{display:none}
 #wheelBox{position:relative;width:min(330px,78vw);aspect-ratio:1;margin:18px auto 8px}
 #wheelFace{position:absolute;inset:0;width:100%;height:100%;transition:transform 4.3s cubic-bezier(.15,.75,.12,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
 #wheelHub{position:absolute;left:50%;top:50%;width:26%;transform:translate(-50%,-50%)}
-#wheelPtr{position:absolute;left:50%;top:-9%;width:15%;transform:translateX(-50%);filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));z-index:2}
+#wheelPtr{position:absolute;left:50%;top:-9%;width:15%;transform:translateX(-50%);transform-origin:50% 38%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));z-index:2;will-change:transform}
 .dbtn{min-height:52px;border-radius:999px;border:0;padding:0 28px;font:700 19px Fredoka,sans-serif;background:var(--sun);color:var(--blue);box-shadow:0 4px 0 #c99a00;margin-top:6px}
 .dbtn:disabled{opacity:.5}
 .dbtn.alt{background:#fff;box-shadow:0 4px 0 var(--line)}
@@ -619,16 +714,23 @@ body.pl:not(.plv) #bubble{display:none}
 #result p{color:var(--soft);margin:6px 0 14px}
 #wheelArea.gone{display:none}
 #dmsg{color:var(--soft);font-weight:700;min-height:1.5em;margin:6px 0 0}
-#fran{position:absolute;left:-18px;bottom:-24px;width:130px;height:130px;pointer-events:none;transform-origin:50% 100%}
+.dbox{--fw:116px}
+#fran{position:absolute;left:-14px;bottom:-18px;width:var(--fw);height:var(--fw);pointer-events:none;transform-origin:50% 100%;z-index:3}
+.dbox:has(#fran:not([hidden])) #dmsg{padding-left:calc(var(--fw) - 30px);min-height:calc(var(--fw) - 42px);display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.dbox:has(#fran:not([hidden])) #result{padding-bottom:calc(var(--fw) - 46px)}
+.dbox .wsnd{position:absolute;left:10px;top:8px;border:0;background:none;font-size:19px;min-width:44px;min-height:44px;border-radius:999px;color:var(--soft)}
+.dbox .wsnd:focus-visible{outline:3px solid var(--sun)}
+@media(max-width:680px){body.dlg-on #dlg{place-items:start center;padding-top:max(12px,env(safe-area-inset-top))}body.dlg-on:has(#pvBar:not([hidden])) #dlg{padding-top:60px}#wheelBox{width:min(330px,78vw,calc(100svh - 500px));min-width:190px}}
 #fran.in{animation:fpop .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes fpop{0%{transform:translateY(40px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
-@media(max-width:480px){#fran{width:104px;height:104px;left:-10px;bottom:-20px}}
+@media(max-width:480px){.dbox{--fw:92px}}
 </style>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dbox">
+  <button type="button" class="wsnd" id="wSnd" aria-pressed="true" aria-label="Wheel sound on. Turn off">🔊</button>
   <button class="close" aria-label="Close">×</button>
   <div id="wheelArea">
     <h2 id="dlgT">Spin for a surprise</h2>
-    <div id="wheelBox"><img id="wheelPtr" src="a/wheel/pointer.webp" alt="" style="transform:translateX(-50%) rotate(180deg)"><img id="wheelFace" src="a/wheel/face.webp" alt="Wheel: food, beach, explore, night, photo, free gem, familia, spicy"><img id="wheelHub" src="a/wheel/hub.webp" alt=""></div>
+    <div id="wheelBox"><img id="wheelPtr" src="a/wheel/pointer.webp" alt=""><img id="wheelFace" src="a/wheel/face.webp" alt="Wheel: food, beach, explore, night, photo, free gem, familia, spicy"><img id="wheelHub" src="a/wheel/hub.webp" alt=""></div>
     <button class="dbtn" id="goSpin">Spin!</button>
     <p id="dmsg"></p>
   </div>
@@ -672,7 +774,7 @@ const VOICE=[
  {k:"early",l:"Wheel too early",w:"She opens the wheel before Jan 3",d:"",p:"pointing"},
  {k:"photo",l:"Photo saved",w:"After she uploads photos",d:"",p:"camera"},
  {k:"stamp",l:"Spot stamped",w:"She taps \"We did this! Stamp it\"",d:"",p:"cool"},
- {k:"danced",l:"Dance night logged",w:"She ticks \"We danced!\" on the dance card",d:"",p:"salsa"},
+ {k:"danced",l:"Dance night logged",w:"Retired",d:"",p:"salsa",hide:true},
  {k:"ran",l:"Run logged",w:"She ticks \"Done\" on a run",d:"",p:"running"},
  {k:"saveFail",l:"Something didn't save",w:"Bad wifi",d:"",p:"facepalm"}];
 const VD=Object.fromEntries(VOICE.map(v=>[v.k,v]));
@@ -685,13 +787,14 @@ function pickLine(key,list){if(!list.length)return "";if(list.length===1)return 
 let DUO={};
 function duoEl(){const d=$("couple");return d&&typeof d.play==="function"?d:null}
 function duoPlay(k){if(planner)return;const d=duoEl();if(d){d.lines=duoLines();d.play(k)}}
-function applyContent(c){c=c&&typeof c==="object"?c:{};const arr=x=>Array.isArray(x)?x:[];
+function applyContent(c){c=c&&typeof c==="object"?c:{};stampContent(c);const arr=x=>Array.isArray(x)?x:[];
   A.length=0;arr(c.activities).forEach(a=>{if(a&&typeof a.id==="string"&&CAT[a.c])A.push(a)});for(const k of Object.keys(byId))delete byId[k];A.forEach(a=>byId[a.id]=a);
   for(const k of Object.keys(POS))delete POS[k];for(const [k,p] of Object.entries(c.positions||{}))if(Array.isArray(p)&&p.length===2)POS[k]=p;
   JOKES.length=0;JOKES.push(...arr(c.jokes).filter(x=>typeof x==="string"));SPICY0.length=0;SPICY0.push(...arr(c.spicy).filter(x=>typeof x==="string"));
   ROUTES.length=0;ROUTES.push(...arr(c.routes).filter(x=>typeof x==="string"));while(ROUTES.length<RUNDAYS.length)ROUTES.push("Pick a route together");ROUTES0=[...ROUTES];
   for(const k of Object.keys(SAYS))delete SAYS[k];Object.assign(SAYS,c.says||{});
   for(const v of VOICE){const o=(c.voice||{})[v.k];if(o&&typeof o.d==="string")v.d=o.d;if(o&&POSES.includes(o.p))v.p=o.p}
+  STORY0={};if(c.stories&&typeof c.stories==="object")for(const k in STORYK)if(Array.isArray(c.stories[k]))STORY0[k]=c.stories[k].filter(p=>Array.isArray(p)).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);dSt=null;
   DUO=c.duo&&typeof c.duo==="object"?c.duo:{};const dd=$("couple");if(dd)dd.lines=duoLines();syncSpicy(S);defaultsX=structuredClone(A.filter(a=>a.c!=="spicy"));coordsX=structuredClone(POS);lastX=null;mountPinsX();cluster()}
 
 const POS={};
@@ -705,57 +808,97 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>{if(fakeDay!=null)return dkey(tripDay(fakeDay));const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const mapsUrl=a=>`https://www.google.com/maps/search/?api=1&query=${a.la},${a.lo}`;
 const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fresh=()=>({cards:null,tease:false,locks:{},extras:{},fav:{},duo:{},jokes:[],catalog:{},voice:{},off:{},note:{},plan:{},spicy:null,lines:"",log:[],done:{},queue:[],perDay:3,bonus:{},dance:[{},{},{},{}],runs:[{},{},{},{},{}]});
+const fresh=()=>({regions:{},cards:null,tease:false,locks:{},extras:{},fav:{},duo:{},jokes:[],catalog:{},voice:{},off:{},note:{},plan:{},spicy:null,lines:"",log:[],done:{},queue:[],perDay:3,bonus:{},dance:[{},{},{},{}],runs:[{},{},{},{},{}]});
 let S=fresh(),PH=[],ready=false,local=false,docRef=null,db=null,assets=null,planner=false;
 const CFG=window.KORSOU_CONFIG||{};let sb=null,me="";const URLS={};
 const isOwner=()=>!!me&&!!CFG.owner&&me.toLowerCase()===String(CFG.owner).trim().toLowerCase();
 
-// ---------- map camera ----------
+// ---------- island map: miniature diorama with 5 areas ----------
+// World space stays 2304x1536 so the old POS pin coordinates (kept untouched) still line up with the art.
 const stage=$("stage"),world=$("world"),W=2304,H=1536;
-let cam={x:1152,y:770,s:.4},tilt=22,rot=0,raf=0;const D2R=Math.PI/180;
-function fitS(){const w=stage.clientWidth,h=stage.clientHeight;return Math.min(w/(w<700?2150:2250),h/(1420*Math.cos(tilt*D2R)+80))}
-function clampCam(){cam.s=Math.max(fitS()*.75,Math.min(2.6,cam.s));cam.x=Math.max(0,Math.min(W,cam.x));cam.y=Math.max(0,Math.min(H,cam.y))}
-let hiLoaded=false;
-function apply(){clampCam();tilt=Math.max(0,Math.min(55,tilt));world.style.transform=`scale3d(${cam.s},${cam.s},${cam.s}) translate(${-cam.x}px,${-cam.y}px)`;stage.style.setProperty("--s",cam.s);stage.style.setProperty("--tilt",tilt+"deg");stage.style.setProperty("--rot",rot+"deg");$("tiltBtn").textContent=tilt>4?"2D":"3D";stage.classList.toggle("zoomed",cam.s>fitS()*2.4);cluster();if(!hiLoaded&&cam.s>fitS()*1.6)loadHi()}
-function loadHi(){hiLoaded=true;for(const[id,src]of[["islDay","a/map/day.webp"],["islNight","a/map/night.webp"]]){const i=new Image();i.onload=()=>{$(id).src=src};i.src=src}}
-function flyTo(x,y,s,ms=1100,done,T,Rz){cancelAnimationFrame(raf);const a={...cam},t0=performance.now(),a0=tilt,r0=rot;if(still())ms=1;
-  const step=t=>{let k=Math.min(1,(t-t0)/ms);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;const ls=Math.log(a.s)+(Math.log(s)-Math.log(a.s))*k;cam={x:a.x+(x-a.x)*k,y:a.y+(y-a.y)*k,s:Math.exp(ls)};if(T!=null)tilt=a0+(T-a0)*k;if(Rz!=null)rot=r0+(Rz-r0)*k;apply();if(k<1)raf=requestAnimationFrame(step);else done&&done()};raf=requestAnimationFrame(step)}
-function home(ms){rot=((rot%360)+540)%360-180;const nar=stage.clientWidth<640;flyTo(nar?1180:1152,nar?820:770,fitS()*(nar?1.9:1),ms,null,22,0)}
-const ptrs=new Map();let moved=0,g0=null,orbit=false;
-function panBy(dx,dy){const c=Math.max(.25,Math.cos(tilt*D2R));const vy=dy/c,cr=Math.cos(rot*D2R),sr=Math.sin(rot*D2R);cam.x-=(dx*cr+vy*sr)/cam.s;cam.y-=(-dx*sr+vy*cr)/cam.s}
-function gest(){const[p,q]=[...ptrs.values()];return{d:Math.hypot(p.x-q.x,p.y-q.y),a:Math.atan2(q.y-p.y,q.x-p.x),my:(p.y+q.y)/2}}
-stage.addEventListener("contextmenu",e=>e.preventDefault());
-stage.addEventListener("pointerdown",e=>{stage.setPointerCapture?.(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;cancelAnimationFrame(raf);orbit=e.button===2||e.shiftKey||e.ctrlKey||e.altKey;if(ptrs.size===2)g0={...gest(),s:cam.s,rot,tilt};stage.classList.add("drag")});
-stage.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const pv=ptrs.get(e.pointerId),dx=e.clientX-pv.x,dy=e.clientY-pv.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2&&g0){const g=gest();cam.s=g0.s*g.d/g0.d;tilt=g0.tilt-(g.my-g0.my)*.3;moved+=10;apply();return}
-  moved+=Math.abs(dx)+Math.abs(dy);if(orbit){tilt-=dy*.25}else panBy(dx,dy);apply()});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)g0=null;if(ptrs.size===2)g0={...gest(),s:cam.s,rot,tilt};if(!ptrs.size)stage.classList.remove("drag")};
-stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
-stage.addEventListener("wheel",e=>{e.preventDefault();cam.s*=Math.exp(-e.deltaY*.0016);apply()},{passive:false});
-$("zin").onclick=()=>flyTo(cam.x,cam.y,cam.s*1.7,350);$("zout").onclick=()=>flyTo(cam.x,cam.y,cam.s/1.7,350);$("home").onclick=()=>home(700);
-$("tiltBtn").onclick=()=>flyTo(cam.x,cam.y,cam.s,500,null,tilt>4?0:22);
-let rotBusy=false;function turn(d){if(rotBusy)return;rotBusy=true;flyTo(cam.x,cam.y,cam.s,650,()=>{rotBusy=false},null,Math.round((rot+d)/90)*90)}
-$("rotL").onclick=()=>turn(-90);$("rotR").onclick=()=>turn(90);
-for(const id of["ctrls","flower","spinBtn","topbar"])$(id).addEventListener("pointerdown",e=>e.stopPropagation());
-addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea,select"))return;if(e.key==="q")turn(-90);if(e.key==="e")turn(90)});
-addEventListener("resize",()=>apply());
-let nightOn=(()=>{const h=new Date().getHours();return h>=19||h<6})();
-function setNight(v){nightOn=v;if(v&&!$("islNight").src)$("islNight").src=hiLoaded?"a/map/night.webp":"a/map/night-lo.webp";stage.classList.toggle("night",v);$("nightBtn").textContent=v?"☀":"☾";$("nightBtn").setAttribute("aria-label",v?"Switch to day":"Switch to night")}
-$("nightBtn").onclick=()=>setNight(!nightOn);
-// animated bits
-$("sprites").innerHTML=[["boat",1660,470,120],["boat",330,1270,110],["boat",1990,760,90],["flamingo",905,812,70],["wave",2180,1290,90],["wave",140,500,80],["wave",600,1080,80]].map(([n,x,y,s])=>`<img class="spr" src="a/anim/${n}.webp" alt="" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px">`).join("");
+const REGIONS=[
+ {id:"christoffel",n:"Christoffel",x:20.5,y:20,prompt:"Find the tiny cross on top."},
+ {id:"jankok",n:"Jan Kok",x:37.6,y:52,prompt:"Count the pink locals."},
+ {id:"willemstad",n:"Willemstad",x:54.6,y:63.5,prompt:"Pick a house you'd move into."},
+ {id:"east",n:"East coast",x:80.5,y:73.5,prompt:"Keep a little piece of the view."},
+ {id:"klein",n:"Klein Curaçao",x:91.6,y:86.5,prompt:"Who spotted the lighthouse first?"}];
+const RG=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+const RGPX=r=>[r.x/100*W,r.y/100*H];
+// default area from the old pin position; owner overrides live in S.regions
+function regionAuto(id){const a=byId[id];if(!a||a.c==="fam"||a.c==="spicy")return null;const p=POS[id];if(!p)return null;const[x,y]=p;
+  if(x>2080&&y>1320)return "klein";if(x<620)return "christoffel";if(x<1000)return "jankok";if(x<1700)return "willemstad";return "east"}
+function regionOf(id){if(typeof id!=="string"||/^(run|dance)-/.test(id))return null;const o=(S.regions||{})[id];if(o==="none")return null;if(o&&RG[o])return o;return regionAuto(id)}
+function photoRegion(p){return (p&&p.region&&RG[p.region])?p.region:regionOf(p&&p.a)}
 
-// ---------- pins ----------
-let PINS,pinEl,shdEl,clEls,shdCl,CL=[];function mountPinsX(){PINS=A.filter(a=>POS[a.id]);pinEl={};shdEl={};
-$("pins").innerHTML=PINS.map(a=>{const[x,y]=POS[a.id];return `<span class="shd" data-s="${a.id}" style="left:${x}px;top:${y}px"></span><button class="pin lock" data-id="${a.id}" style="left:${x}px;top:${y}px" aria-label="Mystery spot"><span class="pb"><img src="a/pins/pin-locked.webp" alt="" width="160" height="160"></span><span class="pl"></span></button>`}).join("")+Array.from({length:16},(_,i)=>`<span class="shd" data-sc="${i}" hidden></span><button class="pin cl" data-cl="${i}" hidden aria-label="Group of spots"><span class="pb"><img src="a/pins/pin-cluster.webp" alt="" width="160" height="160"><b></b></span></button>`).join("");
-document.querySelectorAll(".pin[data-id]").forEach(el=>pinEl[el.dataset.id]=el);document.querySelectorAll(".shd[data-s]").forEach(el=>shdEl[el.dataset.s]=el);
-clEls=[...document.querySelectorAll(".pin.cl")];shdCl=[...document.querySelectorAll(".shd[data-sc]")];CL=[]} mountPinsX()
-function cluster(){const r=46/cam.s;const groups=[];for(const a of PINS){const[x,y]=POS[a.id];let g=groups.find(g=>Math.hypot(g.x-x,g.y-y)<r);if(g){g.m.push(a);g.x=(g.x*(g.m.length-1)+x)/g.m.length;g.y=(g.y*(g.m.length-1)+y)/g.m.length}else groups.push({x,y,m:[a]})}
-  CL=groups.filter(g=>g.m.length>1).slice(0,clEls.length);const inCl=new Set(CL.flatMap(g=>g.m.map(a=>a.id)));
-  for(const a of PINS){const el=pinEl[a.id],h=inCl.has(a.id);if(el.hidden!==h){el.hidden=h;shdEl[a.id].hidden=h}}
-  clEls.forEach((el,i)=>{const g=CL[i],sh=shdCl[i];if(!g){el.hidden=true;sh.hidden=true;return}el.hidden=false;sh.hidden=false;el.style.left=sh.style.left=g.x+"px";el.style.top=sh.style.top=g.y+"px";el.querySelector("b").textContent=g.m.length})}
-function renderPins(){const L=new Set(S.log.map(l=>l.id));for(const a of PINS){const el=pinEl[a.id],open=L.has(a.id)||planner,done=!!S.done[a.id];const pop=el.classList.contains("pop");el.className="pin "+(open?"open":"lock")+(pop?" pop":"");const im=el.querySelector(".pb img");const src=open?(done?"a/pins/pin-done.webp":pinOf(a.c)):"a/pins/pin-locked.webp";if(!im.src.endsWith(src))im.src=src;el.querySelector(".pl").textContent=open?a.n:"";el.setAttribute("aria-label",open?a.n:"Mystery spot")}}
-$("pins").addEventListener("click",e=>{const b=e.target.closest(".pin");if(!b||moved>8)return;if(b.dataset.cl!=null){const g=CL[+b.dataset.cl];if(!g)return;const xs=g.m.map(a=>POS[a.id]);const w=Math.max(...xs.map(p=>p[0]))-Math.min(...xs.map(p=>p[0]))+60,h=Math.max(...xs.map(p=>p[1]))-Math.min(...xs.map(p=>p[1]))+60;flyTo(g.x,g.y,Math.min(2.6,Math.min(stage.clientWidth/w,stage.clientHeight/h)*.55),800);return}openSheet(b.dataset.id)});
+// ---- camera: pan, pinch, wheel, buttons (no rotate/tilt) ----
+let cam={x:W/2,y:H/2,s:.4},raf=0,hiLoaded=false,hotRg=null;
+function fitS(){const w=stage.clientWidth,h=stage.clientHeight;return Math.min(w/(W*1.02),h/(H*1.02))}
+function homeS(){const f=fitS();return stage.clientWidth<640?f*.97:f*.95}
+function clampCam(){const f=fitS();cam.s=Math.max(f*.9,Math.min(f*3.4,cam.s,1.9));const w=stage.clientWidth/cam.s/2,h=stage.clientHeight/cam.s/2;
+  const mx=Math.max(0,W/2-w+60/cam.s),my=Math.max(0,H/2-h+60/cam.s);cam.x=Math.max(W/2-mx,Math.min(W/2+mx,cam.x));cam.y=Math.max(H/2-my,Math.min(H/2+my,cam.y))}
+function apply(){clampCam();const w=stage.clientWidth,h=stage.clientHeight,f=fitS();
+  world.style.transform=`translate(${w/2-cam.x*cam.s}px,${h/2-cam.y*cam.s}px) scale(${cam.s})`;
+  const k=cam.s/f;stage.style.setProperty("--ps",(1/cam.s*Math.min(1.12,Math.max(.78,.82+k*.1))).toFixed(4));
+  const near=k>1.9;$("dots").hidden=!near;stage.classList.toggle("close",k>2.95);
+  if(!hiLoaded&&k>1.5){hiLoaded=true;const i=new Image();i.onload=()=>{$("islDay").src="a/isle/island.webp"};i.src="a/isle/island.webp"}}
+function flyTo(x,y,s,ms=900,done){cancelAnimationFrame(raf);const a={...cam},t0=performance.now();if(still())ms=1;
+  const step=t=>{let k=Math.min(1,(t-t0)/ms);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam={x:a.x+(x-a.x)*k,y:a.y+(y-a.y)*k,s:Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*k)};apply();if(k<1)raf=requestAnimationFrame(step);else done&&done()};raf=requestAnimationFrame(step)}
+function home(ms){const nar=stage.clientWidth<640;flyTo(nar?W/2+10:W/2+20,nar?H/2+40:H/2-70,homeS(),ms)}
+const ptrs=new Map();let moved=0,g0=null;
+function gest(){const[p,q]=[...ptrs.values()];return{d:Math.hypot(p.x-q.x,p.y-q.y),mx:(p.x+q.x)/2,my:(p.y+q.y)/2}}
+function zoomAt(sx,sy,ns){const r=stage.getBoundingClientRect(),px=sx-r.left-r.width/2,py=sy-r.top-r.height/2;const wx=cam.x+px/cam.s,wy=cam.y+py/cam.s;cam.s=ns;clampCam();cam.x=wx-px/cam.s;cam.y=wy-py/cam.s;apply()}
+stage.addEventListener("contextmenu",e=>e.preventDefault());
+stage.addEventListener("pointerdown",e=>{if(e.target.closest(".ov"))return;stage.setPointerCapture?.(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;cancelAnimationFrame(raf);if(ptrs.size===2)g0={...gest(),s:cam.s};stage.classList.add("drag")});
+stage.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const pv=ptrs.get(e.pointerId),dx=e.clientX-pv.x,dy=e.clientY-pv.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2&&g0){const g=gest();zoomAt(g.mx,g.my,g0.s*g.d/g0.d);moved+=10;return}
+  moved+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/cam.s;cam.y-=dy/cam.s;apply()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)g0=null;if(ptrs.size===2)g0={...gest(),s:cam.s};if(!ptrs.size)stage.classList.remove("drag")};
+stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,cam.s*Math.exp(-e.deltaY*.0016))},{passive:false});
+$("zin").onclick=()=>flyTo(cam.x,cam.y,cam.s*1.6,320);$("zout").onclick=()=>flyTo(cam.x,cam.y,cam.s/1.6,320);$("home").onclick=()=>home(600);
+for(const id of["ctrls","flower","spinBtn","topbar"])$(id).addEventListener("pointerdown",e=>e.stopPropagation());
+addEventListener("resize",()=>apply());
+
+// ---- area badges (max 5) + revealed-spot dots when zoomed in ----
+const BADGE=r=>"a/isle/b-"+r+".webp";
+function mountPinsX(){$("pins").innerHTML=REGIONS.map(r=>{const[x,y]=RGPX(r);return `<button class="rg none" data-rg="${r.id}" style="left:${x}px;top:${y}px" aria-label="${esc(r.n)}"><span class="rb"><img class="st" src="${BADGE(r.id)}" alt="" width="160" height="160"></span><span class="rn">${esc(r.n)}<i>0</i></span></button>`}).join("")}
+mountPinsX();
+function cluster(){} // kept for old callers: there is nothing to cluster any more
+function regionSpots(rid){const L=revealed();return A.filter(a=>L.has(a.id)&&regionOf(a.id)===rid)}
+function regionPhotos(rid){return (typeof PH!=="undefined"?PH:[]).filter(p=>photoRegion(p)===rid&&URLS[p.asset]).sort((a,b)=>(b.at||0)-(a.at||0))}
+function renderPins(){
+  for(const r of REGIONS){const el=document.querySelector(`.rg[data-rg="${r.id}"]`);if(!el)continue;const n=regionSpots(r.id).length,ph=regionPhotos(r.id)[0];
+    el.classList.toggle("none",!n&&!ph);el.classList.toggle("hot",hotRg===r.id);el.querySelector("i").textContent=n;
+    el.setAttribute("aria-label",r.n+(n?`, ${n} revealed`:", nothing revealed yet"));
+    const im=el.querySelector(".rb img"),src=ph?URLS[ph.asset]:BADGE(r.id);if(im.getAttribute("src")!==src){im.src=src;im.className=ph?"":"st"}}
+  const L=revealed();$("dots").innerHTML=A.filter(a=>L.has(a.id)&&POS[a.id]&&regionOf(a.id)).map(a=>{const[x,y]=POS[a.id];return `<button class="dot${S.done[a.id]?" ok":""}" data-dot="${a.id}" style="left:${x}px;top:${y}px;--c:${CAT[a.c][1]}" aria-label="${esc(a.n)}"><span>${esc(a.n)}</span></button>`}).join("");
+  if(rgOpen)renderRegion()}
+function focusRegion(rid,done){const r=RG[rid];if(!r){done&&done();return}hotRg=rid;renderPins();const[x,y]=RGPX(r);const f=fitS();
+  flyTo(x,y-40,Math.min(1.9,f*(stage.clientWidth<640?2.5:2.2)),1100,()=>{const el=document.querySelector(`.rg[data-rg="${rid}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");setTimeout(()=>el.classList.remove("pop"),950)}done&&done()})}
+$("pins").addEventListener("click",e=>{const b=e.target.closest(".rg");if(!b||moved>8)return;rgKey=e.detail===0;openRegion(b.dataset.rg)});
+$("dots").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b||moved>8)return;closeRegion();openSheet(b.dataset.dot)});
+
+// ---- area card ----
+let rgOpen=null,rgKey=false;
+function openRegion(rid){if(!RG[rid])return;rgOpen=rid;closeSheet();renderRegion();$("rgCard").classList.add("on");if(rgKey)setTimeout(()=>$("rgCard").querySelector(".close")?.focus({preventScroll:true}),60);rgKey=false}
+function closeRegion(){rgOpen=null;$("rgCard").classList.remove("on")}
+function renderRegion(){const rid=rgOpen,r=RG[rid];if(!r)return;const L=regionSpots(rid),P=regionPhotos(rid).slice(0,8);
+  $("rgCard").innerHTML=`<div class="grab"></div><button class="close" aria-label="Close">×</button>
+  <div class="hd"><img src="${BADGE(rid)}" alt=""><div><div class="kk">${L.length?L.length+" revealed here":"Nothing revealed here yet"}</div><h3>${esc(r.n)}</h3></div></div>
+  <p class="pr">${esc(r.prompt)}</p>
+  ${P.length?`<div class="ph">${P.map(p=>`<img src="${esc(URLS[p.asset])}" alt="${esc(p.cap||"")}" loading="lazy">`).join("")}</div>`:""}
+  ${L.length?`<div class="rl">${L.map(a=>`<button data-rgo="${a.id}"><img src="${icon(a.c)}" alt=""><span>${esc(a.n)}<small>${esc(CAT[a.c][0])}</small></span>${S.done[a.id]?'<span class="ck">✓</span>':""}</button>`).join("")}</div>`:`<p class="empty">Spin the wheel and see what lands here.</p>`}
+  <div class="acts">${typeof openMemory==="function"?`<button class="pri" data-rmem>＋ Add memory</button>`:""}<button data-rzoom>Zoom in here</button></div>`}
+$("rgCard").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("close")){closeRegion();return}
+  if(b.dataset.rgo){const id=b.dataset.rgo;closeRegion();openSheet(id);return}
+  if(b.hasAttribute("data-rmem")){const rid=rgOpen;closeRegion();if(typeof openMemory==="function")openMemory({region:rid});return}
+  if(b.hasAttribute("data-rzoom")){const rid=rgOpen;closeRegion();focusRegion(rid)}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&rgOpen)closeRegion()});
+// send people to the map for a spot: focus its area, then open the spot
+function goToSpot(id,then){const rid=regionOf(id);if(!rid){openSheet(id);return}closeRegion();$("mapwrap").scrollIntoView({behavior:still()?"auto":"smooth"});setTimeout(()=>focusRegion(rid,then),still()?0:350)}
+// badges show the newest photo of each area: refresh them whenever photos (re)load
+{const lp0=loadPhotos;loadPhotos=async function(...a){const r=await lp0.apply(this,a);try{renderPins()}catch(e){}return r}}
 
 // ---------- Twitty Bird ----------
 const POSES=["wave","happy","nervous","love","cry","meh","scheme","search","wow","angry","sleep","cool","spicy","camera","flying","pointing","running","salsa","snorkel","map","facepalm","megaphone","sob","phone","leaving","shades"];
@@ -786,30 +929,70 @@ const preTrip=()=>tripIdx()<0&&!planner;
 function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&!O[a.id]&&!(a.tease&&!S.tease))}
 async function save(){if(previewMode)return;if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
 async function commit(fn,okMsg,m){const prev=JSON.stringify(S);fn();renderAll();try{await save();if(planner)toastX("Changes saved");else if(okMsg)say(okMsg,7000,m||"happy");return true}catch(e){S=norm(JSON.parse(prev));renderAll();if(planner)toastX("Save failed. Changes rolled back.");else vsay("saveFail",7000);return false}}
-function norm(d){const s=fresh();s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object"){syncSpicy(null);return s}s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);syncSpicy(s);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}s.tease=d.tease===true;if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{})}))};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
+function norm(d){const s=fresh();normStamps(d,s);s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object"){syncSpicy(null);return s}s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);syncSpicy(s);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}if(d.stories&&typeof d.stories==="object"){s.stories={};for(const k in STORYK)if(Array.isArray(d.stories[k]))s.stories[k]=d.stories[k].filter(p=>Array.isArray(p)).slice(0,40).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);}if(d.members&&typeof d.members==="object"){s.members={};for(const k in d.members){const m=d.members[k];if(!m||typeof m!=="object"||!/^[^@\s]+@[^@\s]+$/.test(k))continue;const ms={};if(m.ms&&typeof m.ms==="object")for(const x in m.ms)if(/^[a-z]{2,12}$/.test(x)&&/^\d{4}-\d\d-\d\d$/.test(m.ms[x]))ms[x]=m.ms[x];s.members[k.toLowerCase()]={quiet:m.quiet===true,ms}}}s.tease=d.tease===true;if(d.regions&&typeof d.regions==="object")for(const k in d.regions){const v=d.regions[k];if(byId[k]&&typeof v==="string"&&/^(christoffel|jankok|willemstad|east|klein|none)$/.test(v))s.regions[k]=v}if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{})}))};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
 
 // ---------- wheel ----------
 let wRot=0,spinning=false;
 const availCats=()=>{const P0=pool().filter(a=>!a.rare);return WHEEL.filter(c=>P0.some(a=>a.c===c))};
-function openWheel(){if(!ready)return;$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone");$("fran").hidden=true;$("wheelFace").style.transition="none";$("wheelFace").style.transform=`rotate(${wRot}deg)`;
+function openWheel(){if(!ready)return;$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone");$("fran").hidden=true;cancelAnimationFrame(wRaf);$("wheelPtr").style.transform="";wSndBtn();$("wheelFace").style.transition="none";$("wheelFace").style.transform=`rotate(${wRot}deg)`;
   if(preTrip()){$("goSpin").disabled=true;$("dmsg").textContent="The wheel opens on Jan 3. Patience, tourist.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");fran("sleepy");vsay("early",6000);return}
   const left=spinsLeft(),cats=availCats();$("goSpin").disabled=!left||!cats.length;$("dmsg").textContent=!cats.length?"Everything's unlocked. You did the whole island!":left?`${left} spin${left>1?"s":""} left today`:"No spins left today. New ones tomorrow morning.";$("dlg").classList.add("on");document.body.classList.add("dlg-on");$("goSpin").focus();if(!left){fran("crying");vsay("noSpins",7000)}}
 function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on")}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
 $("spinBtn").onclick=openWheel;$("flower").onclick=openWheel;
+// ---------- wheel feel: peg ticks, landing ding, flicking pointer ----------
+// 40 pegs on the rim of a/wheel/face.webp, one every 9 degrees (peg 0 at the top).
+const WPEG=9,WSK='korsou-wheel-sound';let wAC=null,wRaf=0;
+function wPref(){try{return localStorage.getItem(WSK)!=='0'}catch(e){return true}}
+function wSoundOn(){if(!wPref()||still())return false;const m=S.members&&me&&S.members[me];return !(m&&m.quiet)}
+function wSndBtn(){const b=$('wSnd');if(!b)return;const on=wPref();b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Wheel sound on. Turn off':'Wheel sound off. Turn on')}
+// The AudioContext is only created/resumed inside the Spin tap (iOS needs a user gesture).
+function wfxPrime(){if(!wSoundOn())return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!wAC)wAC=new C();if(wAC.state==='suspended')wAC.resume()}catch(e){wAC=null}}
+const wLive=()=>wAC&&wAC.state==='running'&&wSoundOn();
+function wTick(speed,at){if(!wLive())return;const c=wAC,t=Math.max(c.currentTime,at||0);const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+  o.type='triangle';o.frequency.value=1500+Math.random()*380+Math.min(700,speed*.28);f.type='bandpass';f.frequency.value=2300;f.Q.value=1.1;
+  const v=Math.min(.2,.06+speed/10000)*(.82+Math.random()*.36);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);
+  o.connect(f);f.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.05)}
+function wDing(){if(!wLive())return;const c=wAC,t=c.currentTime+.02;[[988,.16,1.2],[1482,.07,.8],[1976,.04,.5]].forEach(([fr,v,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=fr;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)})}
+// Same timing as the CSS transition on #wheelFace, so ticks and pointer follow the real wheel and the landing slice never changes.
+function wCurve(){const cs=getComputedStyle($('wheelFace'));const d=parseFloat(cs.transitionDuration)*(/ms/.test(cs.transitionDuration)?1:1000)||4300;
+  const m=/cubic-bezier\(([^)]+)\)/.exec(cs.transitionTimingFunction||'');const p=m?m[1].split(',').map(Number):[.15,.75,.12,1];return {d,p:p.length===4&&p.every(isFinite)?p:[.15,.75,.12,1]}}
+function wEase(x,[x1,y1,x2,y2]){const B=(t,a,b)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t;let lo=0,hi=1,t=x;for(let i=0;i<28;i++){t=(lo+hi)/2;if(B(t,x1,x2)<x)lo=t;else hi=t}return B(t,y1,y2)}
+function wfxRun(a0,a1){cancelAnimationFrame(wRaf);const P=$('wheelPtr');if(!P)return;if(still()){P.style.transform='';return}
+  const {d,p}=wCurve(),t0=performance.now(),MAX=24,CW=3,K=560,Z=.3;let prev=a0,last=t0,th=0,om=0,landed=false;
+  const step=now=>{const dt=Math.min(.04,Math.max(.001,(now-last)/1000));last=now;const k=Math.min(1,(now-t0)/d),a=a0+(a1-a0)*wEase(k,p),speed=Math.max(0,(a-prev)/dt);
+    // pegs that passed the pointer since the last frame
+    const n=Math.floor(a/WPEG)-Math.floor(prev/WPEG);
+    if(n>0){const base=wAC?wAC.currentTime:0;for(let i=0;i<Math.min(n,4);i++)wTick(speed,base+i*.011);
+      // a peg knocked the flapper: the faster the wheel, the harder (it pins near max at top speed)
+      th=Math.min(th,-MAX*Math.min(1,.3+speed/950));om=Math.min(om,0)}
+    // a peg sliding under the tip pushes it aside (visible at low speed)
+    const q=((a%WPEG)+WPEG)%WPEG,push=q>WPEG-CW?-MAX*(q-(WPEG-CW))/CW:0;
+    // damped spring back to centre
+    om+=(-K*th-2*Z*Math.sqrt(K)*om)*dt;th+=om*dt;
+    if(push<th){om=(push-th)/dt*.5;th=push}
+    th=Math.max(-MAX*1.1,Math.min(MAX*.45,th));
+    P.style.transform=`translateX(-50%) rotate(${th.toFixed(2)}deg)`;prev=a;
+    if(k>=1&&!landed){landed=true;wDing()}
+    if(k<1||Math.abs(th)>.08||Math.abs(om)>.6)wRaf=requestAnimationFrame(step);else P.style.transform=''};
+  wRaf=requestAnimationFrame(step)}
+$('wSnd').onclick=()=>{const on=!wPref();try{localStorage.setItem(WSK,on?'1':'0')}catch(e){}wSndBtn();if(on)wfxPrime()};wSndBtn();
 function pickIn(cat){const P0=pool().filter(a=>a.c===cat&&!a.rare&&!S.queue.includes(a.id));const t=today();const lastPaid=S.log.filter(l=>l.at===t).some(l=>byId[l.id].e>=40);let c=lastPaid?P0.filter(a=>a.e<40):P0;if(!c.length)c=P0.length?P0:pool().filter(a=>a.c===cat);return c[Math.floor(Math.random()*c.length)]}
-$("goSpin").onclick=async()=>{const cats=availCats();if(preTrip()||spinning||!spinsLeft()||!cats.length)return;spinning=true;$("goSpin").disabled=true;$("dmsg").textContent="";vsay("spin",4500);
+$("goSpin").onclick=async()=>{wfxPrime();const cats=availCats();if(preTrip()||spinning||!spinsLeft()||!cats.length)return;spinning=true;$("goSpin").disabled=true;$("dmsg").textContent="";vsay("spin",4500);
   const R=revealed();const q=S.queue.find(i=>!R.has(i));let target=q?byId[q]:null;if(!target){const pl=(S.plan[today()]||[]).find(i=>!R.has(i)&&byId[i]);if(pl)target=byId[pl]}if(!target&&!S.off.casino&&!R.has("casino")&&!Object.values(S.plan).some(v=>v.includes("casino"))&&Math.random()<.085)target=byId.casino;const cat=target?target.c:cats[Math.floor(Math.random()*cats.length)];if(!target)target=pickIn(cat);
-  const idx=WHEEL.indexOf(cat);const want=((-45*idx)%360+360)%360;const cur=((wRot%360)+360)%360;wRot+=360*5+((want-cur+360)%360)+(Math.random()-.5)*26;
-  const f=$("wheelFace");f.style.transition="";void f.offsetWidth;f.style.transform=`rotate(${wRot}deg)`;await new Promise(r=>setTimeout(r,still()?50:4400));
+  const wFx0=wRot;const idx=WHEEL.indexOf(cat);const want=((-45*idx)%360+360)%360;const cur=((wRot%360)+360)%360;wRot+=360*5+((want-cur+360)%360)+(Math.random()-.5)*26;
+  const f=$("wheelFace");f.style.transition="";void f.offsetWidth;f.style.transform=`rotate(${wRot}deg)`;wfxRun(wFx0,wRot);await new Promise(r=>setTimeout(r,still()?50:4400));
   const prev=JSON.stringify(S);S.log.push({id:target.id,at:today()});S.queue=S.queue.filter(i=>i!==target.id);
   try{await save()}catch(e){S=JSON.parse(prev);spinning=false;$("goSpin").disabled=false;$("dmsg").textContent="Couldn't save that spin. Try again.";return}
   spinning=false;renderAll();showResult(target)};
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
 function showResult(a){$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
-  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${POS[a.id]?"Show me on the map":"Nice!"}</button>${a.c==="spicy"?`<p class="cardActs"><button class="dbtn alt" id="cSwap">Swap card</button> <button class="dbtn alt" id="cPass">Pass (keep the spin)</button></p>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
+  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${regionOf(a.id)?"Show me on the map":"Nice!"}</button>${a.c!=="spicy"&&typeof openMemory==="function"?` <button class="dbtn alt" id="addMem">＋ Add memory</button>`:""}${a.c==="spicy"?`<p class="cardActs"><button class="dbtn alt" id="cSwap">Swap card</button> <button class="dbtn alt" id="cPass">Pass (keep the spin)</button></p>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">Spin again (${left} left)</button></p>`:""}`;r.className="on";
   const[tw,fr]=REACT[a.c];if(a.id==="casino"){vsay("casino",9000,null,ctxFor(a));fran("plotting")}else{vsay("rev_"+a.c,7000,null,ctxFor(a));fran(fr)}if(a.c==="beach")duoPlay("beach");
-  $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];pose("flying",2200);flyTo(x,y,Math.max(fitS()*3,1.4),1500,()=>{const el=pinEl[a.id];el.classList.add("pop");setTimeout(()=>{el.classList.remove("pop");openSheet(a.id)},900)})}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"})}};
+  const spinTalk=()=>{if(typeof story==="function")story("spin")};
+  $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");const rid=regionOf(a.id);if(rid){pose("flying",2200);goToSpot(a.id,spinTalk)}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"});spinTalk()}};
+  const am=$("addMem");if(am)am.onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");const rid=regionOf(a.id);if(rid){hotRg=rid;renderPins()}openMemory({act:a.id,region:rid});spinTalk()};
   const ag=$("again");if(ag)ag.onclick=()=>openWheel();
   const cs=$("cSwap"),cp=$("cPass"),t0=today();
   if(cs)cs.onclick=async()=>{const nid=cardSwap(t0,a.id);if(!nid)return;const ok=await commit(()=>{const L=S.log;for(let i=L.length-1;i>=0;i--)if(L[i].id===a.id){L[i]={id:nid,at:L[i].at};break}const P=S.plan[t0];if(P){const j=P.indexOf(a.id);if(j>=0)P[j]=nid}});if(ok)showResult(byId[nid])};
@@ -824,7 +1007,7 @@ $("sheet").querySelector(".close").onclick=closeSheet;
 const blob=id=>URLS[id]||"a/map/sea.webp";
 function thumbs(act){return PH.filter(p=>p.a===act).map(p=>`<a href="${blob(p.asset)}" target="_blank" rel="noopener"><img src="${blob(p.asset)}" alt="${esc(p.cap||"Trip photo")}" loading="lazy"></a>`).join("")}
 function renderSheet(){const b=$("sheetBody");
-  if(sheetDay!=null){const d=tripDay(sheetDay),k=dkey(d),L=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=RUNDAYS.indexOf(sheetDay);b.innerHTML=`<h3>${WD[d.getDay()]} ${d.getDate()} Jan</h3><div class="kk">Day ${sheetDay+1}</div><div class="day-list">${L.map(a=>`<button data-go="${a.id}"><img src="${icon(a.c)}" alt="">${esc(a.n)}${S.done[a.id]?" ✓":""}</button>`).join("")}</div>${run>=0&&(planner||sheetDay<=tripIdx())?`<p class="pr">Run day: ${esc(ROUTES[run])}</p>`:""}`;return}
+  if(sheetDay!=null){const d=tripDay(sheetDay),k=dkey(d),L=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=RUNDAYS.indexOf(sheetDay);b.innerHTML=`<h3>${WD[d.getDay()]} ${d.getDate()} Jan</h3><div class="kk">Day ${sheetDay+1}</div>${stampSheet(sheetDay)}<div class="day-list">${L.map(a=>`<button data-go="${a.id}"><img src="${icon(a.c)}" alt="">${esc(a.n)}${S.done[a.id]?" ✓":""}</button>`).join("")}</div>${run>=0&&(planner||sheetDay<=tripIdx())?`<p class="pr">Run day: ${esc(ROUTES[run])}</p>`:""}`;return}
   if(!sheetId)return;const a=byId[sheetId];if(!a){closeSheet();return}const open=revealed().has(a.id);
   if(!open&&!planner){b.innerHTML=`<div class="mystery"><img src="a/pins/pin-locked.webp" alt=""><h3>Still a secret</h3><p>Spin the wheel to unlock spots. This one is somewhere around here...</p><div class="acts" style="justify-content:center"><button class="pri" id="shSpin">Spin the wheel</button></div></div>`;$("shSpin").onclick=()=>{closeSheet();openWheel()};return}
   const dn=!!S.done[a.id];
@@ -836,30 +1019,118 @@ function renderSheet(){const b=$("sheetBody");
 
 // ---------- photos ----------
 async function shrink(file){try{const bm=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.86))}catch(e){return file}}
-async function upload(act,files,msgEl){if(previewMode){msgEl&&(msgEl.textContent="Preview mode: photos aren't uploaded.");return}if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const ins=await sb.from("photos").insert({id,a:act,path,cap:"",at:Date.now()});if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);vsay("photo",7000,null,ctxFor(byId[act]));duoPlay("photo")}}
-$("freeUp").onchange=e=>upload("free",e.target.files,$("memStatus"));
+async function upload(act,files,msgEl){if(previewMode){msgEl&&(msgEl.textContent="Preview mode: photos aren't uploaded.");return}if(!sb){msgEl&&(msgEl.textContent="Sign in to add photos.");return}const list=[...files];let n=0;for(const f of list){msgEl&&(msgEl.textContent=`Uploading ${n+1} of ${list.length}…`);try{const blobF=await shrink(f);const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;const now=Date.now(),sl=bkSlot(memoryCount());let row={id,a:act,path,cap:"",at:now};if(PHMETA){let rg=null;if(typeof regionOf==="function"){try{rg=regionOf(act)||null}catch(e){}}row={...row,region:rg,stk:"",x:sl.x,y:sl.y,rot:sl.rot,z:Math.max(0,...PH.map(q=>q.z||0))+1,day:today(),by:me||null,up:now}}const ins=await sb.from("photos").insert(row);if(ins.error){try{await sb.storage.from("photos").remove([path])}catch(e){}}if(ins.error)throw ins.error;n++}catch(e){msgEl&&(msgEl.textContent=e&&e.message?String(e.message):"Upload failed.")}}if(n){await loadPhotos();msgEl&&(msgEl.textContent=`${n} photo${n>1?"s":""} saved.`);if(typeof story==="function")story("save");else{vsay("photo",7000,null,ctxFor(byId[act]));duoPlay("photo")}}}
 const nameOf=act=>byId[act]?byId[act].n:act.startsWith("dance-")?"Dance night "+(+act.slice(6)+1):act.startsWith("run-")?"Run "+(+act.slice(4)+1):"Trip moment";
-let armedDel=null;
-function renderGal(){const g=$("gal");if(!PH.length){g.innerHTML=`<p class="empty">${assets?"No photos yet. Add the first one!":"No photos yet."}</p>`;return}
-  const L=[...PH].sort((a,b)=>b.at-a.at);g.innerHTML=L.map((p,i)=>`<figure class="pol" style="--r:${((i*37)%9-4)}deg"><a href="${blob(p.asset)}" target="_blank" rel="noopener"><img class="ph" src="${blob(p.asset)}" alt="${esc(p.cap||nameOf(p.a))}" loading="lazy"></a><img class="fr" src="a/cards/polaroid.webp" alt=""><figcaption><small>${esc(nameOf(p.a))}</small>${assets?`<input data-cap="${esc(p.id)}" value="${esc(p.cap||"")}" placeholder="Write a caption" aria-label="Caption">`:p.cap?`<span>${esc(p.cap)}</span>`:""}</figcaption>${assets?`<button class="rm" data-rm="${esc(p.id)}">${armedDel===p.id?"Tap again to delete":"×"}</button>`:""}</figure>`).join("")}
-$("gal").addEventListener("change",async e=>{const id=e.target.dataset.cap;if(!id||previewMode)return;try{await sb.from("photos").update({cap:e.target.value.slice(0,200)}).eq("id",id)}catch(err){}});
-$("gal").addEventListener("click",async e=>{const id=e.target.dataset.rm;if(!id||previewMode)return;if(armedDel!==id){armedDel=id;renderGal();setTimeout(()=>{if(armedDel===id){armedDel=null;renderGal()}},4000);return}armedDel=null;const p=PH.find(x=>x.id===id);try{await sb.from("photos").delete().eq("id",id);if(p)await sb.storage.from("photos").remove([p.asset]);loadPhotos()}catch(err){}});
+// ---------- scrapbook (collage + album grid) ----------
+const PHCOLS="id,a,path,cap,at,region,stk,x,y,rot,z,day,by,up",PHLEGACY="id,a,path,cap,at";
+let PHMETA=true,bkGrid=false,bkDrag=null,bkPending=false,bkCur=null,bkMsgT=0,bkArm=false;const URLAT={},BKBAD=new Set();
+try{bkGrid=localStorage.getItem("korsou-book")==="grid"}catch(e){}
+const BKSTK=[["♥","Heart"],["🌺","Flower"],["🐚","Shell"],["☀️","Sun"],["✨","Sparkle"],["","None"]];
+function bkRegs(){try{return Array.isArray(REGIONS)?REGIONS:[]}catch(e){return []}}
+function bkRegionOf(p){if(p.region)return p.region;if(typeof regionOf==="function"){try{return regionOf(p.a)||""}catch(e){}}return ""}
+function bkRegName(id){const r=bkRegs().find(r=>r.id===id);return r?r.n:""}
+const inBook=p=>!/^run-/.test(p.a); // workouts stay out of the scrapbook (owner Memories still lists them)
+function memoryCount(){return PH.filter(inBook).length}
+function bkDay(p){if(p.day)return p.day;if(typeof photoDay==="function"){try{const r=photoDay(p);if(r&&r.k)return r.k}catch(e){}}return p.at?dkey(new Date(p.at)):""}
+function bkLabel(p){return p.cap||(p.a!=="free"?nameOf(p.a):"")||bkRegName(bkRegionOf(p))||"Our day"}
+function bkNiceDay(k){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(k||"");if(!m)return "";const d=new Date(+m[1],+m[2]-1,+m[3]);return WD[d.getDay()]+" "+d.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]}
+function bkRow(v){const n=x=>x==null||x===""||isNaN(+x)?null:+x;return {id:String(v.id),a:String(v.a||"free"),asset:String(v.path||""),cap:String(v.cap||""),at:+v.at||0,region:v.region?String(v.region):"",stk:v.stk==null?"♥":String(v.stk),x:n(v.x),y:n(v.y),rot:n(v.rot),z:+v.z||0,day:v.day?String(v.day):"",by:v.by?String(v.by):"",up:n(v.up)}}
+function bkSlot(i){const col=i%3,row=Math.floor(i/3);return {x:col/2,y:Math.min(1,row*.34),rot:((i*37)%9)-4}}
+function bkMsg(t,ms=5000){const el=$("bkStatus");if(!el)return;el.textContent=t||"";clearTimeout(bkMsgT);if(t&&ms)bkMsgT=setTimeout(()=>{el.textContent=""},ms)}
+async function bkSign(paths,force){if(!sb)return;const now=Date.now(),need=[...new Set(paths)].filter(p=>p&&(force||!URLS[p]||now-(URLAT[p]||0)>6*864e5));if(!need.length)return;
+  for(let i=0;i<need.length;i+=100){try{const r=await sb.storage.from("photos").createSignedUrls(need.slice(i,i+100),60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path){URLS[x.path]=x.signedUrl;URLAT[x.path]=now}})}catch(e){}}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!PH.length)return;const old=PH.some(p=>Date.now()-(URLAT[p.asset]||0)>6*864e5);if(old)bkSign(PH.map(p=>p.asset),true).then(()=>{renderGal();typeof renderPins==="function"&&renderPins()})});
+function bkFill(){const sel=$("bkFilter"),cur=sel.value||"all",all=PH.filter(inBook),cnt=id=>all.filter(p=>id==="other"?!bkRegionOf(p):bkRegionOf(p)===id).length;
+  const opts=[["all","All memories · "+all.length],...bkRegs().map(r=>[r.id,r.n+" · "+cnt(r.id)]),["other","Somewhere else · "+cnt("other")]];
+  sel.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");sel.value=opts.some(o=>o[0]===cur)?cur:"all"}
+function bkPlace(el,p){const b=$("bkBoard");el.style.left=8+(p.x??0)*Math.max(0,b.clientWidth-el.offsetWidth-16)+"px";el.style.top=14+(p.y??0)*Math.max(0,b.clientHeight-el.offsetHeight-26)+"px";el.style.rotate=(p.rot??0)+"deg";el.style.zIndex=String(p.z||0)}
+function renderGal(){const b=$("bkBoard");if(!b)return;if(bkDrag){bkPending=true;return}bkPending=false;bkFill();
+  const f=$("bkFilter").value,all=PH.filter(inBook).sort((a,b)=>a.at-b.at),slot=new Map(all.map((p,i)=>[p.id,bkSlot(i)]));
+  const list=all.filter(p=>f==="all"||(f==="other"?!bkRegionOf(p):bkRegionOf(p)===f));
+  b.className=bkGrid?"grid":"free";$("bkLayout").textContent=bkGrid?"Collage":"Album grid";$("bkLayout").setAttribute("aria-pressed",String(bkGrid));b.replaceChildren();
+  const narrow=b.clientWidth<560;b.style.height=bkGrid?"":Math.max(440,Math.ceil(list.length/3)*(narrow?200:285)+70)+"px";
+  if(!list.length){const e=document.createElement("div");e.className="bk-empty";e.innerHTML=`<img src="a/fran/photo.webp" alt=""><h3>${f==="all"?"What should we keep?":"Nothing here yet"}</h3><span>A beach selfie, a funny sign, the view from breakfast…</span>`;b.append(e);return}
+  const items=bkGrid?[...list].sort((a,b)=>(bkDay(a)||"9").localeCompare(bkDay(b)||"9")||a.at-b.at):[...list].sort((a,b)=>(a.z||0)-(b.z||0)||a.at-b.at);let lastDay=null;
+  for(const p of items){if(bkGrid){const d=bkDay(p);if(d!==lastDay){lastDay=d;const h=document.createElement("h3");h.className="bk-day";h.textContent=bkNiceDay(d)||"Undated";b.append(h)}}
+    const el=document.createElement("button");el.type="button";el.className="pic";el.dataset.pid=p.id;const im=new Image();im.alt="";im.draggable=false;im.loading="lazy";im.src=blob(p.asset);
+    im.onerror=()=>{if(BKBAD.has(p.asset))return;BKBAD.add(p.asset);bkSign([p.asset],true).then(()=>{if(URLS[p.asset])im.src=URLS[p.asset]})};
+    const cap=document.createElement("span");cap.className="cap";cap.textContent=((p.stk?p.stk+" ":"")+bkLabel(p)).trim();el.append(im,cap);
+    if(bkGrid){const sm=document.createElement("small");sm.textContent=[bkRegName(bkRegionOf(p)),p.a!=="free"&&p.cap?nameOf(p.a):""].filter(Boolean).join(" · ");if(sm.textContent)el.append(sm)}
+    el.setAttribute("aria-label",bkLabel(p)+(bkGrid?"":". Drag to move, or use the arrow keys."));b.append(el);
+    if(!bkGrid){const s=slot.get(p.id);const q=p.x==null||p.y==null?{...p,x:s.x,y:s.y,rot:p.rot??s.rot}:p;bkPlace(el,q);bkDragify(el,p,s)}else el.onclick=()=>openMemory({id:p.id})}}
+function bkDragify(el,p,s){let st=null,moved=false;const canMove=()=>!!sb&&!previewMode;
+  el.onpointerdown=e=>{if(e.button)return;moved=false;st={sx:e.clientX,sy:e.clientY,ox:el.offsetLeft,oy:el.offsetTop,prev:{x:p.x,y:p.y,z:p.z,rot:p.rot}};el.setPointerCapture(e.pointerId)};
+  el.onpointermove=e=>{if(!st)return;if(!moved){if(Math.hypot(e.clientX-st.sx,e.clientY-st.sy)<6||!canMove())return;moved=true;bkDrag=p;el.classList.add("drag");p.z=Math.max(0,...PH.map(q=>q.z||0))+1;el.style.zIndex=String(p.z);if(p.rot==null)p.rot=s.rot}
+    const b=$("bkBoard"),cl=v=>Math.min(1,Math.max(0,v));p.x=cl((st.ox+e.clientX-st.sx-8)/Math.max(1,b.clientWidth-el.offsetWidth-16));p.y=cl((st.oy+e.clientY-st.sy-14)/Math.max(1,b.clientHeight-el.offsetHeight-26));bkPlace(el,p)};
+  const end=()=>{if(!st)return;const prev=st.prev;st=null;if(!moved)return;el.classList.remove("drag");bkDrag=null;bkUpdate(p,{x:+p.x.toFixed(4),y:+p.y.toFixed(4),z:p.z,rot:p.rot},prev).then(()=>{if(bkPending)renderGal()})};
+  el.onlostpointercapture=end;el.onpointerup=end;
+  el.onclick=e=>{if(moved){moved=false;e.preventDefault();return}openMemory({id:p.id})};
+  el.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k||!canMove())return;e.preventDefault();const prev={x:p.x,y:p.y,z:p.z,rot:p.rot};if(p.x==null){p.x=s.x;p.y=s.y}if(p.rot==null)p.rot=s.rot;
+    p.x=Math.min(1,Math.max(0,p.x+k[0]*.03));p.y=Math.min(1,Math.max(0,p.y+k[1]*.03));bkPlace(el,p);clearTimeout(el._t);el._t=setTimeout(()=>bkUpdate(p,{x:+p.x.toFixed(4),y:+p.y.toFixed(4),rot:p.rot},prev),600)}}
+async function bkReload(id){if(!sb)return;try{const{data}=await sb.from("photos").select(PHMETA?PHCOLS:PHLEGACY).eq("id",id).maybeSingle();const i=PH.findIndex(p=>p.id===id);if(!data){if(i>=0)PH.splice(i,1)}else{const r=bkRow(data);if(i>=0)PH[i]=r;else PH.push(r);await bkSign([r.asset])}}catch(e){}renderGal()}
+// Saves only the changed row; optimistic check on `up`, one retry, rollback + message on failure.
+async function bkUpdate(p,vals,prev){if(previewMode||!sb){if(prev)Object.assign(p,prev);renderGal();return false}
+  let body=vals;if(!PHMETA){if(!("cap" in vals)){bkMsg("Positions save once the album update is installed.");return true}body={cap:vals.cap}}
+  const old=p.up,nu=Date.now();if(PHMETA)body={...body,up:nu};
+  for(let t=0;t<2;t++){try{let q=sb.from("photos").update(body).eq("id",p.id);if(PHMETA)q=old==null?q.is("up",null):q.eq("up",old);const{data,error}=await q.select("id");if(error)throw error;
+      if(PHMETA&&(!data||!data.length)){await bkReload(p.id);bkMsg("This memory was just changed on the other phone, so it now shows the newest version.",7000);return false}
+      Object.assign(p,vals);if(PHMETA)p.up=nu;bkMsg("Saved",2500);if(typeof renderPins==="function")renderPins();return true}
+    catch(e){if(t){if(prev)Object.assign(p,prev);renderGal();bkMsg("Couldn't save that change. Check your connection and try again.",7000);return false}await new Promise(r=>setTimeout(r,900))}}return false}
+function bkActOpts(cur){const R=revealed(),seen=new Set(),o=[["free","Just us (no activity)"]];for(const l of S.log){const a=byId[l.id];if(!a||a.c==="spicy"||seen.has(a.id))continue;seen.add(a.id);o.push([a.id,a.n])}
+  if(cur&&!o.some(x=>x[0]===cur))o.push([cur,nameOf(cur)]);return o.map(([v,l])=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`).join("")}
+function openMemory(o){o=o||{};if(typeof hushStory==="function")hushStory();const d=$("bkDlg");const p=o.id?PH.find(x=>x.id===o.id):null;if(o.id&&!p)return;
+  const act=p?p.a:(o.act||"free"),reg=p?bkRegionOf(p):(o.region!=null?o.region:(typeof regionOf==="function"?(()=>{try{return regionOf(act)||""}catch(e){return ""}})():""));
+  bkCur={p,file:null,item:p?{cap:p.cap,region:reg,day:bkDay(p),stk:p.stk,rot:p.rot??0,a:act}:{cap:"",region:reg,day:today(),stk:"♥",rot:bkSlot(memoryCount()).rot,a:act}};bkArm=false;
+  const it=bkCur.item,can=!!sb&&!previewMode;
+  d.innerHTML=`<h2 id="bkTitle">${p?"Our memory":"Keep a moment"}</h2><img class="bk-prev" id="bkPrev" alt="" ${p?"":"hidden"}>`+(p?"":`<label>Photo<input id="bkFile" type="file" accept="image/*"></label>`)+
+   `<label>Caption<input id="bkCap" maxlength="60" placeholder="What made us laugh?"></label><label>Place<select id="bkReg"><option value="">Somewhere else</option>${bkRegs().map(r=>`<option value="${esc(r.id)}">${esc(r.n)}</option>`).join("")}</select></label>`+
+   `<label>Activity (optional)<select id="bkAct">${bkActOpts(it.a)}</select></label><label>Day<input type="date" id="bkDay"></label><label>Sticker<select id="bkStk">${BKSTK.map(([v,l])=>`<option value="${esc(v)}">${v?esc(v)+" ":""}${l}</option>`).join("")}</select></label>`+
+   `<div class="bk-row"><button type="button" id="bkTurn">Rotate</button><button type="button" id="bkSave" class="sun"${can?"":" disabled"}>Save memory</button>${p?`<button type="button" id="bkRm" class="rmv"${can?"":" disabled"}>Remove</button>`:""}</div>`+
+   `<div role="alert" id="bkErr">${can?"":previewMode?"Preview mode: nothing is saved.":"Sign in to keep memories."}</div><div class="bk-row"><button type="button" id="bkClose">Close</button></div>`;
+  $("bkCap").value=it.cap;$("bkReg").value=bkRegs().some(r=>r.id===it.region)?it.region:"";$("bkDay").value=it.day||"";$("bkStk").value=it.stk;
+  const pv=()=>{const im=$("bkPrev");const src=bkCur.file?bkCur.url:p?blob(p.asset):"";im.hidden=!src;if(src)im.src=src;im.style.rotate=(it.rot||0)+"deg"};pv();
+  $("bkTurn").onclick=()=>{it.rot=it.rot>=8?-8:(it.rot||0)+4;pv()};$("bkClose").onclick=()=>d.close();
+  if(!p)$("bkFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(bkCur.url)URL.revokeObjectURL(bkCur.url);bkCur.file=f;bkCur.url=URL.createObjectURL(f);$("bkErr").textContent="";pv()};
+  if(p&&$("bkRm"))$("bkRm").onclick=()=>bkRemove(p);
+  $("bkSave").onclick=()=>bkSave();
+  d.onclose=()=>{if(bkCur&&bkCur.url)URL.revokeObjectURL(bkCur.url);bkCur=null};
+  if(!d.open)d.showModal()}
+async function bkSave(){const c=bkCur;if(!c)return;const it=c.item,err=$("bkErr"),btn=$("bkSave");if(previewMode||!sb){err.textContent=previewMode?"Preview mode: nothing is saved.":"Sign in to keep memories.";return}
+  it.cap=$("bkCap").value.trim().slice(0,60);it.region=$("bkReg").value;it.day=$("bkDay").value;it.stk=$("bkStk").value;it.a=$("bkAct").value||"free";
+  if(c.p){const p=c.p,prev={cap:p.cap,region:p.region,day:p.day,stk:p.stk,rot:p.rot,a:p.a},vals={};for(const k of ["cap","region","day","stk","rot","a"])if(it[k]!==(k==="region"?bkRegionOf(p):k==="day"?bkDay(p):p[k]))vals[k]=it[k];
+    if(!Object.keys(vals).length){$("bkDlg").close();return}btn.disabled=true;err.textContent="Saving…";Object.assign(p,vals);const ok=await bkUpdate(p,vals,prev);btn.disabled=false;if(ok){$("bkDlg").close();renderGal()}else err.textContent="Not saved. See the note under the album.";return}
+  if(!c.file){err.textContent="Choose a photo first.";return}btn.disabled=true;err.textContent="Uploading…";
+  try{const r=await bkInsert(c.file,it);$("bkDlg").close();bkMsg("Saved to the scrapbook ♥");if(typeof story==="function")story("save");else{vsay("photo",7000,null,ctxFor(byId[r.a]));duoPlay("photo")}}
+  catch(e){err.textContent=e&&e.message?"Couldn't save: "+e.message:"Couldn't save. Try again.";btn.disabled=false}}
+// One compressed upload per new memory, then one row.
+async function bkInsert(file,it){const blobF=await shrink(file),id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),act=String(it.a||"free"),path=act.replace(/[^a-z0-9-]/gi,"")+"/"+id+".jpg";
+  const up=await sb.storage.from("photos").upload(path,blobF,{contentType:blobF.type||"image/jpeg"});if(up.error)throw up.error;
+  const now=Date.now(),s=bkSlot(memoryCount());let row={id,a:act,path,cap:it.cap||"",at:now};if(PHMETA)row={...row,region:it.region||null,stk:it.stk??"♥",x:s.x,y:s.y,rot:it.rot??s.rot,z:Math.max(0,...PH.map(q=>q.z||0))+1,day:it.day||today(),by:me||null,up:now};
+  const ins=await sb.from("photos").insert(row);if(ins.error){try{await sb.storage.from("photos").remove([path])}catch(e){}throw ins.error}
+  const r=bkRow(row);PH.push(r);await bkSign([path]);renderGal();typeof renderSheet==="function"&&renderSheet();typeof renderPins==="function"&&renderPins();if(planner&&plTab==="album")flowAlbum();return r}
+async function bkRemove(p){const err=$("bkErr");if(previewMode||!sb)return;if(!bkArm){bkArm=true;$("bkRm").textContent="Tap again to remove";setTimeout(()=>{bkArm=false;const b=$("bkRm");if(b)b.textContent="Remove"},4000);return}
+  $("bkRm").disabled=true;err.textContent="Removing…";try{const{error}=await sb.from("photos").delete().eq("id",p.id);if(error)throw error;try{await sb.storage.from("photos").remove([p.asset])}catch(e){}
+    PH=PH.filter(x=>x.id!==p.id);$("bkDlg").close();renderGal();typeof renderPins==="function"&&renderPins();typeof renderSheet==="function"&&renderSheet();bkMsg("Removed")}
+  catch(e){err.textContent="Couldn't remove it. Try again.";$("bkRm").disabled=false}}
+$("bkFilter").onchange=renderGal;$("bkLayout").onclick=()=>{bkGrid=!bkGrid;try{localStorage.setItem("korsou-book",bkGrid?"grid":"free")}catch(e){}renderGal()};
+$("bkAdd").onclick=()=>{const f=$("bkFilter").value;openMemory({region:f==="all"||f==="other"?"":f})};
+$("bkDlg").addEventListener("click",e=>{if(e.target===$("bkDlg"))$("bkDlg").close()});
+let bkRz=0;addEventListener("resize",()=>{clearTimeout(bkRz);bkRz=setTimeout(()=>{if(!bkGrid&&!bkDrag)renderGal()},200)});
 
 // ---------- sections ----------
 function renderLists(){const rev=S.log.map(l=>byId[l.id]).filter(a=>a.c!=="fam");
   $("revList").innerHTML=rev.length?rev.map(a=>`<button class="card" data-go="${a.id}">${S.done[a.id]?`<img class="stamp" src="${stampOf(a.c)}" alt="Done">`:""}<img class="ci" src="${icon(a.c)}" alt=""><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p></button>`).join(""):`<p class="empty">Nothing yet. Hit the yellow button on the map to spin!</p>`;
   const RS=revealed();$("famList").innerHTML=A.filter(a=>a.c==="fam").map(a=>RS.has(a.id)?`<button class="card" data-go="${a.id}">${S.done[a.id]?`<img class="stamp" src="${stampOf("fam")}" alt="Done">`:""}<img class="ci" src="${icon("fam")}" alt=""><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p></button>`:`<div class="card lockcard"><img src="${icon("fam")}" alt="">Someone special</div>`).join("")}
-document.addEventListener("click",e=>{const d=e.target.closest("[data-day]");if(d){openDay(+d.dataset.day);return}const b=e.target.closest("[data-go]");if(!b)return;const a=byId[b.dataset.go];if(POS[a.id]){$("mapwrap").scrollIntoView({behavior:"smooth"});const[x,y]=POS[a.id];flyTo(x,y,Math.max(fitS()*3,1.4),1100,()=>openSheet(a.id))}else openSheet(a.id)});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-day]");if(d){openDay(+d.dataset.day);return}const b=e.target.closest("[data-go]");if(!b)return;const a=byId[b.dataset.go];goToSpot(a.id,()=>openSheet(a.id))});
 function slotHTML(kind,i){const o=S[kind][i]||{};const act=(kind==="dance"?"dance-":"run-")+i;
-  if(kind==="dance")return `<div class="slot"><h3>Night ${i+1}${o.ok?" ✓":""}</h3><label>Date<input type="date" data-k="${kind}" data-i="${i}" data-f="d" value="${esc(o.d||"")}"></label><label>Where<input data-k="${kind}" data-i="${i}" data-f="v" value="${esc(o.v||"")}" placeholder="Where we danced"></label><label>Song of the night<input data-k="${kind}" data-i="${i}" data-f="n" value="${esc(o.n||"")}" placeholder="The one we danced to"></label><label class="chk"><input type="checkbox" data-k="${kind}" data-i="${i}" data-f="ok" ${o.ok?"checked":""}>We danced!</label>${assets?`<label class="addph">+ Photo<input type="file" accept="image/*" multiple data-up="${act}"></label>`:""}<div class="thumbs">${thumbs(act)}</div></div>`;
   const dd=tripDay(RUNDAYS[i]);return `<div class="slot"><h3>Run ${i+1}: ${WD[dd.getDay()]} ${dd.getDate()} Jan${o.ok?" ✓":""}</h3><p style="margin:0;font-size:14px;color:var(--soft)">Suggested: ${esc(ROUTES[i])}</p><label>Route we ran<input data-k="${kind}" data-i="${i}" data-f="r" value="${esc(o.r||"")}" placeholder="Same, or something else"></label><label>Distance / time<input data-k="${kind}" data-i="${i}" data-f="t" value="${esc(o.t||"")}" placeholder="5 km in 31 min"></label><label class="chk"><input type="checkbox" data-k="${kind}" data-i="${i}" data-f="ok" ${o.ok?"checked":""}>Done</label>${assets?`<label class="addph">+ Photo<input type="file" accept="image/*" multiple data-up="${act}"></label>`:""}<div class="thumbs">${thumbs(act)}</div></div>`}
-function renderSlots(){const f=document.activeElement;if(f&&f.closest&&f.closest(".slots")&&f.type!=="checkbox")return;$("danceSlots").innerHTML=[0,1,2,3].map(i=>slotHTML("dance",i)).join("");const rv=RUNDAYS.map((d,i)=>[d,i]).filter(([d])=>planner||d<=tripIdx());$("runSlots").innerHTML=rv.length?rv.map(([,i])=>slotHTML("runs",i)).join(""):`<p class="empty">No run days yet. They pop up without warning, about twice a week. Twitty Bird will tell you the morning of.</p>`}
-for(const id of["danceSlots","runSlots"])$(id).addEventListener("change",e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files,null);return}const{k,i,f}=t.dataset;if(!k)return;const v=t.type==="checkbox"?t.checked:t.value.slice(0,140);if(k==="dance"&&f==="ok"&&v)duoPlay("dance");commit(()=>{S[k][+i]={...S[k][+i],[f]:v}},f==="ok"&&v?vline(k==="dance"?"danced":"ran"):null,vpose(k==="dance"?"danced":"ran"))});
+function renderSlots(){const f=document.activeElement;if(f&&f.closest&&f.closest(".slots")&&f.type!=="checkbox")return;const rv=RUNDAYS.map((d,i)=>[d,i]).filter(([d])=>planner||d<=tripIdx());$("runSlots").innerHTML=rv.length?rv.map(([,i])=>slotHTML("runs",i)).join(""):`<p class="empty">No run days yet. They pop up without warning, about twice a week. Twitty Bird will tell you the morning of.</p>`}
+for(const id of["runSlots"])$(id).addEventListener("change",e=>{const t=e.target;if(t.dataset.up){upload(t.dataset.up,t.files,null);return}const{k,i,f}=t.dataset;if(!k)return;const v=t.type==="checkbox"?t.checked:t.value.slice(0,140);if(k!=="runs")return;commit(()=>{S[k][+i]={...S[k][+i],[f]:v}},f==="ok"&&v?vline("ran"):null,vpose("ran"))});
 let seenDays=null;
 function renderDays(){const ti=tripIdx();const open=new Set();const html=Array.from({length:TRIPN},(_,i)=>{const d=tripDay(i),k=dkey(d),w=d.getDay();const spots=S.log.filter(l=>l.at===k).map(l=>byId[l.id]);const run=RUNDAYS.indexOf(i);const un=spots.length||planner;const dt=`${WD[w]} ${d.getDate()} Jan`;
-  if(!un)return `<div class="pc lock${i===ti?" now":""}" aria-label="Day ${i+1}, ${dt}, locked"><div class="face"></div><div class="dl">Day ${i+1}<small>${dt}</small><small>${i<ti?"A slow one":i===ti?"Spin to unlock":"Locked"}</small></div></div>`;
+  if(!un)return `<div class="pc lock${i===ti?" now":""}" aria-label="Day ${i+1}, ${dt}, locked"><div class="face"></div>${i<ti?stampCard(i):'<span class="pslot"></span>'}<div class="dl">Day ${i+1}<small>${dt}</small><small>${i<ti?"A slow one":i===ti?"Spin to unlock":"Locked"}</small></div></div>`;
   open.add(i);const fr=seenDays&&!seenDays.has(i);const cats=[...new Set(spots.map(a=>a.c))];
-  return `<button class="pc open${i===ti?" now":""}${fr?" fresh":""}" data-day="${i}" aria-label="Day ${i+1}, ${dt}"><div class="face"></div><div class="sky"><div><b>${dt}</b><br><small>Day ${i+1}${i===0?" · Welcome to Kòrsou!":""}</small></div><div class="stamps">${cats.map(c=>`<img src="${stampOf(c)}" alt="">`).join("")}</div></div><div class="lines">${spots.slice(0,3).map(a=>`<span>${esc(a.n)}${S.done[a.id]?" ✓":""}</span>`).join("")}${spots.length>3?`<span>+${spots.length-3} more</span>`:""}${run>=0&&(planner||i<=ti)?`<span class="run">Run day!</span>`:""}</div></button>`}).join("");
+  return `<button class="pc open${i===ti?" now":""}${fr?" fresh":""}${stampFor(i)?" st":""}" data-day="${i}" aria-label="Day ${i+1}, ${dt}"><div class="face"></div>${stampCard(i)}<div class="sky"><div><b>${dt}</b><br><small>Day ${i+1}${i===0?" · Welcome to Kòrsou!":""}</small></div><div class="stamps">${cats.map(c=>`<img src="${stampOf(c)}" alt="">`).join("")}</div></div><div class="lines">${spots.slice(0,3).map(a=>`<span>${esc(a.n)}${S.done[a.id]?" ✓":""}</span>`).join("")}${spots.length>3?`<span>+${spots.length-3} more</span>`:""}${run>=0&&(planner||i<=ti)?`<span class="run">Run day!</span>`:""}</div></button>`}).join("");
   $("dayList").innerHTML=html;const f=document.querySelector(".pc.fresh")||(!seenDays&&document.querySelector(".pc.now"));if(f){$("dayList").scrollTo({left:f.offsetLeft-16,behavior:seenDays?"smooth":"auto"})}seenDays=open}
 $("dPrev").onclick=()=>$("dayList").scrollBy({left:-330,behavior:"smooth"});$("dNext").onclick=()=>$("dayList").scrollBy({left:330,behavior:"smooth"});
 
@@ -919,6 +1190,8 @@ $('pinBoard').onpointermove=e=>{if($('pinBoard').hasPointerCapture(e.pointerId))
 $('pinBoard').onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();xy=xy||[W/2,H/2];const j=['ArrowUp','ArrowDown'].includes(e.key)?1:0;xy[j]=Math.min([W,H][j],Math.max(0,xy[j]+(['ArrowLeft','ArrowUp'].includes(e.key)?-12:12)));paintX()}
 $('catX').onchange=paintX
 $('clearX').onclick=()=>{xy=null;paintX()}
+function rgHintX(){const c=$('catX').value;let auto=null;if(xy&&c!=='fam'&&c!=='spicy'){const[x,y]=xy;auto=x>2080&&y>1320?'klein':x<620?'christoffel':x<1000?'jankok':x<1700?'willemstad':'east'}$('rgHint').textContent=$('rgX').value?'':(auto?'Automatic: '+RG[auto].n+'.':'Automatic: not on the map (no pin).')}
+$('rgX').onchange=rgHintX;$('pinBoard').addEventListener('pointerup',rgHintX);$('catX').addEventListener('change',rgHintX)
 function signatureX(id){return JSON.stringify([byId[id],S.note[id],Object.keys(S.plan).filter(k=>S.plan[k].includes(id)),S.off[id],revealed().has(id)])}
 function editX(id,ret,preDay){
  if(!ready||!isOwner())return
@@ -932,7 +1205,7 @@ function editX(id,ret,preDay){
  $('dayX').value=preDay||Object.keys(S.plan).find(k=>S.plan[k].includes(id))||'';fillRepl()
  $('dayX').disabled=!!S.off[id]||revealed().has(id)
  const custom=/^spot/.test(id),edited=!custom&&!!S.catalog[id];$('delX').hidden=!(custom||edited);$('delX').textContent=custom?'Delete spot':'Restore original';armDel=false
- $('errorX').textContent='';paintX();$('editX').showModal();$('editX').scrollTop=0
+ $('errorX').textContent='';paintX();$('rgX').value=(S.regions||{})[id]||'';rgHintX();$('editX').showModal();$('editX').scrollTop=0
 }
 function fillRepl(){const day=$('dayX').value,id=editId,L=S.plan[day]||[],R=revealed();const full=day&&!$('dayX').disabled&&!L.includes(id)&&L.length>=S.perDay;$('replWrap').hidden=!full;if(full){const o=L.map((x,j)=>R.has(x)||isLocked(x)?'':'<option value="'+j+'">'+esc(byId[x]?.n||x)+'</option>').join('');$('replX').innerHTML='<option value="">Choose the pick to replace</option>'+o}}
 $('dayX').addEventListener('change',fillRepl)
@@ -964,6 +1237,7 @@ $('editForm').onsubmit=async e=>{
  const ok=await commit(()=>{
  S.catalog=catalogX({...S.catalog,[id]:a})
  if(v('note'))S.note[id]=v('note');else delete S.note[id]
+ S.regions=S.regions||{};if($('rgX').value)S.regions[id]=$('rgX').value;else delete S.regions[id]
  if(!$('dayX').disabled){for(const k in S.plan)if(k!==day)S.plan[k]=S.plan[k].filter(x=>x!==id)
  if(day){const l=S.plan[day]??=[];if(!l.includes(id)){const j=bumped?l.indexOf(bumped):-1;if(j>=0)l[j]=id;else l.push(id)}S.queue=S.queue.filter(x=>x!==id)}}
  })
@@ -995,7 +1269,7 @@ function renderSpots(){const f=document.activeElement;if(f&&f.closest&&f.closest
 // ----- line editors (drafts so live updates don't wipe your typing) -----
 let dJ=null,dV=null,dSp=null,dirtyV=false,dirtyS=false;
 let dDuo=null;
-function loadDrafts(force){if(force||!dirtyV){dJ=jokeItems().map(j=>({t:j.t,p:j.p||""}));dV={};for(const v of VOICE)dV[v.k]={vs:vVariants(v.k).map(x=>({t:x.t,p:x.p||v.p,sp:x.sp||"twitty",day:x.day||"",cat:x.cat||"",act:x.act||""}))};dDuo={};for(const k in DUOK)dDuo[k]={twitty:S.duo?.[k]?.twitty||"",frances:S.duo?.[k]?.frances||""}}if(force||!dirtyS)dSp=cardsList().map(c=>({...c}))}
+function loadDrafts(force){if(force||!dirtyV){dJ=jokeItems().map(j=>({t:j.t,p:j.p||""}));dV={};for(const v of VOICE)dV[v.k]={vs:vVariants(v.k).map(x=>({t:x.t,p:x.p||v.p,sp:x.sp||"twitty",day:x.day||"",cat:x.cat||"",act:x.act||""}))};loadStoryDrafts();dDuo={};for(const k in DUOK)dDuo[k]={twitty:S.duo?.[k]?.twitty||"",frances:S.duo?.[k]?.frances||""}}if(force||!dirtyS)dSp=cardsList().map(c=>({...c}))}
 function markV(on){dirtyV=on;$("voiceDirty").textContent=on?"Unsaved changes":"All saved";$("voiceDirty").className=on?"dirty":"";$("voiceSave").disabled=!on;plSaveSt()}
 function markS(on){dirtyS=on;$("spicyDirty").textContent=on?"Unsaved changes":"All saved";$("spicyDirty").className=on?"dirty":"";$("spicySave").disabled=!on;plSaveSt()}
 function plSaveSt(){const d=dirtyV||dirtyS;$("plSaveSt").textContent=d?"Unsaved":"";$("plSaveSt").className="pl-save"+(d?" dirty":"")}
@@ -1016,11 +1290,11 @@ const vIsDefault=k=>{const vs=dV[k].vs,v=VD[k];return vs.length===1&&vs[0].t.tri
 const actOpts=sel=>'<option value="">Any spot</option>'+A.filter(a=>a.c!=="spicy").slice().sort((a,b)=>a.n.localeCompare(b.n)).map(a=>`<option value="${esc(a.id)}"${a.id===sel?" selected":""}>${esc(a.n)}</option>`).join("");
 const dayOpts=sel=>'<option value="">Any day</option>'+tripKeys().map((k,i)=>`<option value="${k}"${k===sel?" selected":""}>${dayName(i)}</option>`).join("");
 const catOpts=sel=>'<option value="">Any category</option>'+WHEEL.map(c=>`<option value="${c}"${c===sel?" selected":""}>${esc(CAT[c][0])}</option>`).join("");
-function renderVoice(){const open=new Set([...document.querySelectorAll("#voiceList details[open]")].map(d=>d.dataset.k));$("voiceList").innerHTML=VOICE.map(v=>{const vs=dV[v.k].vs,custom=!vIsDefault(v.k),tg=vs.filter(x=>x.day||x.cat||x.act).length,fr=vs.filter(x=>x.sp==="frances").length;
+function renderVoice(){const open=new Set([...document.querySelectorAll("#voiceList details[open]")].map(d=>d.dataset.k));$("voiceList").innerHTML=VOICE.filter(v=>!v.hide).map(v=>{const vs=dV[v.k].vs,custom=!vIsDefault(v.k),tg=vs.filter(x=>x.day||x.cat||x.act).length,fr=vs.filter(x=>x.sp==="frances").length;
   return `<details class="vc" data-k="${v.k}"${open.has(v.k)?" open":""}><summary><img src="${vs[0]?.sp==="frances"?"a/fran/"+(FRAN.includes(vs[0].p)?vs[0].p:"love")+".webp":"a/twit/"+(POSES.includes(vs[0]?.p)?vs[0].p:v.p)+".webp"}" alt="" loading="lazy"><span><b>${esc(v.l)}</b><small>${esc(v.w)} · ${vs.length} version${vs.length===1?"":"s"}${tg?" · "+tg+" targeted":""}${fr?" · "+fr+" by Frances":""}${custom?" · edited":""}</small></span></summary><div class="vbody">${vs.map((x,i)=>`<div class="vv" data-vk="${v.k}" data-vi="${i}"><textarea data-vtx rows="2" aria-label="${esc(v.l)} version ${i+1}">${esc(x.t)}</textarea><div class="vvo"><label>Speaker <select data-vsp><option value="twitty"${x.sp!=="frances"?" selected":""}>Twitty</option><option value="frances"${x.sp==="frances"?" selected":""}>Frances</option></select></label>${x.sp==="frances"?`<label>Frances <select data-vfp>${FRAN.map(p=>`<option${p===x.p?" selected":""}>${p}</option>`).join("")}</select></label>`:pkBtn("v:"+v.k+":"+i,POSES.includes(x.p)?x.p:v.p)}<label>Day <select data-vday>${dayOpts(x.day)}</select></label><label>Category <select data-vcat>${catOpts(x.cat)}</select></label><label>Spot <select data-vact>${actOpts(x.act)}</select></label><button type="button" data-vprev>▶ Preview</button>${vs.length>1?`<button type="button" data-vdel aria-label="Delete version ${i+1}">✕</button>`:""}</div></div>`).join("")}<div class="prow"><button type="button" data-vadd="${v.k}">+ Add version</button>${custom?`<button type="button" data-vr="${v.k}">Use default</button>`:""}</div></div></details>`}).join("");fitAll("#voiceList");vFilter()}
 function renderDuo(){$("duoList").innerHTML=Object.entries(DUOK).map(([k,l])=>{const base=DUO[k]||{},o=dDuo[k];return `<div class="vv duo" data-dk="${k}"><b>${esc(l)}</b><label>Twitty <input data-dtw value="${esc(o.twitty)}" placeholder="${esc(base.twitty||"")}" maxlength="200"></label><label>Frances <input data-dfr value="${esc(o.frances)}" placeholder="${esc(base.frances||"")}" maxlength="200"></label><button type="button" data-dprev>▶ Preview</button></div>`}).join("");vFilter()}
 function vFilter(){const q=($("vSearch").value||"").trim().toLowerCase(),m=FLOW.vmode;document.querySelectorAll("#vFilter [data-vmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.vmode===m)));document.querySelectorAll("[data-vbox]").forEach(b=>b.hidden=b.dataset.vbox!==m);
-  const box=document.querySelector('[data-vbox="'+m+'"]');if(!box)return;const rows=m==="tap"?box.querySelectorAll("#jokeList .ln"):m==="duo"?box.querySelectorAll("#duoList .vv"):box.querySelectorAll("#voiceList details");
+  const box=document.querySelector('[data-vbox="'+m+'"]');if(!box)return;const rows=m==="tap"?box.querySelectorAll("#jokeList .ln"):m==="duo"?box.querySelectorAll("#duoList .vv,#storyList .vv"):box.querySelectorAll("#voiceList details");
   for(const el of rows){const txt=(el.textContent+" "+[...el.querySelectorAll("textarea,input")].map(x=>x.value+" "+(x.placeholder||"")).join(" ")).toLowerCase();el.hidden=!!q&&!txt.includes(q)}}
 function renderSpicyEd(){$("teaseOn").checked=!!S.tease;$("spicyList").innerHTML=dSp.map((x,i)=>`<div class="ln crd${x.tag==="tease"?" tease":""}"><span class="n">${i+1}</span><textarea data-s="${i}" rows="1" aria-label="Surprise card ${i+1}">${esc(x.t)}</textarea><div class="tagSw" role="group" aria-label="Card type"><button type="button" data-stag="sweet" data-si="${i}" aria-pressed="${x.tag!=="tease"}">Sweet</button><button type="button" data-stag="tease" data-si="${i}" aria-pressed="${x.tag==="tease"}">Teasing</button></div><button type="button" data-sprev="${i}" aria-label="Preview card ${i+1}">▶</button><button data-sd="${i}" aria-label="Delete card ${i+1}">✕</button></div>`).join("")||`<p class="pl-empty">No cards. The heart slice is off.</p>`;fitAll("#spicyList");
   const R=revealed(),rows=dayRows().filter(r=>r.ids.some(id=>byId[id]?.c==="spicy"));$("cardSched").innerHTML=rows.map(r=>r.ids.map((id,j)=>byId[id]?.c!=="spicy"?"":`<div class="flowLine" data-fk="${r.k}" data-fj="${j}">${fbtn(esc(r.date),'data-fday="'+r.i+'"')}<span>${esc(byId[id].n)}<small>${byId[id].tease?"Teasing":"Sweet"}${R.has(id)?" · Revealed":""}${isLocked(id)?" · Locked":""}</small></span>${!R.has(id)&&!r.past&&!isLocked(id)?fbtn(armLbl("cs"+r.k+j,"Swap","Confirm swap"),"data-cswap")+fbtn(armLbl("cp"+r.k+j,"Pass","Confirm pass"),"data-cpass"):""}</div>`).join("")).join("")||`<p class="pl-empty">No cards on the calendar yet. They're drawn when you roll the trip.</p>`}
@@ -1041,7 +1315,7 @@ $("duoList").addEventListener("click",e=>{const b=e.target.closest("[data-dprev]
 $("vFilter").addEventListener("click",e=>{const b=e.target.closest("[data-vmode]");if(b){FLOW.vmode=b.dataset.vmode;vFilter()}});
 $("vSearch").addEventListener("input",vFilter);
 $("voiceList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=b.closest(".vv");if(r&&"vprev" in b.dataset){const x=dV[r.dataset.vk].vs[+r.dataset.vi],t=(x.t||VD[r.dataset.vk].d).split("{route}").join(ROUTES[0]);if(x.sp==="frances")say(t,7000,"love","frances",x.p);else say(t,7000,x.p);return}if(r&&"vdel" in b.dataset){dV[r.dataset.vk].vs.splice(+r.dataset.vi,1);markV(true);renderVoice();return}if(b.dataset.vadd){const k=b.dataset.vadd;dV[k].vs.push({t:"",p:VD[k].p,sp:"twitty",day:"",cat:"",act:""});markV(true);renderVoice();const L=document.querySelectorAll('#voiceList .vv[data-vk="'+k+'"] textarea');L[L.length-1]?.focus();return}if(b.dataset.vr){const k=b.dataset.vr;dV[k]={vs:[{t:VD[k].d,p:VD[k].p,sp:"twitty",day:"",cat:"",act:""}]};markV(true);renderVoice()}});
-$("voiceSave").onclick=()=>commit(()=>{const J=dJ.map(x=>({t:x.t.trim().slice(0,600),p:x.p||""})).filter(x=>x.t);S.jokes=J;S.lines=J.map(x=>x.t).join("\n").slice(0,8000);S.voice={};for(const v of VOICE){if(vIsDefault(v.k))continue;const vs=dV[v.k].vs.map(x=>({t:x.t.trim().slice(0,600),p:x.p,sp:x.sp,day:x.day,cat:x.cat,act:x.act})).filter(x=>x.t);if(!vs.length)continue;const g=vs.filter(x=>x.sp==="twitty"&&!x.day&&!x.cat&&!x.act);S.voice[v.k]={t:(g.length?g:vs).map(x=>x.t).join("\n").slice(0,4000),p:vs[0].sp==="twitty"?vs[0].p:v.p,v:vs}}S.duo={};for(const k in dDuo){const o=dDuo[k],x={};if(o.twitty.trim())x.twitty=o.twitty.trim().slice(0,200);if(o.frances.trim())x.frances=o.frances.trim().slice(0,200);if(Object.keys(x).length)S.duo[k]=x}markV(false)},"New material loaded. Frances is not ready.","scheme");
+$("voiceSave").onclick=()=>commit(()=>{saveStoriesInto(S);const J=dJ.map(x=>({t:x.t.trim().slice(0,600),p:x.p||""})).filter(x=>x.t);S.jokes=J;S.lines=J.map(x=>x.t).join("\n").slice(0,8000);S.voice={};for(const v of VOICE){if(vIsDefault(v.k))continue;const vs=dV[v.k].vs.map(x=>({t:x.t.trim().slice(0,600),p:x.p,sp:x.sp,day:x.day,cat:x.cat,act:x.act})).filter(x=>x.t);if(!vs.length)continue;const g=vs.filter(x=>x.sp==="twitty"&&!x.day&&!x.cat&&!x.act);S.voice[v.k]={t:(g.length?g:vs).map(x=>x.t).join("\n").slice(0,4000),p:vs[0].sp==="twitty"?vs[0].p:v.p,v:vs}}S.duo={};for(const k in dDuo){const o=dDuo[k],x={};if(o.twitty.trim())x.twitty=o.twitty.trim().slice(0,200);if(o.frances.trim())x.frances=o.frances.trim().slice(0,200);if(Object.keys(x).length)S.duo[k]=x}markV(false)},"New material loaded. Frances is not ready.","scheme");
 $("spicyList").addEventListener("input",e=>{const i=e.target.dataset.s;if(i!=null){dSp[+i].t=e.target.value;markS(true)}});
 $("spicyList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.sd!=null){dSp.splice(+b.dataset.sd,1);markS(true);renderSpicyEd();return}if(b.dataset.stag){dSp[+b.dataset.si].tag=b.dataset.stag;markS(true);renderSpicyEd();return}if(b.dataset.sprev!=null){const x=dSp[+b.dataset.sprev],pv=$("cardPrev");pv.hidden=false;pv.innerHTML=`<img src="${icon("spicy")}" alt=""><div><small>What she sees · ${x.tag==="tease"?"Teasing":"Sweet"}${x.tag==="tease"&&!S.tease?" · hidden while teasing is off":""}</small><h4>${esc(x.t||"(empty card)")}</h4><p>${x.tag==="tease"?"Tonight's teasing card. The details stay between you two.":"Tonight's sweet surprise. Just for the two of you."}</p><p class="pl-hint">She can swap it or pass without losing the spin.</p></div><button type="button" data-cpx aria-label="Close preview">×</button>`}});
 $("cardPrev").addEventListener("click",e=>{if(e.target.closest("[data-cpx]"))$("cardPrev").hidden=true});
@@ -1057,8 +1331,8 @@ function renderPlanner(){planner=location.hash==="#planner"&&ready&&isOwner()&&!
   document.querySelectorAll("#plTabs button").forEach(b=>{const on=b.dataset.tab===plTab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});document.querySelectorAll(".pl-pane").forEach(p=>p.hidden=p.dataset.pane!==plTab);
   $("plSub").textContent=dayLabel();
   if(plTab!=="spots"&&FLOW.spotFor)FLOW.spotFor=null;
-  if(plTab==="ov")renderOverview();if(plTab==="days")flowCalendar();if(plTab==="spots")renderSpots();if(plTab==="extras")flowExtras();if(plTab==="album")flowAlbum();
-  if(plTab==="voice"||plTab==="spicy"){const f=document.activeElement;const typing=f&&f.closest&&f.closest("#voiceList,#jokeList,#spicyList,#duoList");if(!dJ)loadDrafts(true);else if(!typing)loadDrafts(false);if(!typing){if(plTab==="voice"){renderJokes();renderVoice();renderDuo()}else renderSpicyEd()}}
+  if(plTab==="ov")renderOverview();if(plTab==="days")flowCalendar();if(plTab==="spots")renderSpots();if(plTab==="extras")flowExtras();if(plTab==="album")flowAlbum();if(plTab==="tools")renderStampsEd();
+  if(plTab==="voice"||plTab==="spicy"){const f=document.activeElement;const typing=f&&f.closest&&f.closest("#voiceList,#jokeList,#spicyList,#duoList");if(!dJ)loadDrafts(true);else if(!typing)loadDrafts(false);if(!typing){if(plTab==="voice"){renderJokes();renderVoice();renderDuo();renderStories()}else renderSpicyEd()}}
   if(plTab==="tools"){$("perDay").value=String(S.perDay)}}
 $("rollAll").onclick=()=>{if(!Object.keys(S.plan).length){calOp(()=>rollTrip());return}if(!armed("all"))return;calOp(()=>rollTrip())};
 $("ptable").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.q,o=b.dataset.off;if(id)commit(()=>{S.queue=S.queue.includes(id)?S.queue.filter(x=>x!==id):[...S.queue,id]});
@@ -1070,7 +1344,7 @@ $("perDay").onchange=e=>commit(()=>{S.perDay=+e.target.value},"Saved. Re-roll th
 $("bonusBtn").onclick=()=>commit(()=>{const t=today();S.bonus[t]=(+S.bonus[t]||0)+1},"Extra spin granted. I'm soft. Don't tell her.","meh");
 $("undoBtn").onclick=()=>{if(S.log.length)commit(()=>{S.log.pop()},"Undone. She'll never know.","scheme")};
 $("resetTxt").addEventListener("input",e=>{$("resetBtn").disabled=e.target.value.trim()!=="RESET"});
-$("resetBtn").onclick=()=>{if($("resetTxt").value.trim()!=="RESET")return;$("resetTxt").value="";$("resetBtn").disabled=true;FLOW.undo=[];commit(()=>{const keep={cards:S.cards,tease:S.tease,extras:S.extras,fav:S.fav,duo:S.duo,jokes:S.jokes,catalog:S.catalog,voice:S.voice,off:S.off,note:S.note,spicy:S.spicy,lines:S.lines,perDay:S.perDay};S=fresh();Object.assign(S,keep);syncSpicy(S);autoRolled=false}).then(ok=>ok&&toastX("Trip reset. Your lines, cards and notes are kept."))};
+$("resetBtn").onclick=()=>{if($("resetTxt").value.trim()!=="RESET")return;$("resetTxt").value="";$("resetBtn").disabled=true;FLOW.undo=[];commit(()=>{const keep={cards:S.cards,tease:S.tease,extras:S.extras,fav:S.fav,duo:S.duo,jokes:S.jokes,catalog:S.catalog,voice:S.voice,off:S.off,note:S.note,spicy:S.spicy,lines:S.lines,perDay:S.perDay,dance:S.dance,stories:S.stories,members:S.members,pstamp:S.pstamp,stampTxt:S.stampTxt};const rgKeep=S.regions;S=fresh();Object.assign(S,keep);S.regions=rgKeep||{};syncSpicy(S);autoRolled=false}).then(ok=>ok&&toastX("Trip reset. Your lines, cards and notes are kept."))};
 addEventListener("hashchange",renderAll);
 $("kissBtn").onclick=()=>{const d=duoEl();if(d){d.lines=duoLines();d.play("kiss")}};
 customElements.whenDefined("korsou-duo").then(()=>{const d=duoEl();if(d)d.lines=duoLines()});
@@ -1078,7 +1352,7 @@ try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.togg
 
 function renderAll(){applyExtras();planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(pool().length?`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`:"All unlocked!"):"Loading…";$("spinBtn").disabled=!ready}
 
-const ownerBtn=document.createElement("button");ownerBtn.textContent="Trip studio";ownerBtn.hidden=true;ownerBtn.className="ov";ownerBtn.style.cssText="right:10px;top:100px;background:#102648;color:white;border:2px solid white;border-radius:22px;padding:0 14px;min-height:40px;font-weight:800";ownerBtn.onclick=()=>location.hash="planner";$("mapwrap").append(ownerBtn);ownerBtn.addEventListener("pointerdown",e=>e.stopPropagation());
+const ownerBtn={hidden:true}; // no visible way into the planner: owner opens #planner directly
 // ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
 const FLOW={day:-1,filter:'all',undo:[],spotFor:null,ret:null,arm:'',armT:0,vmode:'events',vq:'',favOnly:false,preview:null};
 const fbtn=(label,attr)=>'<button type="button" '+(attr||'')+'>'+label+'</button>';
@@ -1097,7 +1371,7 @@ function dayRows(){const rs=revealed(),seen=new Map(),keys=tripKeys(),runC={},ti
     if(ids.length>S.perDay)issues.push('Over capacity');
     for(const id of ids){if(!byId[id])issues.push('Missing spot');else if(S.off[id]&&!rs.has(id))issues.push('Skipped spot still planned');else if(byId[id].tease&&!S.tease&&!rs.has(id))issues.push('Teasing card while teasing is off');if(seen.has(id))issues.push('Repeat of '+dayName(seen.get(id)));seen.set(id,i)}
     const run=RUNDAYS.indexOf(i);if(run>=0){extra.push('Run');if(runC[i]>1)issues.push('Two runs on one day')}
-    const dance=(S.dance||[]).findIndex(x=>x&&x.d===k);if(dance>=0)extra.push('Dance night');
+    const dance=-1;
     const cost=ids.reduce((s,id)=>s+(byId[id]?.e||0),0);
     return {k,i,ids,issues:[...new Set(issues)],extra,run,dance,date:dayName(i),rev:ids.filter(id=>rs.has(id)).length,cost,past:i<ti}})}
 
@@ -1124,7 +1398,7 @@ function flowDetail(r){const rs=revealed(),can=!r.past,keys=tripKeys();
     return `<div class="flowLine" data-fk="${r.k}" data-fj="${j}"><b>${j+1}</b>${a?`<img src="${icon(a.c)}" alt="">`:''}<span>${esc(a?.n||'Missing spot')}<small>${esc(a?[CAT[a.c][0],a.p].filter(Boolean).join(' · '):'No longer in the library')}${rv?' · Revealed':''}${S.done[id]?' · Done':''}${lk?' · Locked':''}</small></span>
     <div class="flowOps">${a&&a.c!=='spicy'?fbtn('Edit','data-quick="'+esc(id)+'" data-fret="'+r.i+'"'):''}${mov?fbtn('↑','data-fmv="-1" aria-label="Move '+esc(a?.n||'pick')+' earlier"')+fbtn('↓','data-fmv="1" aria-label="Move '+esc(a?.n||'pick')+' later"'):''}${mov&&!lk?fbtn(armLbl('sw'+r.k+j,'Swap','Confirm swap'),'data-fsw'):''}${can&&!rv?fbtn(lk?'Unlock':'Lock','data-flock="'+esc(id)+'" aria-pressed="'+lk+'"'):''}${mov&&!lk?`<label class="flowMove">Move to <select data-fmvto aria-label="Move ${esc(a?.n||'pick')} to another day"><option value="">Choose day</option>${keys.map((k,i)=>i===r.i||i<tripIdx()?'':`<option value="${k}">${dayName(i)}</option>`).join('')}</select></label>`+fbtn(armLbl('rm'+r.k+j,'Remove','Confirm remove'),'data-frm'):''}</div></div>`}).join('');
   const run=r.run>=0?`<p class="urun">Morning run: ${esc(ROUTES[r.run]||'')} ${fjump('extras','Edit detours')}</p>`:'';
-  const dn=r.dance>=0?`<p class="urun">Dance night ${r.dance+1}${S.dance[r.dance]?.v?' · '+esc(S.dance[r.dance].v):''} ${fjump('extras','Edit detours')}</p>`:'';
+  const dn='';
   return `<div class="flowDetail">${lines||'<p class="pl-empty">Nothing planned yet.</p>'}${run}${dn}<div class="flowActs">${can?fbtn('+ Pick from library','data-fpick="'+r.k+'"')+fbtn('+ New spot for this day','data-fnew="'+r.k+'"')+fbtn(armLbl('rr'+r.k,'Re-roll unlocked picks','Confirm re-roll'),'data-froll="'+r.k+'"'):'<span class="pl-hint">Past day: read-only.</span>'}${fjump('voice','Day dialogue')}</div></div>`}
 function snap(){FLOW.undo.push({plan:JSON.stringify(S.plan),locks:JSON.stringify(S.locks||{}),log:S.log.length});if(FLOW.undo.length>15)FLOW.undo.shift()}
 async function calOp(fn){snap();const ok=await commit(fn);if(!ok)FLOW.undo.pop();return ok}
@@ -1146,8 +1420,7 @@ const RUNDAYS0=[...RUNDAYS];let ROUTES0=[];
 function applyExtras(){const r=S.extras&&Array.isArray(S.extras.runs)?S.extras.runs:[];for(let j=0;j<RUNDAYS0.length;j++){const o=r[j]||{};RUNDAYS[j]=Number.isInteger(o.day)&&o.day>=0&&o.day<TRIPN?o.day:RUNDAYS0[j];ROUTES[j]=typeof o.route==='string'&&o.route.trim()?o.route:(ROUTES0[j]??ROUTES[j])}}
 function flowExtras(){const keys=tripKeys(),f=document.activeElement;if(f&&f.closest&&f.closest('#flowExtras')&&f.tagName==='INPUT')return;
   const runs=RUNDAYS.map((d,j)=>{const g=S.runs[j]||{};return `<div class="flowLine fx"><b>Run ${j+1}</b><label>Day <select data-xrun="${j}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===d?' selected':''}>${dayName(i)}</option>`).join('')}</select></label><label class="grow">Suggested route <input data-xrun="${j}" data-f="route" value="${esc(ROUTES[j]||'')}" maxlength="140"></label>${fbtn('Open day','data-fday="'+d+'"')}<small>${g.ok?'Done'+(g.r?': '+esc(g.r):'')+(g.t?' · '+esc(g.t):''):'Not logged yet'} · photos stay linked to Run ${j+1}</small></div>`}).join('');
-  const dances=[0,1,2,3].map(i=>{const x=S.dance[i]||{},di=keys.indexOf(x.d);return `<div class="flowLine fx"><b>Night ${i+1}</b><label>Day <select data-xdance="${i}" data-f="d"><option value="">Not set</option>${keys.map((k,ii)=>`<option value="${k}"${k===x.d?' selected':''}>${dayName(ii)}</option>`).join('')}</select></label><label class="grow">Where <input data-xdance="${i}" data-f="v" value="${esc(x.v||'')}" maxlength="140" placeholder="Club, social or kitchen"></label>${di>=0?fbtn('Open day','data-fday="'+di+'"'):''}<small>${x.ok?'They danced'+(x.n?' · '+esc(x.n):''):'Not logged yet'} · photos stay linked to Night ${i+1}</small></div>`}).join('');
-  $('flowExtras').innerHTML=`<div class="pl-box"><h3>Morning runs</h3><p class="sub">Optional and separate from the wheel. They never use a spin. She sees each one on the morning of its day.</p>${runs}</div><div class="pl-box"><h3>Dance nights</h3><p class="sub">Four nights out. Pre-fill the date and place; she adds the song and the photos.</p>${dances}</div>`}
+  $('flowExtras').innerHTML=`<div class="pl-box"><h3>Morning runs</h3><p class="sub">Optional and separate from the wheel. They never use a spin. She sees each one on the morning of its day.</p>${runs}</div>`}
 
 // ----- dialogue variants -----
 const FRAN=['love','peace','photo','plotting','sleepy','crying'];
@@ -1161,7 +1434,7 @@ function vpose(k){const r=LASTV[k];return r&&r.sp!=='frances'&&POSES.includes(r.
 function vsay(k,ms,vars,ctx){const t=vline(k,vars,ctx),r=LASTV[k];if(r&&r.sp==='frances')say(t,ms,'love','frances',FRAN.includes(r.p)?r.p:'love');else say(t,ms,vpose(k))}
 const ctxFor=a=>({act:a?.id||'',cat:a?.c||'',day:today()});
 const duoLines=()=>{const o={...DUO};for(const [k,v] of Object.entries(S.duo||{}))if(v&&typeof v==='object')o[k]={...(DUO[k]||{}),...v};return o};
-const DUOK={hello:'Daily hello',run:'Run morning',beach:'Beach reveal',photo:'Photo uploaded',dance:'Dance night logged / tap Twitty',kiss:'Blow a kiss',favorite:'Photo favourited',tap:'Tap Frances',rapid:'Tap Frances 4 times fast'};
+const DUOK={hello:'Daily hello',run:'Run morning',beach:'Beach reveal',photo:'Photo uploaded',dance:'Tap Twitty',kiss:'Blow a kiss',favorite:'Photo favourited',tap:'Tap Frances',rapid:'Tap Frances 4 times fast'};
 
 // ----- surprise cards -----
 function cardsList(st){st=st||S;if(Array.isArray(st.cards))return st.cards;return (st.spicy==null?SPICY0:String(st.spicy).split('\n')).map(x=>x.trim()).filter(Boolean).map(t=>({id:'sp'+hsh(t),t,tag:'sweet'}))}
@@ -1169,9 +1442,8 @@ function parseCards(v){if(!Array.isArray(v))return null;const seen=new Set();ret
 function cardSwap(k,id){const R=revealed(),used=new Set(Object.values(S.plan).flat());const P=A.filter(a=>a.c==='spicy'&&a.id!==id&&!R.has(a.id)&&!used.has(a.id)&&!S.off[a.id]&&!(a.tease&&!S.tease));if(!P.length)return toastX('No unused cards left to swap in.'),null;return P[Math.floor(Math.random()*P.length)].id}
 
 // ----- memories -----
-function photoDay(p){const a=p.a;const lg=S.log.find(l=>l.id===a);if(lg&&keyIdx(lg.at)>=0)return {k:lg.at,how:'visited'};
+function photoDay(p){const a=p.a;if(p.day&&keyIdx(p.day)>=0)return {k:p.day,how:'taken'};const lg=S.log.find(l=>l.id===a);if(lg&&keyIdx(lg.at)>=0)return {k:lg.at,how:'visited'};
   const pk=Object.keys(S.plan).sort().find(x=>(S.plan[x]||[]).includes(a));if(pk&&keyIdx(pk)>=0)return {k:pk,how:'planned'};
-  if(/^dance-\d$/.test(a)){const d=S.dance[+a.slice(6)]?.d;if(keyIdx(d)>=0)return {k:d,how:'dance'}}
   if(/^run-\d$/.test(a)){const d=RUNDAYS[+a.slice(4)];if(d!=null)return {k:dkey(tripDay(d)),how:'run'}}
   return {k:null,how:''}}
 function flowAlbum(){const groups=new Map(),fav=S.fav||{};let n=0;
@@ -1215,19 +1487,89 @@ $('planner').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!plan
   if(d.frepl){if(t.value==='')return;addToDay(d.frepl,FLOW.spotFor,+t.value);return}
   if(d.xrun!=null){const j=+d.xrun;if(d.f==='day'){const nd=+t.value,clash=RUNDAYS.findIndex((x,i)=>i!==j&&x===nd);if(clash>=0){t.value=RUNDAYS[j];return toastX('Run '+(clash+1)+' is already on that day. Pick another day.')}}
     commit(()=>{S.extras=S.extras||{};const r=S.extras.runs=Array.isArray(S.extras.runs)?S.extras.runs:[];r[j]={...(r[j]||{}),[d.f]:d.f==='day'?+t.value:t.value.trim().slice(0,140)}});return}
-  if(d.xdance!=null){const i=+d.xdance;commit(()=>{S.dance[i]={...(S.dance[i]||{}),[d.f]:t.value.slice(0,140)}});return}
 });
 $('planner').addEventListener('keydown',e=>{const line=e.target.closest&&e.target.closest('.flowLine[data-fk]');if(line&&e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();calMove(line.dataset.fk,+line.dataset.fj,e.key==='ArrowUp'?-1:1)}});
 $('plTabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;const tabs=[...$('plTabs').querySelectorAll('button[data-tab]')],i=tabs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();setTab(tabs[n].dataset.tab);tabs[n].focus()});
 $('pvExit').onclick=exitPreview;
 
+// ---------- little stories (Twitty + Frances exchanges) ----------
+const STORYK={intro:['Hello on the map','Once a day, when she opens the island'],save:['Memory saved','After she keeps a new photo'],spin:['After a spin','When the wheel picks a spot'],idle:['Idle chatter','Now and then while the map is open'],ending:['Five memories','Once, when the fifth memory is saved']};
+let STORY0={};
+const STC={t:0,t2:0,on:false,pend:null,pendAt:0,idle:0,line:'',seen:{}};
+function storyPairs(ev){const o=S.stories&&Array.isArray(S.stories[ev])?S.stories[ev]:null;const L=o||(Array.isArray(STORY0[ev])?STORY0[ev]:[]);return L.filter(p=>Array.isArray(p)&&(String(p[0]||'').trim()||String(p[1]||'').trim()))}
+function storyMe(){const k=String(me||'').toLowerCase();if(!k)return null;S.members??={};return S.members[k]??={quiet:false,ms:{}}}
+function storyQuiet(){const m=storyMe();return !!(m&&m.quiet)}
+function storyBusy(){return !!($("dlg")?.classList.contains("on")||$("sheet")?.classList.contains("on")||document.querySelector("dialog[open]")||(planner&&!$("planner").hidden)||location.hash==="#planner")}
+function storyMapInView(){const r=$("mapwrap")?.getBoundingClientRect();if(!r)return false;const vis=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);return vis>innerHeight*.45}
+function storyCanTalk(){return ready&&!document.hidden&&!storyQuiet()&&!storyBusy()&&!document.body.classList.contains("duo-on")}
+function storyMark(k){const m=storyMe();if(!m)return;m.ms??={};const v=k==='intro'?today():new Date().toISOString().slice(0,10);if(m.ms[k]===v)return;commit(()=>{const mm=storyMe();mm.ms??={};mm.ms[k]=v})}
+function hushStory(){clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;if(STC.on){STC.on=false;if($("say").textContent===STC.line)$("bubble").classList.remove("on");$("bird").classList.remove("talk")}}
+function story(ev){if(!STORYK[ev])return false;
+  if(ev==='save'&&typeof memoryCount==='function'){const m=storyMe();if(memoryCount()>=5&&m&&!(m.ms&&m.ms.ending))ev='ending'}
+  if(!storyCanTalk()){if(ev!=='idle'&&ev!=='intro'&&!storyQuiet()){STC.pend=ev;STC.pendAt=Date.now()}return false}
+  if((ev==='idle'||ev==='intro')&&!storyMapInView())return false;
+  const L=storyPairs(ev);if(!L.length)return false;
+  const pick=pickLine('story:'+ev,L.map(p=>String(p[0]||'')+'\u241e'+String(p[1]||'')));const pair=L.find(p=>String(p[0]||'')+'\u241e'+String(p[1]||'')===pick)||L[0];
+  clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;STC.on=true;
+  if(ev==='ending'||ev==='intro')storyMark(ev);
+  const tw=String(pair[0]||'').trim(),fr=String(pair[1]||'').trim(),gap=still()?4200:3400;
+  const second=()=>{if(!STC.on||!storyCanTalk()||$("say").textContent!==STC.line){if(STC.on)hushStory();return}if(!fr){STC.on=false;return}STC.line=fr;say(fr,gap+1200,"love","frances","love");STC.t2=setTimeout(()=>{STC.on=false},gap+1200)};
+  if(tw){STC.line=tw;say(tw,gap+400,ev==='ending'?"love":ev==='spin'?"pointing":"happy");STC.t=setTimeout(second,gap)}else second();
+  return true}
+function storyPending(){if(STC.pend&&!storyBusy()&&Date.now()-STC.pendAt<30000){const ev=STC.pend;STC.pend=null;setTimeout(()=>story(ev),700)}else if(STC.pend&&Date.now()-STC.pendAt>=30000)STC.pend=null}
+new MutationObserver(()=>{if(STC.on&&storyBusy())hushStory();else if(STC.pend)storyPending()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["open","class","hidden"]});
+addEventListener("hashchange",()=>hushStory());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hushStory()});
+function storyIdleTick(){clearTimeout(STC.idle);STC.idle=setTimeout(()=>{if(!STC.on&&!$("bubble").classList.contains("on")&&Math.random()<.5)story('idle');storyIdleTick()},55000+Math.random()*25000)}
+function storyQuietBtn(){let b=$("quietBtn");const top=$("topbar");if(!top)return;if(!b){b=document.createElement("button");b.id="quietBtn";b.type="button";b.className="quietBtn";b.addEventListener("pointerdown",e=>e.stopPropagation());b.onclick=()=>{const q=!storyQuiet();if(q)hushStory();if(storyMe())commit(()=>{storyMe().quiet=q}).then(()=>storyQuietBtn());storyQuietBtn();toast2(q?"Quiet mode: Twitty and Frances won't chat on their own.":"Chatter's back on.")};top.appendChild(b)}const q=storyQuiet();b.textContent=q?"🔕":"💬";b.setAttribute("aria-pressed",String(q));b.setAttribute("aria-label",q?"Turn character chatter back on":"Quiet mode: stop character chatter");b.title=q?"Chatter off":"Chatter on";b.hidden=!me}
+function toast2(t){if(typeof toastX==="function"&&planner){toastX(t);return}let el=$("storyToast");if(!el){el=document.createElement("div");el.id="storyToast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2600)}
+function storyBoot(n){if(!ready||!me){if(n<60)setTimeout(()=>storyBoot(n+1),500);return}storyQuietBtn();storyIdleTick();const m=storyMe();if(m&&!(m.ms&&m.ms.intro===today()))setTimeout(()=>{if(!$("bubble").classList.contains("on"))story('intro');else setTimeout(()=>story('intro'),9000)},10500)}
+storyBoot(0);
+// ----- dialogue studio: little stories -----
+let dSt=null;
+const stCopy=L=>(Array.isArray(L)?L:[]).map(p=>[String(p?.[0]??''),String(p?.[1]??'')]);
+function loadStoryDrafts(){dSt={};for(const k in STORYK)dSt[k]=stCopy(S.stories&&Array.isArray(S.stories[k])?S.stories[k]:STORY0[k])}
+function renderStories(){const box=$("storyList");if(!box)return;if(!dSt)loadStoryDrafts();box.innerHTML=Object.entries(STORYK).map(([k,[l,w]])=>`<div class="vv story" data-sk="${k}"><b>${esc(l)}</b><small class="stw">${esc(w)}</small>${dSt[k].map((p,i)=>`<div class="stPair" data-si="${i}"><label>Twitty <input data-stw value="${esc(p[0])}" maxlength="200"></label><label>Frances <input data-sfr value="${esc(p[1])}" maxlength="200"></label><button type="button" data-sprev aria-label="Preview this exchange">▶</button><button type="button" data-sdel aria-label="Remove this exchange">✕</button></div>`).join('')||'<p class="pl-hint">No exchanges: this moment stays silent.</p>'}<button type="button" data-sadd>+ Add exchange</button></div>`).join('');if(typeof vFilter==="function")vFilter()}
+function storyDirty(){if(typeof markV==="function")markV(true)}
+function saveStoriesInto(st){const out={};for(const k in STORYK){const L=(dSt?.[k]||[]).map(p=>[p[0].trim().slice(0,200),p[1].trim().slice(0,200)]).filter(p=>p[0]||p[1]);if(JSON.stringify(L)!==JSON.stringify(stCopy(STORY0[k]).filter(p=>p[0].trim()||p[1].trim())))out[k]=L}st.stories=Object.keys(out).length?out:null}
+document.addEventListener("input",e=>{const r=e.target.closest&&e.target.closest("#storyList [data-sk]");if(!r)return;const pr=e.target.closest("[data-si]");if(!pr)return;const p=dSt[r.dataset.sk][+pr.dataset.si];if("stw" in e.target.dataset)p[0]=e.target.value;if("sfr" in e.target.dataset)p[1]=e.target.value;storyDirty()});
+document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("#storyList [data-sk]");if(!r)return;const k=r.dataset.sk,pr=e.target.closest("[data-si]");
+  if(e.target.closest("[data-sadd]")){dSt[k].push(['','']);storyDirty();renderStories();const ins=document.querySelectorAll(`#storyList [data-sk="${k}"] [data-stw]`);ins[ins.length-1]?.focus();return}
+  if(pr&&e.target.closest("[data-sdel]")){dSt[k].splice(+pr.dataset.si,1);storyDirty();renderStories();return}
+  if(pr&&e.target.closest("[data-sprev]")){const p=dSt[k][+pr.dataset.si];toastX("Twitty: "+(p[0]||"…")+"  ·  Frances: "+(p[1]||"…"))}});
+
+// ---------- postcard stamps ----------
+const STAMPIDS=["eggplant","arrival","christoffel","flamingo","willemstad","juliana","klein","turtle","drinks","camera"];
+let STAMPTXT={};
+function stampContent(c){STAMPTXT={};const L=c&&Array.isArray(c.stamps)?c.stamps:[];for(const r of L)if(Array.isArray(r)&&typeof r[0]==="string")STAMPTXT[r[0]]=[String(r[1]||""),String(r[2]||"")]}
+function normStamps(d,s){s.pstamp={};s.stampTxt={};if(!d||typeof d!=="object")return;
+  if(d.pstamp&&typeof d.pstamp==="object")for(const k in d.pstamp){const v=d.pstamp[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&typeof v==="string"&&/^[a-z0-9-]{1,32}$/.test(v))s.pstamp[k]=v}
+  if(d.stampTxt&&typeof d.stampTxt==="object")for(const k in d.stampTxt){const v=d.stampTxt[k];if(/^[a-z0-9-]{1,32}$/.test(k)&&Array.isArray(v))s.stampTxt[k]=[String(v[0]||"").slice(0,40),String(v[1]||"").slice(0,60)]}}
+function stampAuto(i){if(i===0)return "eggplant";const R=STAMPIDS.slice(1);return R[(i-1)%R.length]}
+// owner override wins; "none" clears; an id this build doesn't know yet is kept in S but shows the default
+function stampFor(i){const o=(S.pstamp||{})[dkey(tripDay(i))];if(o==="none")return null;if(o&&STAMPIDS.includes(o))return o;return stampAuto(i)}
+function stampTxt(id){const o=(S.stampTxt||{})[id]||[],d=STAMPTXT[id]||[];return [o[0]||d[0]||"",o[1]||d[1]||""]}
+const stampSrc=id=>"a/stamps2/stamp-"+id+".webp";
+const stampTilt=i=>[-7,6,-4,8,-9,5][i%6];
+function stampCard(i){const id=stampFor(i);if(!id)return "";const t=stampTxt(id)[0];return `<img class="pst" src="${stampSrc(id)}" alt="${esc(t?"Stamp: "+t:"Postcard stamp")}" width="240" height="240" style="--r:${stampTilt(i)}deg">`}
+function stampSheet(i){const id=stampFor(i);if(!id)return "";const [t,s]=stampTxt(id);return `<div class="dst"><img src="${stampSrc(id)}" alt="" width="240" height="240" style="--r:${stampTilt(i)}deg"><div>${t?`<b>${esc(t)}</b>`:""}${s?`<small>${esc(s)}</small>`:""}</div></div>`}
+// owner editor (Settings pane)
+function renderStampsEd(){const box=$("stampEd");if(!box)return;const f=document.activeElement;if(f&&box.contains(f)&&(f.tagName==="INPUT"||f.tagName==="SELECT"))return;
+  const name=id=>stampTxt(id)[0]||id;
+  const days=Array.from({length:TRIPN},(_,i)=>{const k=dkey(tripDay(i)),o=(S.pstamp||{})[k]||"",cur=stampFor(i),auto=stampAuto(i);
+    return `<div class="stRow"><span class="stTh">${cur?`<img src="${stampSrc(cur)}" alt="">`:`<i>none</i>`}</span><b>${esc(dayName(i))}<small>Day ${i+1}</small></b><select data-psk="${k}" aria-label="Stamp for ${esc(dayName(i))}"><option value=""${!o||(!STAMPIDS.includes(o)&&o!=="none")?" selected":""}>${esc(name(auto))} (default)</option>${STAMPIDS.map(id=>`<option value="${id}"${o===id?" selected":""}>${esc(name(id))}</option>`).join("")}<option value="none"${o==="none"?" selected":""}>No stamp</option></select></div>`}).join("");
+  const txt=STAMPIDS.map(id=>{const [t,s]=stampTxt(id),d=STAMPTXT[id]||["",""];return `<div class="stRow"><span class="stTh"><img src="${stampSrc(id)}" alt=""></span><label>Title<input data-stt="${id}" data-f="0" value="${esc(t)}" maxlength="40" placeholder="${esc(d[0])}"></label><label>Subtitle<input data-stt="${id}" data-f="1" value="${esc(s)}" maxlength="60" placeholder="${esc(d[1])}"></label></div>`}).join("");
+  box.innerHTML=`<h3>Postcard stamps</h3><p class="sub">Each daily postcard gets a stamp by itself: Day 1 is the eggplant, then the others in order. She only sees a day's stamp once its postcard opens. Change any day here.</p><div class="stDays">${days}</div><details class="stTxt"><summary>Stamp titles and subtitles</summary>${txt}</details>`}
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#stampEd"))return;
+  if(t.dataset.psk){const k=t.dataset.psk,v=t.value;commit(()=>{S.pstamp=S.pstamp||{};if(v)S.pstamp[k]=v;else delete S.pstamp[k]}).then(ok=>{if(ok)renderStampsEd()});return}
+  if(t.dataset.stt){const id=t.dataset.stt,f=+t.dataset.f,v=t.value.trim().slice(0,f?60:40);commit(()=>{S.stampTxt=S.stampTxt||{};const r=S.stampTxt[id]||["",""];r[f]=v;if(r[0]||r[1])S.stampTxt[id]=r;else delete S.stampTxt[id]})}});
+
 // ---------- boot ----------
-setNight(nightOn);apply();home(1);renderAll();
+apply();home(1);renderAll();
 function hideLoader(){const l=$("loader");l.classList.add("gone");setTimeout(()=>l.style.display="none",700)}
 $("islDay").decode?.().then(()=>setTimeout(hideLoader,500)).catch(()=>setTimeout(hideLoader,800));setTimeout(hideLoader,6000);
-(function hello(n){if(!ready&&n<40){setTimeout(()=>hello(n+1),300);return}if(location.hash==="#planner")return;const ti=tripIdx(),r=RUNDAYS.indexOf(ti);if(r>=0)vsay("run",11000,{route:ROUTES[r]});else vsay(ti<0?"welcomePre":"welcome",9000);try{const t=today();if(localStorage.getItem("korsou-duo-hello")!==t){localStorage.setItem("korsou-duo-hello",t);customElements.whenDefined("korsou-duo").then(()=>duoPlay(r>=0?"run":"hello"))}}catch(e){}})(0);
-async function loadPhotos(){if(!sb)return;const{data,error}=await sb.from("photos").select("id,a,path,cap,at");if(error||!data)return;PH=data.map(v=>({id:v.id,a:String(v.a||"free"),asset:String(v.path||""),cap:String(v.cap||""),at:+v.at||0})).filter(p=>p.asset);
-  const need=PH.map(p=>p.asset).filter(p=>!URLS[p]);if(need.length){const r=await sb.storage.from("photos").createSignedUrls(need,60*60*24*7);(r.data||[]).forEach(x=>{if(x.signedUrl&&x.path)URLS[x.path]=x.signedUrl})}renderGal();renderSlots();renderSheet();if(planner&&plTab==="album")flowAlbum()}
+(function hello(n){if(!ready&&n<40){setTimeout(()=>hello(n+1),300);return}if(location.hash==="#planner")return;if(storyQuiet())return;const ti=tripIdx(),r=RUNDAYS.indexOf(ti);if(r>=0)vsay("run",11000,{route:ROUTES[r]});else vsay(ti<0?"welcomePre":"welcome",9000);try{const t=today();if(localStorage.getItem("korsou-duo-hello")!==t){localStorage.setItem("korsou-duo-hello",t);customElements.whenDefined("korsou-duo").then(()=>duoPlay(r>=0?"run":"hello"))}}catch(e){}})(0);
+async function loadPhotos(){if(!sb)return;let r=null;if(PHMETA){r=await sb.from("photos").select(PHCOLS);if(r.error&&(r.error.code==="42703"||/column/i.test(r.error.message||""))){PHMETA=false;r=null}}if(!r)r=await sb.from("photos").select(PHLEGACY);const{data,error}=r;if(error||!data)return;PH=data.map(bkRow).filter(p=>p.asset);await bkSign(PH.map(p=>p.asset));renderGal();typeof renderSlots==="function"&&renderSlots();renderSheet();if(planner&&plTab==="album")flowAlbum();typeof renderPins==="function"&&renderPins()}
 function gate(msg,showOut){$("gate").hidden=false;$("loader").classList.add("gone");if(msg)$("gateTxt").textContent=msg;$("gateOut").hidden=!showOut}
 $("gateForm").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const em=$("gateEmail").value.trim();if(!em)return;$("gateBtn").disabled=true;$("gateMsg").textContent="Sending…";try{if(location.hash==="#planner")localStorage.setItem("korsou-after-login","planner")}catch(e){}const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});$("gateBtn").disabled=false;$("gateMsg").textContent=error?("Couldn't send: "+error.message):"Check your email and tap the link. You can close this tab.";});
 $("gatePwToggle").onclick=()=>{$("gatePwBox").hidden=false;$("gatePwToggle").hidden=true;$("gatePw").focus()};
