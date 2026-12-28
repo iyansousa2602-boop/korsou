@@ -402,7 +402,36 @@ body.dlg-on #bird{z-index:61}body.dlg-on #bubble{z-index:62}body.dlg-on.duo-on #
   <div class="bk-bar"><select id="bkFilter" aria-label="Filter by place"></select><button type="button" id="bkLayout" aria-pressed="false">Album grid</button><button type="button" id="bkAdd" class="sun">＋ Add memory</button></div>
   <div id="bkBoard" class="free"></div>
   <p id="bkStatus" role="status"></p>
+<div id="wrapEntry" hidden><button type="button" id="wrapOpen">♥ &nbsp; Open our Vacation Wrapped</button></div>
+<dialog id="tripWrap" aria-labelledby="wrapTitle"></dialog>
 </div></section>
+<style>
+.noteSuggestion{width:min(94vw,460px);padding:22px;border:0;border-radius:24px;color:#14294b;font:700 16px Nunito,sans-serif}
+.noteSuggestion::backdrop{background:#0d214b99}
+.noteSuggestion h2{margin:8px 0 16px;font:700 26px Fredoka,sans-serif}
+.noteSuggestion input,.noteSuggestion textarea{box-sizing:border-box;display:block;width:100%;border-radius:12px;border:1px solid #c4d5ee;font:inherit;color:inherit;background:#f5f8fd;padding:12px;margin:5px 0 12px}
+.noteSuggestion button{border:0;border-radius:14px;background:#edf3fb;color:#133569;padding:12px;font:inherit;cursor:pointer}
+.noteSuggestion button[type=submit]{background:#174da6;color:white}
+#wrapEntry{text-align:center;margin:22px auto}
+#wrapOpen,#tripWrap button{border:0;border-radius:22px;background:#ffda54;color:#112951;font:700 17px Fredoka,sans-serif;padding:13px 19px;cursor:pointer}
+#tripWrap{width:min(94vw,640px);max-height:90dvh;padding:0;border:0;border-radius:26px;background:#fff9ea;color:#10294c;text-align:center;overflow:auto;overscroll-behavior:contain}
+#tripWrap::backdrop{background:#071937b8}
+#tripWrap header{background:linear-gradient(130deg,#0b3667,#006967);padding:32px 12px 24px;color:#fff}
+#tripWrap header small{letter-spacing:2px;color:#ffdf79}
+#tripWrap h2{font:700 clamp(27px,6vw,42px) Fredoka,sans-serif;color:white;margin:6px 0}
+#tripWrap .wrGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px;padding:22px 10px}
+#tripWrap .wrGrid span{font-weight:700;font-size:14px}
+#tripWrap strong{display:block;font:700 32px Fredoka,sans-serif;color:#075958}
+#tripWrap .wrPics{display:flex;justify-content:center;gap:2%;margin:10px 12px 20px}
+#tripWrap figure{margin:0;max-width:31%;padding:5px 5px 11px;background:white;box-shadow:0 3px 9px #17325922;transform:rotate(-3deg)}
+#tripWrap figure:nth-child(2){transform:rotate(3deg)}
+#tripWrap img{width:100%;aspect-ratio:1;object-fit:cover}
+#tripWrap figcaption{font-size:13px;overflow-wrap:anywhere}
+#tripWrap p{max-width:40ch;margin:16px auto;padding:0 20px;line-height:1.55}
+#tripWrap .wrActions{position:sticky;bottom:0;background:#fff9ea;padding:12px;display:flex;justify-content:center;gap:8px}
+#tripWrap .wrActions button:last-child{background:#e0ecee}
+@media print{body.printWrapped> :not(#tripWrap){display:none!important}body.printWrapped{overflow:visible!important;background:white!important}body.printWrapped #tripWrap{display:block;position:static;max-height:none;width:100%;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}#tripWrap::backdrop{background:none}#tripWrap .wrActions{display:none}}
+</style>
 <dialog id="bkDlg" aria-labelledby="bkTitle"></dialog>
 
 <style>
@@ -855,7 +884,69 @@ function pickLine(key,list){if(!list.length)return "";if(list.length===1)return 
   let c=left.length>1?left.filter(x=>x!==b.last):left;const pick=c[Math.floor(Math.random()*c.length)];seen.add(pick);
   BAG[key]={seen:[...seen],last:pick};if(!previewMode)try{localStorage.setItem(BAGK,JSON.stringify(BAG))}catch(e){}return list[h.indexOf(pick)]}
 let DUO={};
-function applyContent(c){c=c&&typeof c==="object"?c:{};stampContent(c);coupleContent(c);const arr=x=>Array.isArray(x)?x:[];
+
+// The reviewed copy lives with private trip content. Only exact legacy lines are upgraded.
+let islandCopy={};
+function reviewedCopy(c){
+  islandCopy=c.jan27Copy||{};
+  if(!islandCopy.lines)return c;
+  const voice={...c.voice},says={...c.says};
+  for(const [key,d] of Object.entries(islandCopy.lines)){
+    voice[key]={...voice[key],d};
+    if(key.startsWith("rev_"))says[key.slice(4)]=d;
+  }
+  return {...c,voice,says,scenes:{...c.scenes,...islandCopy.scenes}};
+}
+function refreshOriginalLines(s){
+  for(const [k,old] of Object.entries(islandCopy.edits||{})){
+    const v=s.voice[k],next=islandCopy.lines?.[k];
+    if(!next||!v||v.t!==old||v.v?.length>1)continue;
+    if(v.v?.length){
+      const x=v.v[0];
+      if(x.t!==old||x.act||x.day||x.cat||x.sp!=="twitty")continue;
+      x.t=next;
+    }
+    v.t=next;
+  }
+}
+const recallCache=new Map();
+function recallData(){
+  const key="korsou:twitty:jan27:"+hsh(String(me||"").toLowerCase());
+  let m=recallCache.get(key);
+  if(!m){try{m=JSON.parse(localStorage.getItem(key))}catch{}
+    if(!m||typeof m!=="object"||Array.isArray(m))m={};
+    recallCache.set(key,m);
+  }
+  return {key,m};
+}
+function rememberEvent(kind){
+  if(!ready||!me||planner||previewMode||storyQuiet())return;
+  const {key,m}=recallData(),day=today(),now=Date.now();
+  if(m.day!==day)Object.assign(m,{day,taps:0,kisses:0});
+  let reaction="";
+  if(kind==="tap"){
+    m.taps=now-m.lastTap<4500?m.taps+1:1;m.lastTap=now;
+    reaction=({3:"Babe. I felt the first two.",6:"Frances, I’m trying to look professional here.",9:"Fine. You win. Come here, you little menace. ♥"})[m.taps]||"";
+  }
+  if(kind==="kiss"){
+    m.kisses++;
+    reaction=({3:"Three kisses already? I’m supposed to be the clingy one.",6:"Okay, now I’m smiling at my phone like an idiot.",10:"Ten. Yes, I counted. Give me one more."})[m.kisses]||"";
+  }
+  if(kind==="chat"){
+    const hour=Math.floor(runMinNow()/60),ti=tripIdx();
+    const pics=PH.filter(p=>inBook(p)&&bkDay(p)===day).length;
+    if(hour<5&&m.night!==day){m.night=day;reaction=["Why are we both awake at this hour?","You’re the one talking to me."]}
+    else if(ti>0&&ti<TRIPN&&hour>=5&&hour<12&&m.sore!==day&&RUNDAYS.some((d,i)=>d===ti-1&&S.runs[i]?.ok)){
+      m.sore=day;reaction=["My legs still hurt from yesterday.","You flew half the route."]}
+    else if(pics>=5&&m.photos!==day){m.photos=day;reaction=["My personal paparazzi’s been busy today.","You posed for every single one."]}
+    else if(m.kisses>=3&&m.flustered!==day){m.flustered=day;reaction=["I’m still thinking about those kisses.","You’re blushing again."]}
+    else return;
+  }
+  try{localStorage.setItem(key,JSON.stringify(m))}catch{}
+  return reaction;
+}
+
+function applyContent(c){c=reviewedCopy(c&&typeof c==="object"?c:{});stampContent(c);coupleContent(c);const arr=x=>Array.isArray(x)?x:[];
   A.length=0;arr(c.activities).forEach(a=>{if(a&&typeof a.id==="string"&&CAT[a.c])A.push(a)});for(const k of Object.keys(byId))delete byId[k];A.forEach(a=>byId[a.id]=a);
   for(const k of Object.keys(POS))delete POS[k];for(const [k,p] of Object.entries(c.positions||{}))if(Array.isArray(p)&&p.length===2)POS[k]=p;
   JOKES.length=0;JOKES.push(...arr(c.jokes).filter(x=>typeof x==="string"));SPICY0.length=0;SPICY0.push(...arr(c.spicy).filter(x=>typeof x==="string"));
@@ -1065,8 +1156,8 @@ const TAPMIX=["cheeky","meh","happy","scheme","cheeky"];
 const jokeItems=()=>{if(Array.isArray(S.jokes)&&S.jokes.length)return S.jokes;const L=(S.lines||"").split("\n").map(x=>x.trim()).filter(Boolean);return (L.length?L:JOKES).map(t=>({t,p:""}))};
 const myLines=()=>jokeItems().map(j=>j.t);
 function joke(){const J=jokeItems();if(!J.length)return;const pt=pickLine("joke",J.map(j=>j.t));let i=Math.max(0,J.findIndex(j=>j.t===pt));lastJoke=i;const z=$("bird").classList.contains("sleep");say((z?"Huh? I was resting my eyes. Anyway... ":"")+J[i].t,8000,J[i].p||TAPMIX[Math.floor(Math.random()*TAPMIX.length)])}
-$("bird").onclick=()=>{if(twDragged())return;joke()};$("bubble").querySelector(".x").onclick=e=>{e.stopPropagation();sayStop()};
-setInterval(()=>{if(!$("bubble").classList.contains("on")&&!$("dlg").classList.contains("on")&&Math.random()<.5)joke()},50000);
+$("bird").onclick=()=>{if(twDragged())return;const quip=rememberEvent("tap");if(quip){say(quip,5000,"nervous");return}joke()};$("bubble").querySelector(".x").onclick=e=>{e.stopPropagation();sayStop()};
+setInterval(()=>{if(storyCanTalk()&&storyMapInView()&&!STC.on&&!$("bubble").classList.contains("on")&&Math.random()<.5)joke()},50000);
 // Frances
 function fran(p){const f=$("fran");f.hidden=false;f.src="a/fran/"+p+".webp";f.classList.remove("in");void f.offsetWidth;f.classList.add("in")}
 
@@ -1082,7 +1173,7 @@ function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&
 async function save(){if(previewMode)return;if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
 async function commit(fn,okMsg,m){const prev=JSON.stringify(S);fn();renderAll();try{await save();if(planner)toastX("Changes saved");else if(okMsg)say(okMsg,7000,m||"happy");return true}catch(e){S=norm(JSON.parse(prev));renderAll();if(planner)toastX("Save failed. Changes rolled back.");else vsay("saveFail",7000);return false}}
 function shiftStart(d){try{const p=d&&d.plan,a="2027-01-03",b="2027-01-04",c="2027-01-05";if(!p||!(a in p||b in p))return d;d=JSON.parse(JSON.stringify(d));const q=d.plan;if(Array.isArray(q[a])&&q[a].length)q[c]=q[a];delete q[a];delete q[b];const ps=d.pstamp;if(ps&&typeof ps==="object"){if(ps[a])ps[c]=ps[a];delete ps[a];delete ps[b]}const fix=t=>typeof t==="string"?t.replace(/\bJan 3\b/g,"Jan 5"):t;for(const k in d.voice||{}){const o=d.voice[k];if(!o||typeof o!=="object")continue;o.t=fix(o.t);if(Array.isArray(o.v))o.v.forEach(x=>{if(x)x.t=fix(x.t)})}return d}catch(e){return d}}
-function norm(d){d=shiftStart(d);const s=fresh();normStamps(d,s);s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object")return s;s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}if(d.stories&&typeof d.stories==="object"){s.stories={};for(const k in STORYK)if(Array.isArray(d.stories[k]))s.stories[k]=d.stories[k].filter(p=>Array.isArray(p)).slice(0,40).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);}if(d.couple&&typeof d.couple==="object"){s.couple={};for(const k in d.couple)if(/^\d+$/.test(k)&&+k<16&&Array.isArray(d.couple[k]))s.couple[k]=cpClean(d.couple[k])}if(d.members&&typeof d.members==="object"){s.members={};for(const k in d.members){const m=d.members[k];if(!m||typeof m!=="object"||!/^[^@\s]+@[^@\s]+$/.test(k))continue;const ms={};if(m.ms&&typeof m.ms==="object")for(const x in m.ms)if(/^[a-z]{2,12}$/.test(x)&&/^\d{4}-\d\d-\d\d$/.test(m.ms[x]))ms[x]=m.ms[x];s.members[k.toLowerCase()]={quiet:m.quiet===true,ms}}}s.tease=d.tease===true;s.scenes=scNorm(d.scenes);s.look=lkNorm(d.look);if(d.regions&&typeof d.regions==="object")for(const k in d.regions){const v=d.regions[k];if(byId[k]&&typeof v==="string"&&/^(christoffel|jankok|willemstad|east|klein|none)$/.test(v))s.regions[k]=v}if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{}),...(r?.on===false?{on:false}:{}),...(typeof r?.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.t)?{t:r.t}:{})}))};if(d.extras&&Array.isArray(d.extras.pops))s.extras={...(s.extras||{}),pops:popNorm(d.extras.pops)};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);return s}
+function norm(d){d=shiftStart(d);const s=fresh();normStamps(d,s);s.catalog=catalogX(d?.catalog);if(!d||typeof d!=="object")return s;s.spicy=typeof d.spicy==="string"?d.spicy.slice(0,8000):null;s.cards=parseCards(d.cards);if(d.plan&&typeof d.plan==="object")for(const k in d.plan)if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.plan[k]))s.plan[k]=d.plan[k].filter(i=>byId[i]).slice(0,10);if(Array.isArray(d.log))s.log=d.log.filter(l=>l&&byId[l.id]).map(l=>({id:l.id,at:String(l.at)}));if(d.done&&typeof d.done==="object")for(const k in d.done)if(byId[k]&&d.done[k])s.done[k]=true;if(Array.isArray(d.queue))s.queue=d.queue.filter(i=>byId[i]);if(+d.perDay)s.perDay=+d.perDay;if(typeof d.lines==="string")s.lines=d.lines.slice(0,8000);if(Array.isArray(d.jokes))s.jokes=d.jokes.filter(j=>j&&typeof j.t==="string"&&j.t.trim()).slice(0,200).map(j=>({t:j.t.slice(0,600),p:POSES.includes(j.p)?j.p:""}));if(d.bonus&&typeof d.bonus==="object")for(const k in d.bonus)s.bonus[k]=+d.bonus[k]||0;if(Array.isArray(d.dance))s.dance=[0,1,2,3].map(i=>({...(d.dance[i]||{})}));if(Array.isArray(d.runs))s.runs=[0,1,2,3,4].map(i=>({...(d.runs[i]||{})}));if(d.voice&&typeof d.voice==="object")for(const k in d.voice){const o=d.voice[k];if(VD[k]&&o&&typeof o==="object"){s.voice[k]={t:String(o.t||"").slice(0,4000),p:String(o.p||"")};if(Array.isArray(o.v))s.voice[k].v=o.v.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,40).map(x=>({t:x.t.slice(0,600),p:String(x.p||""),sp:x.sp==="frances"?"frances":"twitty",day:/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:"",cat:CAT[x.cat]?x.cat:"",act:typeof x.act==="string"?x.act.slice(0,64):""}))}}if(d.stories&&typeof d.stories==="object"){s.stories={};for(const k in STORYK)if(Array.isArray(d.stories[k]))s.stories[k]=d.stories[k].filter(p=>Array.isArray(p)).slice(0,40).map(p=>[String(p[0]||"").slice(0,200),String(p[1]||"").slice(0,200)]);}if(d.couple&&typeof d.couple==="object"){s.couple={};for(const k in d.couple)if(/^\d+$/.test(k)&&+k<16&&Array.isArray(d.couple[k]))s.couple[k]=cpClean(d.couple[k])}if(d.members&&typeof d.members==="object"){s.members={};for(const k in d.members){const m=d.members[k];if(!m||typeof m!=="object"||!/^[^@\s]+@[^@\s]+$/.test(k))continue;const ms={};if(m.ms&&typeof m.ms==="object")for(const x in m.ms)if(/^[a-z]{2,12}$/.test(x)&&/^\d{4}-\d\d-\d\d$/.test(m.ms[x]))ms[x]=m.ms[x];s.members[k.toLowerCase()]={quiet:m.quiet===true,ms}}}s.tease=d.tease===true;s.scenes=scNorm(d.scenes);s.look=lkNorm(d.look);if(d.regions&&typeof d.regions==="object")for(const k in d.regions){const v=d.regions[k];if(byId[k]&&typeof v==="string"&&/^(christoffel|jankok|willemstad|east|klein|none)$/.test(v))s.regions[k]=v}if(d.locks&&typeof d.locks==="object")for(const k in d.locks)if(byId[k]&&d.locks[k])s.locks[k]=true;if(d.fav&&typeof d.fav==="object")for(const k in d.fav)if(d.fav[k]&&/^[a-z0-9]+$/i.test(k))s.fav[k]=true;if(d.duo&&typeof d.duo==="object")for(const k in d.duo){const o=d.duo[k];if(o&&typeof o==="object"){const x={};if(typeof o.twitty==="string"&&o.twitty.trim())x.twitty=o.twitty.slice(0,200);if(typeof o.frances==="string"&&o.frances.trim())x.frances=o.frances.slice(0,200);if(Object.keys(x).length)s.duo[k]=x}}if(d.extras&&Array.isArray(d.extras.runs))s.extras={runs:d.extras.runs.slice(0,5).map(r=>({...(Number.isInteger(r?.day)?{day:r.day}:{}),...(typeof r?.route==="string"?{route:r.route.slice(0,140)}:{}),...(r?.on===false?{on:false}:{}),...(typeof r?.t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.t)?{t:r.t}:{})}))};if(d.extras&&Array.isArray(d.extras.pops))s.extras={...(s.extras||{}),pops:popNorm(d.extras.pops)};if(d.off&&typeof d.off==="object")for(const k in d.off)if(byId[k]&&d.off[k])s.off[k]=true;if(d.note&&typeof d.note==="object")for(const k in d.note)if(byId[k]&&d.note[k])s.note[k]=String(d.note[k]).slice(0,300);refreshOriginalLines(s);return s}
 
 // ---------- wheel ----------
 let wRot=0,spinning=false;
@@ -1110,11 +1201,11 @@ function wDraw(slices){WSL=slices.slice();const n=Math.max(1,slices.length),k=Ma
 function wBtnLabel(est){return est.planned?"Reveal today's plan":est.slices.length===1?"Reveal":"Spin!"}
 function openWheel(){if(!ready)return;if(scWant("tut")){scPlay("tut",{then:openWheel});return}$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone","planned");$("wPlan").hidden=true;$("fran").hidden=true;cancelAnimationFrame(wRaf);$("wheelPtr").style.transform="";wSndBtn();const f=$("wheelFace");f.style.transition="none";f.style.transform=`rotate(${wRot}deg)`;
   const on=()=>{$("dlg").classList.add("on");document.body.classList.add("dlg-on")};$("goSpin").textContent=goLabel();
-  if(preTrip()){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="The wheel opens on Jan 5. Patience, tourist.";on();fran("sleepy");vsay("early",6000);return}
-  if(tripIdx()>=TRIPN&&!planner){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="That's a wrap. The wheel is resting now.";on();fran("love");return}
+  if(preTrip()){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="First spin’s yours on January 5th, cutie pie.";on();fran("sleepy");vsay("early",6000);return}
+  if(tripIdx()>=TRIPN&&!planner){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="We’re out of spins, but our scrapbook’s still here. ♥";on();fran("love");return}
   const dl=dayLeft(today()),sl=dl.ids.map(wSl),left=sl.length,ex=dl.extra&&left;wDraw(left?sl:[{k:"rest"}]);
   $("goSpin").textContent=left===1?"Reveal":goLabel();$("goSpin").disabled=!left;
-  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events today`:"Surprise! There's one more for today"):left?`${left} spin${left>1?"s":""} left today`:"No spins left today. New ones tomorrow morning.";on();$("goSpin").focus();if(!left){fran("crying");vsay("noSpins",7000)}}
+  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events today`:"Surprise! There's one more for today"):left?`${left} spin${left>1?"s":""} left today`:"That’s everything for today. Come find me. ♥";on();$("goSpin").focus();if(!left){fran("love");vsay("noSpins",7000)}}
 function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on")}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
 $("spinBtn").onclick=openWheel;$("flower").onclick=openWheel;
@@ -1172,7 +1263,7 @@ async function wRun(){if(spinning)return;const day=today(),ids=dayLeft(day).ids;
 $("goSpin").onclick=()=>{wfxPrime();if(spinning||preTrip()||(tripIdx()>=TRIPN&&!planner)||!spinsLeft())return;wRun()};
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
 function showResult(a){confetti();$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
-  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${regionOf(a.id)?"Show me on the map":"Nice!"}</button>${typeof openMemory==="function"?` <button class="dbtn alt" id="addMem">＋ Add memory</button>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">${dayLeft(today()).extra?"Surprise! There's one more":`Spin again (${left} left)`}</button></p>`:""}`;r.className="on";
+  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${regionOf(a.id)?"Show me where":a.c==="fam"?"Meet the family":"See today’s plans"}</button>${typeof openMemory==="function"?` <button class="dbtn alt" id="addMem">＋ Add memory</button>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">${dayLeft(today()).extra?"Surprise! There's one more":`Spin again (${left} left)`}</button></p>`:""}`;r.className="on";
   const[tw,fr]=REACT[a.c]||REACT.explore;if(a.id==="casino"){vsay("casino",9000,null,ctxFor(a));fran("plotting")}else{vsay("rev_"+a.c,7000,null,ctxFor(a));fran(fr)}if(a.c==="beach")duoPlay("beach");
   const spinTalk=()=>{if(typeof story==="function")story("spin")};
   $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");const rid=regionOf(a.id);if(rid){pose("flying",2200);goToSpot(a.id,spinTalk)}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"});spinTalk()}};
@@ -1224,7 +1315,7 @@ function bkFill(){const sel=$("bkFilter"),cur=sel.value||"all",all=PH.filter(inB
   const opts=[["all","All memories · "+all.length],...bkRegs().map(r=>[r.id,r.n+" · "+cnt(r.id)]),["other","Somewhere else · "+cnt("other")]];
   sel.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");sel.value=opts.some(o=>o[0]===cur)?cur:"all"}
 function bkPlace(el,p){const b=$("bkBoard");el.style.left=8+(p.x??0)*Math.max(0,b.clientWidth-el.offsetWidth-16)+"px";el.style.top=14+(p.y??0)*Math.max(0,b.clientHeight-el.offsetHeight-26)+"px";el.style.rotate=(p.rot??0)+"deg";el.style.zIndex=String(p.z||0)}
-function renderGal(){const b=$("bkBoard");if(!b)return;if(bkDrag){bkPending=true;return}bkPending=false;bkFill();
+function renderGal(){if($("tripWrap").open&&wrappedReady()&&!document.body.classList.contains("printWrapped"))showWrapped();const b=$("bkBoard");if(!b)return;if(bkDrag){bkPending=true;return}bkPending=false;bkFill();
   const f=$("bkFilter").value,all=PH.filter(inBook).sort((a,b)=>a.at-b.at),slot=new Map(all.map((p,i)=>[p.id,bkSlot(i)]));
   const list=all.filter(p=>f==="all"||(f==="other"?!bkRegionOf(p):bkRegionOf(p)===f));
   b.className=bkGrid?"grid":"free";$("bkLayout").textContent=bkGrid?"Collage":"Album grid";$("bkLayout").setAttribute("aria-pressed",String(bkGrid));b.replaceChildren();
@@ -1512,7 +1603,56 @@ $("resetBtn").onclick=()=>{if($("resetTxt").value.trim()!=="RESET")return;$("res
 addEventListener("hashchange",renderAll);
 try{new IntersectionObserver(es=>{for(const e of es)document.body.classList.toggle("duo-on",e.isIntersecting&&e.intersectionRatio>.4)},{threshold:[0,.4,.7]}).observe($("duoSec"))}catch(e){}
 
-function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?"Opens Jan 5":!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready;lookApply();$("howBtn").hidden=!scSeen("tut");setTimeout(scTick,700);setTimeout(popTick,50)}
+
+function wrappedStats(){
+  const days=new Set(tripKeys());
+  const stamps=[...new Set(S.log.filter(x=>days.has(x.at)&&S.done[x.id]&&byId[x.id]).map(x=>x.id))];
+  const places=stamps.map(id=>byId[id]).filter(a=>a.c!=="spicy");
+  const runs=S.runs.filter(r=>r?.ok);
+  let km=0,known=0;
+  for(const r of runs){
+    const m=String(r.t||"").match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*(km|mi|miles?|m)\b/i);
+    if(!m)continue;
+    const n=Number(m[1].replace(",","."));
+    if(!Number.isFinite(n))continue;
+    km+=n*(/^mi/i.test(m[2])?1.609344:m[2].toLowerCase()==="m"?.001:1);known++;
+  }
+  const photos=PH.filter(p=>inBook(p)&&days.has(bkDay(p))).sort((a,b)=>Number(!!S.fav?.[b.id])-Number(!!S.fav?.[a.id])||a.at-b.at);
+  const fav=photos.filter(p=>S.fav?.[p.id]);
+  return {stamps,places,runs,km,known,photos,fav};
+}
+function wrappedReady(){return ready&&!planner&&tripIdx()>=TRIPN-1}
+function refreshWrapped(){
+  const el=$("wrapEntry");el.hidden=!wrappedReady();
+  if(el.hidden&&$("tripWrap").open)$("tripWrap").close();
+}
+function showWrapped(){
+  if(!wrappedReady())return;
+  const d=$("tripWrap"),{stamps,places,runs,km,known,photos,fav}=wrappedStats();
+  const counts=[[places.length,"activities together"],[places.filter(a=>a.c==="beach").length,"beach stops"],[photos.length,"photos kept"],[stamps.length,"stamps"],[runs.length,"runs together"],[known?Number(km.toFixed(2)):"—","km recorded"]];
+  const pics=photos.filter(p=>URLS[p.asset]).slice(0,3);
+  const picture=p=>'<figure><img alt="" src="'+esc(URLS[p.asset])+'"><figcaption>'+esc(p.cap||bkNiceDay(bkDay(p)))+'</figcaption></figure>';
+  d.innerHTML='<header><small>KÒRSOU · 5–20 JAN 2027</small><h2 id="wrapTitle">Our Vacation Wrapped</h2>Frances &amp; Iyan</header>'+
+    '<div class="wrGrid">'+counts.map(([n,l])=>'<span><strong>'+n+'</strong>'+l+'</span>').join("")+'</div>'+
+    (known<runs.length?'<small>Distances available for '+known+' of '+runs.length+' runs.</small>':'')+
+    (pics.length?'<div class="wrPics">'+pics.map(picture).join("")+'</div>':'')+
+    (fav.length?'<small>♥ '+fav.length+' favourite photo'+(fav.length===1?'':'s')+'</small>':'')+
+    (places.length?'<p>Remember '+esc(places[0].n)+'? I’m glad we did that one together.</p>':'')+
+    '<p>'+esc(islandCopy.letter||"My favourite part of Kòrsou was having you here. ♥")+'</p>'+
+    '<div class="wrActions"><button type="button" id="wrPrint">Print / Save PDF</button><button type="button" id="wrClose">Close</button></div>';
+  $("wrClose").onclick=()=>d.close();
+  $("wrPrint").onclick=async()=>{
+    await Promise.all([...d.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+    if(d.open){document.body.classList.add("printWrapped");window.print()}
+  };
+  if(!d.open){hushStory();d.showModal()}
+}
+$("wrapOpen").onclick=showWrapped;
+$("tripWrap").addEventListener("close",()=>document.body.classList.remove("printWrapped"));
+addEventListener("afterprint",()=>document.body.classList.remove("printWrapped"));
+setInterval(()=>{if(ready&&!document.hidden)refreshWrapped()},60000);
+
+function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();refreshWrapped();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?"Opens Jan 5":!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready;lookApply();$("howBtn").hidden=!scSeen("tut");setTimeout(scTick,700);setTimeout(popTick,50)}
 
 const ownerBtn={hidden:true}; // no visible way into the planner: owner opens #planner directly
 // ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
@@ -1615,7 +1755,7 @@ function flowAlbum(){const groups=new Map(),fav=S.fav||{};let n=0;
 let previewMode=false,realS=null,pendingReal=null;
 function enterPreview(day){if(previewMode)return;realS=JSON.stringify(S);previewMode=true;fakeDay=day;seenDays=null;S=norm(JSON.parse(realS));history.replaceState(null,'',location.pathname+location.search);
   $('pvTxt').textContent="Preview of Frances's view"+(day==null?'':' · Day '+(day+1)+', '+dayName(day))+'. Nothing you do here is saved.';$('pvBar').hidden=false;ownerBtn.hidden=true;renderAll();scrollTo(0,0);scMem=new Set();popMem=new Set();if(!scPending())vsay(tripIdx()<0?'welcomePre':'welcome',6000);setTimeout(scTick,500)}
-function exitPreview(){if(!previewMode)return;if(SC.on){SC.pv=true;SC.then=null;scClose()}if($('popC').open){popNow=null;$('popC').close()}scMem=new Set();popMem=new Set();previewMode=false;fakeDay=null;seenDays=null;S=pendingReal||norm(JSON.parse(realS));pendingReal=null;realS=null;$('pvBar').hidden=true;ownerBtn.hidden=!isOwner();$('dlg').classList.remove('on');document.body.classList.remove('dlg-on');closeSheet();history.replaceState(null,'',location.pathname+location.search+'#planner');renderAll()}
+function exitPreview(){if(!previewMode)return;if($("tripWrap").open)$("tripWrap").close();if(SC.on){SC.pv=true;SC.then=null;scClose()}if($('popC').open){popNow=null;$('popC').close()}scMem=new Set();popMem=new Set();previewMode=false;fakeDay=null;seenDays=null;S=pendingReal||norm(JSON.parse(realS));pendingReal=null;realS=null;$('pvBar').hidden=true;ownerBtn.hidden=!isOwner();$('dlg').classList.remove('on');document.body.classList.remove('dlg-on');closeSheet();history.replaceState(null,'',location.pathname+location.search+'#planner');renderAll()}
 
 // ----- events -----
 $('planner').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!planner||!isOwner())return;const d=b.dataset;
@@ -1667,7 +1807,8 @@ function story(ev){if(!STORYK[ev])return false;
   if(ev==='save'&&typeof memoryCount==='function'){const m=storyMe();if(memoryCount()>=5&&m&&!(m.ms&&m.ms.ending))ev='ending'}
   if(!storyCanTalk()){if(ev!=='idle'&&ev!=='intro'&&!storyQuiet()){STC.pend=ev;STC.pendAt=Date.now()}return false}
   if((ev==='idle'||ev==='intro')&&!storyMapInView())return false;
-  const L=storyPairs(ev);if(!L.length)return false;
+  const reaction=(ev==="intro"||ev==="idle")?rememberEvent("chat"):null;
+  const L=reaction?[reaction]:storyPairs(ev);if(!L.length)return false;
   const pick=pickLine('story:'+ev,L.map(p=>String(p[0]||'')+'\u241e'+String(p[1]||'')));const pair=L.find(p=>String(p[0]||'')+'\u241e'+String(p[1]||'')===pick)||L[0];
   clearTimeout(STC.t);clearTimeout(STC.t2);STC.pend=null;STC.on=true;
   if(ev==='ending'||ev==='intro')storyMark(ev);
@@ -1733,8 +1874,9 @@ function cpClean(L){return (Array.isArray(L)?L:[]).filter(x=>Array.isArray(x)&&S
 function coupleContent(c){const P=c&&c.couple&&Array.isArray(c.couple.poses)?c.couple.poses:[];COUPLE0=Array.from({length:16},(_,i)=>cpClean(P[i]&&P[i].lines));dCp=null;cpRender(false)}
 function cpLines(p){const o=S.couple&&S.couple[p];return Array.isArray(o)?o:(COUPLE0[p]||[])}
 const cpPos=p=>(p%4*100/3)+"% "+(Math.floor(p/4)*100/3)+"%";
-function islandScene(p,s,pop){p=((+p||0)%16+16)%16;const L=cpLines(p);CP.p=p;CP.s=L.length?((+s||0)%L.length):0;cpRender(!!pop)}
-function cpRender(pop){const st=$("islandScene");if(!st)return;const p=CP.p,L=cpLines(p);if(CP.s>=L.length)CP.s=0;const sp=st.querySelector(".isSprite"),pair=st.querySelector(".isPair"),tk=st.querySelector(".isTalk");
+function islandScene(p,s,pop){p=((+p||0)%16+16)%16;if(p!==CP.p||s===0)CP.reply=null;
+  const L=CP.reply||cpLines(p);CP.p=p;CP.s=L.length?((+s||0)%L.length):0;cpRender(!!pop)}
+function cpRender(pop){const st=$("islandScene");if(!st)return;const p=CP.p,L=CP.reply||cpLines(p);if(CP.s>=L.length)CP.s=0;const sp=st.querySelector(".isSprite"),pair=st.querySelector(".isPair"),tk=st.querySelector(".isTalk");
   sp.style.backgroundPosition=cpPos(p);pair.setAttribute("aria-label","Frances and Twitty, "+CPN[p].toLowerCase()+". Tap for another moment");
   if(pop&&!still()){sp.classList.remove("pop");void sp.offsetWidth;sp.classList.add("pop")}
   const ln=L[CP.s];tk.hidden=!ln;if(ln){const tw=ln[0]==="t",last=CP.s===L.length-1;tk.classList.toggle("tw",tw);tk.style.setProperty("--tail",tw?"34%":"62%");
@@ -1751,7 +1893,11 @@ function duoPlay(k){if(planner)return;const p=CPDUO[k];if(p==null)return;if(k!==
   st.querySelector(".isTalk").addEventListener("click",()=>islandScene(CP.p,CP.s+1,false));
   st.querySelector(".isPair").addEventListener("click",()=>islandScene(CP.p+1===8?9:CP.p+1,0,true));
   $("isTools").addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;const k=b.dataset.cp;
-    const p=k==="kiss"?1:k==="hug"?2:k==="selfie"?3:k==="flowers"?5:k==="outfit"?[12,13,14,0][CP.look++%4]:cpSurprise();islandScene(p,0,true);if(k==="kiss")cpHearts()});
+    const p=k==="kiss"?1:k==="hug"?2:k==="selfie"?3:k==="flowers"?5:k==="outfit"?[12,13,14,0][CP.look++%4]:cpSurprise();islandScene(p,0,true);if(k==="kiss"){
+      const quip=rememberEvent("kiss");
+      if(quip){CP.reply=[["t",quip],["f","You want another one, don’t you?"]];cpRender(false)}
+      cpHearts()
+    }});
   const lit=()=>st.classList.add("lit");try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lit();io.disconnect()}},{rootMargin:"700px 0px"});io.observe(st)}catch(e){lit()}
   islandScene(0,0,false)})();
 
@@ -1806,14 +1952,17 @@ function popMin(t){const [h,m]=t.split(":").map(Number);return h*60+m}
 // Everything that has already popped up on day i (runs and pop-ups), earliest first.
 function popsOn(i){const ti=tripIdx();if(planner||i==null||i<0||i>ti)return[];const now=runMinNow(),due=t=>i<ti||previewMode||now>=popMin(t);
   const L=popList().filter(p=>p.day===i&&p.n.trim()&&due(p.t)).map(p=>({key:p.id,t:p.t,img:POPK[p.k][1],kk:POPK[p.k][0],n:p.n,d:p.d}));
-  RUNDAYS.forEach((d,j)=>{const c=runCfg(j);if(d===i&&c.on&&due(c.t))L.push({key:"run"+j+"-"+d,t:c.t,img:POPK.run[1],kk:"Run",n:"Run time!",d:ROUTES[j]||""})});
+  RUNDAYS.forEach((d,j)=>{const c=runCfg(j);if(d===i&&c.on&&due(c.t))L.push({key:"run"+j+"-"+d,t:c.t,img:POPK.run[1],kk:"Run",n:["Run with me?","You, me and the sea?","Race you to breakfast?","I owe you after this one.","One last run together?"][j]||"Run with me?",d:ROUTES[j]||""})});
   return L.sort((a,b)=>popMin(a.t)-popMin(b.t))}
 const POPS="korsou-pop-seen";let popMem=new Set(),popNow=null;
 function popSeen(k){if(popMem.has(k))return true;if(previewMode)return false;try{return (JSON.parse(localStorage.getItem(POPS))||[]).includes(k)}catch(e){return false}}
 function popMark(k){popMem.add(k);if(!previewMode)try{const L=JSON.parse(localStorage.getItem(POPS))||[];if(!L.includes(k)){L.push(k);localStorage.setItem(POPS,JSON.stringify(L.slice(-200)))}}catch(e){}}
 function popBusy(){return spinning||!$("gate").hidden||!!document.querySelector("#dlg.on,#sheet.on,#rgCard.on,dialog[open]")}
 let popTok=0,popG3=null;
-function popOpen(p){popNow=p;const c=$("popC"),q=++popTok,use3=!still()&&(S.look||{}).fx3d!==false;c.className=use3?"wait":"";c.innerHTML=`<div class="popG" aria-hidden="true"></div><div class="popB"><img src="${p.img}" alt=""><small>Surprise! · ${esc(p.kk)}</small><h2 id="popT">${esc(p.n)}</h2>${p.d?`<p>${esc(p.d)}</p>`:""}<button type="button" id="popOk">Let's go!</button></div>`;hushStory();c.showModal();
+function popReply(label){
+  return ({"Dancing":"Only if I lead","Run":"Let me grab my shoes","Food & drinks":"I’m already hungry","Beach":"I’ll grab a towel","Photo stop":"Get in the picture too","Just us":"Come here ♥","Spicy":"Close ♥"})[label]||"Got it ♥"
+}
+function popOpen(p){popNow=p;const c=$("popC"),q=++popTok,use3=!still()&&(S.look||{}).fx3d!==false;c.className=use3?"wait":"";c.innerHTML=`<div class="popG" aria-hidden="true"></div><div class="popB"><img src="${p.img}" alt=""><small>♥ &nbsp; ${esc(p.kk)}</small><h2 id="popT">${esc(p.n)}</h2>${p.d?`<p>${esc(p.d)}</p>`:""}<button type="button" id="popOk">${esc(popReply(p.kk))}</button></div>`;hushStory();c.showModal();
   const show=()=>{if(q!==popTok||!c.open)return;c.classList.remove("wait");$("popOk")?.focus()};if(!use3){show();return}const tm=setTimeout(show,2600),G=c.firstElementChild;
   mount3d(G,g=>g.gift()).then(g=>{if(!g||q!==popTok||!c.open){g&&g.dispose();show();return}popG3=g;G.classList.add("in");c.classList.add("had3d");clearTimeout(tm);setTimeout(show,1250)})}
 function popTick(){if(!ready)return;const L=popsOn(tripIdx());const b=$("popToday");if(b){const h=L.length?`<b>Today's surprises</b>`+L.map((p,x)=>`<button type="button" data-pop="${x}"><img src="${p.img}" alt="">${esc(p.n)}</button>`).join(""):"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}b.hidden=!L.length}
@@ -1824,12 +1973,44 @@ $("popC").addEventListener("close",()=>{popTok++;if(popG3){popG3.dispose();popG3
 $("popToday").addEventListener("click",e=>{const b=e.target.closest("[data-pop]");if(!b)return;const p=popsOn(tripIdx())[+b.dataset.pop];if(p)popOpen(p)});
 const popLine=i=>popsOn(i).filter(p=>!p.key.startsWith("run"));
 // planner
-function popRows(){const P=popList(),keys=tripKeys();return P.map((p,j)=>({p,j})).sort((a,b)=>a.p.day-b.p.day||popMin(a.p.t)-popMin(b.p.t)).map(({p})=>`<div class="flowLine fx popRow" data-popid="${p.id}"><img src="${POPK[p.k][1]}" alt=""><label>What <select data-xpop="${p.id}" data-f="k">${Object.entries(POPK).map(([k,v])=>`<option value="${k}"${k===p.k?" selected":""}>${esc(v[0])}</option>`).join("")}</select></label><label>Day <select data-xpop="${p.id}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===p.day?" selected":""}>${dayName(i)}</option>`).join("")}</select></label><label>Pops up at <select data-xpop="${p.id}" data-f="t">${runTimeOpts(p.t)}</select></label><label class="grow">Title <input data-xpop="${p.id}" data-f="n" value="${esc(p.n)}" maxlength="80" placeholder="Put your dancing shoes on"></label><label class="grow">Details (optional) <input data-xpop="${p.id}" data-f="d" value="${esc(p.d)}" maxlength="300" placeholder="Where, what to wear, when to be ready"></label>${fbtn("Preview",'data-poppv="'+p.id+'"')}${fbtn(armLbl("pd"+p.id,"Delete","Confirm delete"),'data-popdel="'+p.id+'"')}<small class="popS">${p.n.trim()?"Pops up "+esc(dayName(p.day))+" at "+p.t:"Give it a title and it goes live"}</small></div>`).join("")}
-function popBox(){return `<div class="pl-box"><h3>Surprise pop-ups</h3><p class="sub">Dancing, drinks, anything. Pick the day and time, and a card pops up on her screen then. It doesn't use a spin and she sees nothing before that.</p>${popRows()||'<p class="pl-empty">No pop-ups yet.</p>'}<div class="flowActs">${fbtn("+ Dancing",'class="primary" data-popadd="dance"')}${fbtn("+ Something else",'data-popadd="other"')}</div></div>`}
+const popIdeas={
+  dance:["Can I have this dance?","Get ready, pretty girl. Tonight I’m embarrassing myself publicly for you."],
+  run:["Passenger princess, your shift is over.","Tie your shoes. I’ll let you pick the breakfast spot."],
+  food:["We have a serious problem.","We haven’t had ice cream together today. I know where to fix that."],
+  beach:["Grab your swimsuit.","I’ve got somewhere I want to take you. No, I’m not telling you where."],
+  photo:["Come stand next to me.","I need a new wallpaper, and this time I want us both in it."],
+  love:["Come find me.","Put your phone down for a second. I’d like my girlfriend back. ♥"],
+  other:["Passenger princess duties","You pick the music. I’ll take the long way home."]
+};
+function popRows(){const P=popList(),keys=tripKeys();return P.map((p,j)=>({p,j})).sort((a,b)=>a.p.day-b.p.day||popMin(a.p.t)-popMin(b.p.t)).map(({p})=>`<div class="flowLine fx popRow" data-popid="${p.id}"><img src="${POPK[p.k][1]}" alt=""><label>What <select data-xpop="${p.id}" data-f="k">${Object.entries(POPK).map(([k,v])=>`<option value="${k}"${k===p.k?" selected":""}>${esc(v[0])}</option>`).join("")}</select></label><label>Day <select data-xpop="${p.id}" data-f="day">${keys.map((k,i)=>`<option value="${i}"${i===p.day?" selected":""}>${dayName(i)}</option>`).join("")}</select></label><label>Pops up at <select data-xpop="${p.id}" data-f="t">${runTimeOpts(p.t)}</select></label><label class="grow">Title <input data-xpop="${p.id}" data-f="n" value="${esc(p.n)}" maxlength="80" placeholder="Can I have this dance?"></label><label class="grow">Details (optional) <input data-xpop="${p.id}" data-f="d" value="${esc(p.d)}" maxlength="300" placeholder="Tonight I’m embarrassing myself publicly for you."></label>${!p.n.trim()&&!p.d.trim()&&popIdeas[p.k]?fbtn("Suggest a note",'data-suggestpop="'+p.id+'"'):""}${fbtn("Preview",'data-poppv="'+p.id+'"')}${fbtn(armLbl("pd"+p.id,"Delete","Confirm delete"),'data-popdel="'+p.id+'"')}<small class="popS">${p.n.trim()?"Pops up "+esc(dayName(p.day))+" at "+p.t:"Give it a title and it goes live"}</small></div>`).join("")}
+function popBox(){return `<div class="pl-box"><h3>Surprise pop-ups</h3><p class="sub">Pick a day and a Curaçao time. She’ll see your note when the site is open that day, without using a spin.</p>${popRows()||'<p class="pl-empty">No pop-ups yet.</p>'}<div class="flowActs">${fbtn("+ Dancing",'class="primary" data-popadd="dance"')}${fbtn("+ Something else",'data-popadd="other"')}</div></div>`}
 function popAdd(k,day){const id="pop"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);if(popList().length>=60)return toastX("That's the maximum of 60 pop-ups.");
   commit(()=>{S.extras=S.extras||{};S.extras.pops=[...popList(),{id,day:Math.max(0,Math.min(TRIPN-1,day)),t:k==="dance"?"20:00":"18:00",k,n:"",d:""}]}).then(ok=>{if(!ok)return;if(plTab!=="extras")setTab("extras");const i=document.querySelector('[data-xpop="'+id+'"][data-f="n"]');if(i){i.scrollIntoView({block:"center"});i.focus()}})}
 $("planner").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.popadd){popAdd(d.popadd,d.popday!=null?+d.popday:Math.max(0,tripIdx()));return}
+  if(d.suggestpop){
+    const p=popList().find(x=>x.id===d.suggestpop),idea=p&&popIdeas[p.k];
+    if(!idea||p.n.trim()||p.d.trim())return;
+    const box=document.createElement("dialog");
+    box.className="noteSuggestion";box.setAttribute("aria-label","Edit surprise");
+    box.innerHTML='<form><small>'+esc(dayName(p.day))+' · '+esc(p.t)+' · Curaçao</small><h2>A little note for her</h2><label>Title<input name="heading" maxlength="80" required></label><label>Message<textarea name="detail" maxlength="300" rows="4"></textarea></label><p role="alert"></p><button type="button">Cancel</button> <button type="submit">Schedule note</button></form>';
+    document.body.append(box);
+    const f=box.querySelector("form"),fields=f.elements;
+    fields.heading.value=idea[0];fields.detail.value=idea[1];
+    f.querySelector("button").onclick=()=>box.close();
+    box.onclose=()=>box.remove();
+    f.onsubmit=async ev=>{
+      ev.preventDefault();
+      const n=fields.heading.value.trim(),msg=fields.detail.value.trim(),err=f.querySelector("p");
+      if(!n){err.textContent="Give your note a title first.";return}
+      const current=popList().find(x=>x.id===p.id);
+      if(!planner||!current||current.k!==p.k||current.day!==p.day||current.t!==p.t||current.n.trim()||current.d.trim()){err.textContent="This card changed. Close and reopen it.";return}
+      const submit=f.querySelector("[type=submit]");submit.disabled=true;
+      if(await commit(()=>{S.extras.pops=popList().map(x=>x.id===p.id?{...x,n,d:msg}:x)}))box.close();
+      else{submit.disabled=false;err.textContent="Couldn’t save. Your draft is still here."}
+    };
+    box.showModal();return
+  }
   if(d.poppv){const p=popList().find(x=>x.id===d.poppv);if(p){popOpen({key:"pv",img:POPK[p.k][1],kk:POPK[p.k][0],n:p.n||"Your title",d:p.d});popNow=null}return}
   if(d.popdel){if(!armed("pd"+d.popdel))return;commit(()=>{S.extras.pops=popList().filter(x=>x.id!==d.popdel)})}});
 $("planner").addEventListener("change",e=>{const d=e.target.dataset;if(!d.xpop)return;const v=e.target.value;commit(()=>{S.extras.pops=popList().map(p=>p.id===d.xpop?{...p,[d.f]:d.f==="day"?+v:v}:p)})});
@@ -1872,11 +2053,11 @@ function scGo(i){clearInterval(SC.typing);const l=SC.lines[i];if(!l)return;SC.i=
   if(!sp||still()){v.textContent=x;scTyped();return}
   const C=[...x];let n=0;const t0=performance.now();h.textContent=x;$("scBox").classList.add("ty");SC.typing=setInterval(()=>{const k=Math.min(C.length,Math.floor((performance.now()-t0)/sp)+1);if(k===n)return;n=k;v.textContent=C.slice(0,n).join("");h.textContent=C.slice(n).join("");if(n%3===1&&/\S/.test(C[n-1]||""))scBlip(l.s);if(n>=C.length)scTyped()},sp)}
 function scTyped(){clearInterval(SC.typing);SC.typing=0;$("scBox").classList.remove("ty");const v=$("scTx").firstChild,h=$("scTx").lastChild;if(v)v.textContent=SC.full;if(h&&h!==v)h.textContent="";if(SC.i===SC.lines.length-1)scEnding()}
-function scEnding(){const e=$("scEnd"),tut=SC.id==="tut",wheel=!tut&&!SC.pv&&spinsLeft()>0;$("scBox").classList.add("end");e.hidden=false;e.innerHTML=tut?`<button type="button" class="go" data-sce="then">${SC.pv?"Done":"Take my first spin"}</button>`:wheel?`<button type="button" class="go" data-sce="wheel">To the wheel</button><button type="button" data-sce="close">Look around first</button>`:`<button type="button" class="go" data-sce="close">${SC.pv?"Done":"Let's go"}</button>`;e.querySelector(".go").focus({preventScroll:true})}
+function scEnding(){const e=$("scEnd"),tut=SC.id==="tut",wheel=!tut&&!SC.pv&&spinsLeft()>0;$("scBox").classList.add("end");e.hidden=false;e.innerHTML=SC.id==="d"+(TRIPN-1)&&!SC.pv&&wrappedReady()?`<button type="button" class="go" data-sce="wrapped">Our Vacation Wrapped</button><button type="button" data-sce="${wheel?"wheel":"close"}">${wheel?"Spin first":"Maybe later"}</button>`:tut?`<button type="button" class="go" data-sce="then">${SC.pv?"Done":"Take my first spin"}</button>`:wheel?`<button type="button" class="go" data-sce="wheel">To the wheel</button><button type="button" data-sce="close">Look around first</button>`:`<button type="button" class="go" data-sce="close">${SC.pv?"Done":"Let's go"}</button>`;e.querySelector(".go").focus({preventScroll:true})}
 function scNext(){wfxPrime();if(SC.typing){scTyped();return}if(SC.i<SC.lines.length-1)scGo(SC.i+1)}
 function scBlip(s){if((S.look||{}).blip===false||!wLive())return;const c=wAC,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=(s==="f"?620:s==="b"?540:430)+Math.random()*70;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.055);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.06)}
 function scClose(next){if(!SC.on)return;const{id,then,pv}=SC;SC.on=false;SC.tok++;clearInterval(SC.typing);SC.typing=0;SC.ro?.disconnect();if(SC.g3){SC.g3.dispose();SC.g3=null}const d=$("scD");if(d.open)d.close();d.innerHTML="";document.body.classList.remove("sc-on");if(!pv)scMark(id);
-  if(then)then();else if(next==="wheel")openWheel();else if(!pv)setTimeout(popTick,900)}
+  if(next==="wrapped")showWrapped();else if(then)then();else if(next==="wheel")openWheel();else if(!pv)setTimeout(popTick,900)}
 $("scD").addEventListener("cancel",e=>{e.preventDefault();scClose()});
 $("scD").addEventListener("click",e=>{const b=e.target.closest("button");if(b){if(b.id==="scSkip")return scClose();if(b.id==="scBack")return scGo(Math.max(0,SC.i-1));if(b.dataset.sce)return scClose(b.dataset.sce);return scNext()}scNext()});
 $("scD").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();scNext()}else if(e.key==="ArrowLeft"&&SC.i>0){e.preventDefault();scGo(SC.i-1)}});
