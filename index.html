@@ -1177,14 +1177,14 @@ function norm(d){d=shiftStart(d);const s=fresh();normStamps(d,s);s.catalog=catal
 
 // ---------- wheel ----------
 let wRot=0,spinning=false;
-// ---------- the wheel: one equal slice per event ----------
+// Fixed category wheel. The calendar controls the next event, including repeated categories.
 let WSL=[],WPEG=9;
-const wSl=id=>{const a=byId[id];return {k:"act",id,n:a?a.n:id,c:a?a.c:"explore"}};
-const wSame=sl=>sl.length===WSL.length&&sl.every((s,i)=>s.k===WSL[i].k&&(s.id||"")===(WSL[i].id||"")&&(s.tag||"")===(WSL[i].tag||""));
+const wheelCategories=Object.keys(CAT).map(c=>({k:"act",c}));
+const wSame=sl=>sl.length===WSL.length&&sl.every((s,i)=>s.k===WSL[i].k&&s.c===WSL[i].c);
 function wMix(hex,w){const h=hex.replace("#","");const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16);const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*w));return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")}
 function wDraw(slices){WSL=slices.slice();const n=Math.max(1,slices.length),k=Math.max(2,2*Math.ceil(16/n)),P=n*k;WPEG=360/P;const s=360/n,R=176;
   const pt=(a,r)=>{const t=a*Math.PI/180;return (200+r*Math.sin(t)).toFixed(2)+" "+(200-r*Math.cos(t)).toFixed(2)};
-  const wide=innerWidth>=700&&n>1&&n<=8;const ri=n===1?0:wide?102:n<=3?112:n<=6?116:124;const chord=n===1?160:2*ri*Math.sin(Math.PI/n);const sz=Math.max(22,Math.min(wide?58:76,chord*.62));
+  const wide=n>1&&n<=8;const ri=n===1?0:wide?102:n<=3?112:n<=6?116:124;const chord=n===1?160:2*ri*Math.sin(Math.PI/n);const sz=Math.max(22,Math.min(wide?58:76,chord*.62));
   let g=`<defs><radialGradient id="wHg" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#ff5f92"/></radialGradient></defs><circle cx="200" cy="200" r="199" fill="#13204a"/>`;
   let prev="";const lab=[];
   slices.forEach((sl,i)=>{const a0=i*s-s/2,a1=i*s+s/2;let col=sl.k==="heart"?"url(#wHg)":sl.k==="rest"?"#efe7d2":(CAT[sl.c]?CAT[sl.c][1]:"#9aa5c4");if(sl.k==="act"){if(col===prev||(i===n-1&&n>2&&col===(CAT[slices[0].c]||[])[1]))col=wMix(col,.28);prev=col}else prev="";
@@ -1197,15 +1197,15 @@ function wDraw(slices){WSL=slices.slice();const n=Math.max(1,slices.length),k=Ma
   g+=lab.join("");
   for(let j=0;j<P;j++){const big=n>1&&j%k===k/2;g+=`<circle cx="${pt(j*WPEG,188).split(" ")[0]}" cy="${pt(j*WPEG,188).split(" ")[1]}" r="${big?5.2:3.1}" fill="${big?"#ffd23f":"#fff"}"/>`}
   const f=$("wheelFace");f.innerHTML=g;const names=slices.map(sl=>sl.k==="rest"?"resting":sl.k==="heart"?"a heart surprise":(CAT[sl.c]?CAT[sl.c][0]:"a spot"));
-  f.setAttribute("aria-label",n===1?"The wheel has one slice: "+names[0]:`The wheel has ${n} equal slices: ${names.join(", ")}`)}
-function wBtnLabel(est){return est.planned?"Reveal today's plan":est.slices.length===1?"Reveal":"Spin!"}
+  f.setAttribute("aria-label",n===1?"The wheel has one slice: "+names[0]:`Spin to reveal the next planned surprise. Categories: ${names.join(", ")}`)}
+
 function openWheel(){if(!ready)return;if(scWant("tut")){scPlay("tut",{then:openWheel});return}$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone","planned");$("wPlan").hidden=true;$("fran").hidden=true;cancelAnimationFrame(wRaf);$("wheelPtr").style.transform="";wSndBtn();const f=$("wheelFace");f.style.transition="none";f.style.transform=`rotate(${wRot}deg)`;
   const on=()=>{$("dlg").classList.add("on");document.body.classList.add("dlg-on")};$("goSpin").textContent=goLabel();
-  if(preTrip()){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="First spin’s yours on January 5th, cutie pie.";on();fran("sleepy");vsay("early",6000);return}
-  if(tripIdx()>=TRIPN&&!planner){wDraw([{k:"rest"}]);$("goSpin").disabled=true;$("dmsg").textContent="We’re out of spins, but our scrapbook’s still here. ♥";on();fran("love");return}
-  const dl=dayLeft(today()),sl=dl.ids.map(wSl),left=sl.length,ex=dl.extra&&left;wDraw(left?sl:[{k:"rest"}]);
-  $("goSpin").textContent=left===1?"Reveal":goLabel();$("goSpin").disabled=!left;
-  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events today`:"Surprise! There's one more for today"):left?`${left} spin${left>1?"s":""} left today`:"That’s everything for today. Come find me. ♥";on();$("goSpin").focus();if(!left){fran("love");vsay("noSpins",7000)}}
+  if(preTrip()){wDraw(wheelCategories);$("goSpin").disabled=true;$("dmsg").textContent="First spin’s yours on January 5th, cutie pie.";on();fran("sleepy");vsay("early",6000);return}
+  if(tripIdx()>=TRIPN&&!planner){wDraw(wheelCategories);$("goSpin").disabled=true;$("dmsg").textContent="We’re out of spins, but our scrapbook’s still here. ♥";on();fran("love");return}
+  const dl=dayLeft(today()),left=dl.ids.length,ex=dl.extra&&left;wDraw(wheelCategories);
+  $("goSpin").textContent=goLabel();$("goSpin").disabled=!left;
+  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events today`:"Surprise! There's one more for today"):left?`${left} spin${left>1?"s":""} left today · Reveal the next plan`:"That’s everything for today. Come find me. ♥";on();$("goSpin").focus();if(!left){fran("love");vsay("noSpins",7000)}}
 function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on")}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
 $("spinBtn").onclick=openWheel;$("flower").onclick=openWheel;
@@ -1248,17 +1248,18 @@ $('wSnd').onclick=()=>{const on=!wPref();try{localStorage.setItem(WSK,on?'1':'0'
 // Rotation that puts slice w under the pointer, a little off-centre and never resting on a peg.
 function wTarget(w){const n=WSL.length,s=360/n;let off=(Math.random()*2-1)*s*.34;const q=((off%WPEG)+WPEG)%WPEG;if(q<WPEG*.22||q>WPEG*.78)off+=off>0?-WPEG/2:WPEG/2;const want=((-w*s+off)%360+360)%360,cur=((wRot%360)+360)%360;return wRot+360*5+((want-cur+360)%360)}
 function wLanded(){const n=WSL.length,s=360/n,r=((wRot%360)+360)%360;return ((Math.round(((360-r)%360)/s))%n+n)%n}
-const wPick=n=>{const b=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do{crypto.getRandomValues(b)}while(b[0]>=lim);return b[0]%n};
+
 // ---------- the spin ----------
 async function wRun(){if(spinning)return;const day=today(),ids=dayLeft(day).ids;if(!ids.length)return;spinning=true;$("goSpin").disabled=true;$("dmsg").textContent="";
-  const sl=ids.map(wSl),win=ids.length===1?0:wPick(ids.length),id=ids[win];
-  // save first: a reload mid-spin can't give a second draw. In preview commit() writes nothing.
+  const id=ids[0],sl=wheelCategories,win=sl.findIndex(s=>s.c===byId[id].c);
+  if(win<0){spinning=false;$("goSpin").disabled=false;$("dmsg").textContent="This event needs a category in the planner.";return}
+  // Record the exact event before the animation. Preview mode never saves.
   const ok=await commit(()=>{S.log.push({id,at:day})});
   if(!ok){spinning=false;$("goSpin").disabled=false;$("dmsg").textContent="Couldn't save that spin. Check your connection and try again.";return}
   const f=$("wheelFace");if(!wSame(sl))wDraw(sl);
-  if(sl.length>1){const a0=wRot;wRot=wTarget(win);if(still()){f.style.transition="none";f.style.transform=`rotate(${wRot}deg)`;await new Promise(r=>setTimeout(r,60))}
+  {const a0=wRot;wRot=wTarget(win);if(still()){f.style.transition="none";f.style.transform=`rotate(${wRot}deg)`;await new Promise(r=>setTimeout(r,60))}
     else{vsay("spin",4500);f.style.transition="";void f.getBoundingClientRect();f.style.transform=`rotate(${wRot}deg)`;wfxRun(a0,wRot);await new Promise(r=>setTimeout(r,4400))}}
-  else if(!still()){f.classList.remove("pulse");void f.getBoundingClientRect();f.classList.add("pulse");wfxPrime();await new Promise(r=>setTimeout(r,650));wDing()}
+
   spinning=false;if(byId[id])showResult(byId[id]);else closeDlg()}
 $("goSpin").onclick=()=>{wfxPrime();if(spinning||preTrip()||(tripIdx()>=TRIPN&&!planner)||!spinsLeft())return;wRun()};
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
@@ -1691,14 +1692,14 @@ function flowOverview(){const all=dayRows(),bad=all.filter(r=>r.issues.length),k
 function flowCalendar(){const all=dayRows(),rs=revealed(),ti=tripIdx();
   const shown=all.filter(r=>FLOW.filter==='all'||(FLOW.filter==='flags'?r.issues.length:FLOW.filter==='extra'?r.extra.length:r.ids.some(isLocked)));
   $('flowCal').innerHTML=`<div class="flowFilters" role="group" aria-label="Filter days">${[['all','All days'],['flags','To fix'],['extra','With pop-ups'],['locked','Locked']].map(([v,l])=>fbtn(l,'data-ffilter="'+v+'" aria-pressed="'+(FLOW.filter===v)+'"')).join('')}${FLOW.undo.length?fbtn('↶ Undo last change','data-fundo'):''}</div>
-  <p class="pl-hint">Tap a day to open it. The first ${S.perDay} events go on the wheel in a random order. Anything after that stays hidden until she's seen those.</p>`+
+  <p class="pl-hint">Open a day and use ↑ ↓ to set the reveal order. Each spin reveals the next event from top to bottom. Extras follow the first ${S.perDay} events. All eight categories stay on the wheel.</p>`+
   shown.map(r=>{const ex=FLOW.day===r.i;
-    const chips=r.ids.map((id,j)=>`<span class="fchip${rs.has(id)?' rev':''}${isLocked(id)?' lk':''}">${j<S.perDay?j+1+'.':'＋'} ${esc(byId[id]?.n||'Missing spot')}</span>`).join('')||'<span class="fchip empty">No picks yet</span>';
+    const chips=r.ids.map((id,j)=>`<span class="fchip${rs.has(id)?' rev':''}${isLocked(id)?' lk':''}">${j<S.perDay?j+1+'.':'＋'+(j-S.perDay+1)+'.'} ${esc(byId[id]?.n||'Missing spot')}</span>`).join('')||'<span class="fchip empty">No picks yet</span>';
     const meta=[r.rev+'/'+r.ids.length+' revealed',r.cost?'~$'+r.cost+' pp':'',...r.extra].filter(Boolean).join(' · ');
     return `<section class="flowRow${ex?' expanded':''}${r.issues.length?' flagged':''}${r.i===ti?' today':''}${r.past?' past':''}"><button type="button" class="flowDate" data-fday="${r.i}" aria-expanded="${ex}"><strong>${esc(r.date)}<small>Day ${r.i+1}${r.i===ti?' · Today':''}</small></strong><span class="flowPicks">${chips}</span><small class="flowMeta">${esc(meta)}${r.issues.length?'<em>'+esc(r.issues.join(' · '))+'</em>':''}</small></button>${ex?flowDetail(r):''}</section>`}).join('')+(shown.length?'':'<p class="pl-empty">No matching dates.</p>')}
 function flowDetail(r){const rs=revealed(),can=!r.past,keys=tripKeys();
   const lines=r.ids.map((id,j)=>{const a=byId[id],rv=rs.has(id),lk=isLocked(id),mov=can&&!rv;
-    return `<div class="flowLine" data-fk="${r.k}" data-fj="${j}"><b>${j<S.perDay?j+1:"＋"}</b>${a?`<img src="${icon(a.c)}" alt="">`:''}<span>${esc(a?.n||'Missing spot')}<small>${esc(a?[CAT[a.c][0],a.p].filter(Boolean).join(' · '):'No longer in the library')}${j>=S.perDay?' · Surprise extra':''}${rv?' · Revealed':''}${S.done[id]?' · Done':''}${lk?' · Locked':''}</small></span>
+    return `<div class="flowLine" data-fk="${r.k}" data-fj="${j}"><b>${j<S.perDay?j+1:"＋"+(j-S.perDay+1)}</b>${a?`<img src="${icon(a.c)}" alt="">`:''}<span>${esc(a?.n||'Missing spot')}<small>${esc(a?[CAT[a.c][0],a.p].filter(Boolean).join(' · '):'No longer in the library')}${j>=S.perDay?' · Surprise extra':''}${rv?' · Revealed':''}${S.done[id]?' · Done':''}${lk?' · Locked':''}</small></span>
     <div class="flowOps">${a?fbtn('Edit','data-quick="'+esc(id)+'" data-fret="'+r.i+'"'):''}${mov?fbtn('↑','data-fmv="-1" aria-label="Move '+esc(a?.n||'pick')+' earlier"')+fbtn('↓','data-fmv="1" aria-label="Move '+esc(a?.n||'pick')+' later"'):''}${mov||can&&!rv?fbtn(FLOW.more===id?'Less':'More','data-fmore="'+esc(id)+'" aria-expanded="'+(FLOW.more===id)+'"')+(FLOW.more===id?`<div class="more">${mov&&!lk?fbtn(armLbl('sw'+r.k+j,'Swap','Confirm swap'),'data-fsw title="Swap for a similar event"'):''}${can&&!rv?fbtn(lk?'Unlock':'Lock','data-flock="'+esc(id)+'" aria-pressed="'+lk+'"'):''}${mov&&!lk?`<label class="flowMove">Move to <select data-fmvto aria-label="Move ${esc(a?.n||'pick')} to another day"><option value="">Choose day</option>${keys.map((k,i)=>i===r.i||i<tripIdx()?'':`<option value="${k}">${dayName(i)}</option>`).join('')}</select></label>`+fbtn(armLbl('rm'+r.k+j,'Remove','Confirm remove'),'data-frm'):''}</div>`:''):''}</div></div>`});
   return dayPlus(r,lines)}
 function snap(){FLOW.undo.push({plan:JSON.stringify(S.plan),locks:JSON.stringify(S.locks||{}),log:S.log.length});if(FLOW.undo.length>15)FLOW.undo.shift()}
@@ -2218,7 +2219,7 @@ body.duo-on #twHome,body.pl:not(.plv) #twHome{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#bird,#bubble{transition:none!important}}
 </style>
 <style>
-/* one shared wheel: equal slices drawn from the server's snapshot */
+/* One shared wheel, with one slice per category. */
 svg#wheelFace{display:block;overflow:visible}
 #wheelFace.morph{animation:wMorph .35s ease-out}
 @keyframes wMorph{0%{opacity:.35;scale:.96}100%{opacity:1;scale:1}}
