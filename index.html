@@ -628,6 +628,24 @@ body.pl:not(.plv) #bird{display:none}body.pl #bubble.on{z-index:47;bottom:82px}b
 #planner .flowLine small{display:block;color:#556a87}
 #planner .flowOps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #planner .flowOps button{min-height:38px;padding:6px 11px}
+#planner .catBar{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:12px 0 4px}
+#planner .catBar button{display:flex;align-items:center;gap:9px;text-align:left;background:#fff;border:1px solid var(--edge);border-radius:14px;padding:8px 11px;min-height:54px;color:#13294e}
+#planner .catBar button[aria-pressed=true]{background:#174da6;border-color:#174da6;color:#fff}
+#planner .catBar button[aria-pressed=true] small{color:#dbe7ff}
+#planner .catBar img{width:32px;height:32px;flex:none}
+#planner .catBar span{font-weight:800;font-size:15px;line-height:1.2}
+#planner .catBar small{display:block;font-weight:700;font-size:12.5px}
+#planner .pickBox{margin-bottom:14px}
+#planner .pickBox h3{margin:0 0 2px}#planner .pickBox h3 small{font-size:14px;font-weight:700}
+#planner .pickBox>.pl-hint{margin:0 0 6px}
+#planner .pickBox .sp:first-of-type{border-top:0}
+#planner .pickBox .ds{display:block;font-size:14px;line-height:1.4;color:#33456a;margin-top:2px;max-width:60ch}
+#planner .pickBox .tip{color:#8a4b00}
+#planner .spa{justify-content:flex-end}
+#planner .dayPk{min-height:40px;max-width:190px;padding:4px 8px;border-radius:12px;background:#174da6;color:#fff;border:1px solid #174da6;font:800 14px Nunito,sans-serif}
+#planner .dayPk.on{background:#fafbfd;color:#142442;border-color:#d9e1ed}
+#planner .dayPk option{background:#fff;color:#142442}
+@media(max-width:680px){#planner .catBar{grid-template-columns:repeat(3,1fr);gap:7px}#planner .catBar button{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 9px;min-height:84px;min-width:0}#planner .catBar img{width:26px;height:26px}#planner .catBar span{font-size:14px}#planner .pl-filter{flex-wrap:nowrap}#planner .pl-filter input{flex:1 1 0;min-width:0}#planner .pl-filter select{flex:0 0 118px}#planner .pickBox .sp{grid-template-columns:38px 1fr}#planner .pickBox .spa{grid-column:1/-1;justify-content:flex-start}#planner .pickBox .dayPk{flex:1 1 150px;max-width:none}}
 #planner .flowMove{display:inline-flex;align-items:center;gap:6px;font-size:13px}
 #planner .flowMove select{min-height:38px;padding:4px 8px}
 #planner .flowLine.fx label{display:inline-flex;flex-direction:column;gap:3px;font-size:13px}
@@ -727,10 +745,9 @@ body.pl:not(.plv) #bubble{display:none}
       <details class="flowMore pl-box"><summary>Whole-trip tools</summary><p class="sub">Shuffling keeps revealed, finished and locked events. Every other future day is filled again at random.</p><div class="prow"><button id="rollAll">Shuffle the whole trip</button></div></details>
     </div>
     <div class="pl-pane" data-pane="spots" hidden>
-      <div class="pl-filter"><input id="spQ" type="search" placeholder="Search events" aria-label="Search events"><select id="spCat" aria-label="Type"></select><select id="spSt" aria-label="Status"><option value="">Any status</option><option value="locked">Not seen yet</option><option value="rev">Revealed</option><option value="done">Done</option><option value="off">Skipped</option></select></div>
-      <p class="pl-hint"><b>Skip</b> takes an event out of the plan, for when it's closed or rained out.</p>
-      <div id="spotFor"></div>
-      <div class="pl-box" id="ptable"></div>
+      <div id="spotFor"></div><div id="catBar" class="catBar" role="group" aria-label="Choose a category"></div>
+      <div class="pl-filter"><input id="spQ" type="search" placeholder="Search your events and ideas" aria-label="Search events and ideas"><select id="spCat" aria-label="Type" hidden></select><select id="spSt" aria-label="Status"><option value="">Any status</option><option value="locked">Not seen yet</option><option value="rev">Revealed</option><option value="done">Done</option><option value="off">Skipped</option></select></div>
+      <div id="ptable"></div>
     </div>
     <div class="pl-pane" data-pane="extras" hidden><div id="flowExtras"></div></div><style>
 #planner .flowLine.fx.runRow{align-items:flex-end}
@@ -951,6 +968,7 @@ function applyContent(c){c=reviewedCopy(c&&typeof c==="object"?c:{});stampConten
   for(const k of Object.keys(POS))delete POS[k];for(const [k,p] of Object.entries(c.positions||{}))if(Array.isArray(p)&&p.length===2)POS[k]=p;
   JOKES.length=0;JOKES.push(...arr(c.jokes).filter(x=>typeof x==="string"));SPICY0.length=0;SPICY0.push(...arr(c.spicy).filter(x=>typeof x==="string"));
   for(const x of SPICY0){const n=x.trim(),id="sp"+hsh(n);if(n&&!byId[id]){const a={id,n,c:"spicy",d:"Just for the two of you.",p:"",e:0};A.push(a);byId[id]=a}}
+  IDEAS=arr(c.ideas).filter(x=>x&&CAT[x.c]&&typeof x.n==="string"&&x.n.trim()).map(x=>({c:x.c,n:x.n.trim().slice(0,100),d:String(x.d||"").slice(0,900),p:String(x.p||"").slice(0,160),r:RG[x.r]?x.r:"",h:String(x.h||"").slice(0,300),id:"idea:"+hsh(x.c+x.n)}));
   ROUTES.length=0;ROUTES.push(...arr(c.routes).filter(x=>typeof x==="string"));while(ROUTES.length<RUNDAYS.length)ROUTES.push("Pick a route together");ROUTES0=[...ROUTES];
   for(const k of Object.keys(SAYS))delete SAYS[k];Object.assign(SAYS,c.says||{});
   for(const v of VOICE){const o=(c.voice||{})[v.k];if(o&&typeof o.d==="string")v.d=o.d;if(o&&POSES.includes(o.p))v.p=o.p}
@@ -960,6 +978,7 @@ function applyContent(c){c=reviewedCopy(c&&typeof c==="object"?c:{});stampConten
 const POS={};
 const byId=Object.fromEntries(A.map(a=>[a.id,a]));
 const SPICY0=[];
+let IDEAS=[];
 const hsh=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1531,10 +1550,41 @@ function renderOverview(){const RS=revealed(),ti=tripIdx();const paid=A.filter(a
   $("plToday").innerHTML=dayList(base);$("plTom").innerHTML=dayList(base+1);
   const rec=[...S.log].reverse().slice(0,6);$("plRecent").innerHTML=rec.map(l=>{const d=l.at.split("-");return itemRow(byId[l.id],`<span class="chip ${S.done[l.id]?"done":"rev"}">${+d[2]} Jan</span>`)}).join("")||`<p class="pl-empty">Nothing yet. She hasn't spun.</p>`;
   flowOverview()}
-function renderSpots(){const f=document.activeElement;if(f&&f.closest&&f.closest("#ptable")&&f.tagName==="INPUT")return;const RS=revealed(),q=$("spQ").value.trim().toLowerCase(),c=$("spCat").value,st=$("spSt").value;
-  const L=A.filter(a=>{const s=S.off[a.id]?"off":S.done[a.id]?"done":RS.has(a.id)?"rev":"locked";if(c&&a.c!==c)return false;if(st==="q"?!S.queue.includes(a.id):st&&s!==st)return false;return !q||(a.n+" "+(a.p||"")+" "+(S.note[a.id]||"")).toLowerCase().includes(q)});
-  $("ptable").innerHTML=L.map(a=>{const off=!!S.off[a.id],rev=RS.has(a.id),qi=S.queue.indexOf(a.id);const chip=off?`<span class="chip off">Skipped</span>`:S.done[a.id]?`<span class="chip done">Done</span>`:rev?`<span class="chip rev">Revealed</span>`:`<span class="chip">Not seen yet</span>`;
-    return `<div class="sp${off?" isoff":""}"><img src="${icon(a.c)}" alt=""><div class="spm"><b>${esc(a.n)}</b> ${chip}<small>${esc(CAT[a.c][0])}${a.p?" · "+esc(a.p):""}</small>${a.f?`<span class="flag">${esc(a.f)}</span>`:""}</div><div class="spa">${rev?"":`<button data-off="${a.id}">${off?"Bring back":"Skip"}</button>`}${a.la!=null?`<a href="${mapsUrl(a)}" target="_blank" rel="noopener">Maps</a>`:""}<button class="primary" data-edit="${a.id}">Edit</button>${flowSpotBtn(a)}</div></div>`}).join("")||`<p class="pl-empty">No spots match.</p>`;const k=FLOW.spotFor;$("spotFor").innerHTML=k?`<div class="flowWarn info"><b>Adding to ${esc(dayName(keyIdx(k)))}</b><p>${(S.plan[k]||[]).length}/${S.perDay} picks planned. ${(S.plan[k]||[]).length>=S.perDay?"The day is full, so adding asks which pick to replace.":"Choose a spot below."}</p><button type="button" data-fspotdone>Back to ${esc(dayName(keyIdx(k)))}</button></div>`:""}
+// ----- event picker: your events and ready-made ideas, per category -----
+const dayOf=id=>Object.keys(S.plan).find(k=>keyIdx(k)>=0&&S.plan[k].includes(id))||"";
+// built-in events that were rewritten into something else come back as an idea
+function ideaList(){const has=new Set(A.map(a=>a.n.trim().toLowerCase()));
+  const old=defaultsX.filter(a=>S.catalog[a.id]&&!has.has(a.n.trim().toLowerCase())).map(a=>({c:a.c,n:a.n,d:a.d||"",p:a.p||"",e:a.e||0,la:a.la??null,lo:a.lo??null,xy:coordsX[a.id]||null,r:"",h:"",id:"idea:"+hsh(a.c+a.n)}));
+  const seen=new Set();return [...old,...IDEAS].filter(x=>{const k=x.n.toLowerCase();if(has.has(k)||seen.has(k))return false;seen.add(k);return true})}
+const ideaBy=id=>ideaList().find(x=>x.id===id);
+function placeOn(ref,k,j){const idea=String(ref).startsWith("idea:")?ideaBy(ref):null;if(!idea&&!byId[ref])return Promise.resolve(false);
+  if(!idea&&revealed().has(ref)){toastX("She already revealed this one, so it stays where it is.");return Promise.resolve(false)}
+  const id=idea?"spot"+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join(""):ref,n=(idea||byId[ref]).n;
+  if(k&&j==null&&(S.plan[k]||[]).length>=10){toastX(dayName(keyIdx(k))+" already has 10 events.");return Promise.resolve(false)}
+  return calOp(()=>{if(idea){S.catalog=catalogX({...S.catalog,[id]:{n:idea.n,c:idea.c,d:idea.d||idea.n,p:idea.p,e:idea.e||0,la:idea.la??null,lo:idea.lo??null,xy:idea.xy||null}});if(idea.r&&!["fam","spicy"].includes(idea.c))(S.regions??={})[id]=idea.r;if(idea.h)S.note[id]=idea.h}
+    for(const x in S.plan)S.plan[x]=S.plan[x].filter((y,q)=>y!==id);
+    if(k){const L=S.plan[k]??=[];if(j!=null&&j<L.length)L[j]=id;else L.push(id);delete S.off[id]}S.queue=S.queue.filter(x=>x!==id)})
+   .then(ok=>{if(ok){FLOW.ask=null;FLOW.replFor=null;toastX(k?n+" is on "+dayName(keyIdx(k)):idea?n+" is saved in your events":n+" is off the calendar")}renderPlanner();return ok})}
+function dayPick(a){const cur=a.id.startsWith("idea:")?"":dayOf(a.id),ti=tripIdx(),q=FLOW.ask;
+  if(cur&&keyIdx(cur)<ti)return "";
+  if(q&&q.ref===a.id){const R=revealed(),L=S.plan[q.k]||[];return `<label class="flowMove ask">${esc(dayName(keyIdx(q.k)))} has its ${S.perDay} main events <select data-dask="${esc(a.id)}"><option value="">Choose</option><option value="extra">Add as a surprise extra</option>${L.slice(0,S.perDay).some(id=>!R.has(id)&&!isLocked(id))?`<optgroup label="Or replace">${L.map((id,j)=>R.has(id)||isLocked(id)?"":`<option value="${j}">${esc(byId[id]?.n||id)}</option>`).join("")}</optgroup>`:""}<option value="no">Cancel</option></select></label>`}
+  return `<select class="dayPk${cur?" on":""}" data-dpk="${esc(a.id)}" aria-label="Day for ${esc(a.n)}"><option value="">${cur?"Take off the calendar":"Add to a day"}</option>${tripKeys().map((k,i)=>i<ti?"":`<option value="${k}"${k===cur?" selected":""}>${dayName(i)} · ${(S.plan[k]||[]).length} planned</option>`).join("")}</select>`}
+function catBar(ideas){const c=$("spCat").value,on=new Set(tripKeys().flatMap(k=>S.plan[k]||[]));
+  const n=x=>A.filter(a=>(!x||a.c===x)&&on.has(a.id)).length;
+  $("catBar").innerHTML=["",...WHEEL].map(x=>`<button type="button" data-cat="${x}" aria-pressed="${c===x}">${x?`<img src="${icon(x)}" alt="">`:""}<span>${x?esc(CAT[x][0]):"All"}<small>${n(x)} planned</small></span></button>`).join("")}
+function renderSpots(){const RS=revealed(),q=$("spQ").value.trim().toLowerCase(),c=$("spCat").value,st=$("spSt").value,ideas=ideaList(),k=FLOW.spotFor;catBar(ideas);
+  const L=A.filter(a=>{const s=S.off[a.id]?"off":S.done[a.id]?"done":RS.has(a.id)?"rev":"locked";if(c&&a.c!==c)return false;if(st&&s!==st)return false;return !q||(a.n+" "+(a.p||"")+" "+(S.note[a.id]||"")).toLowerCase().includes(q)});
+  const row=a=>{const off=!!S.off[a.id],rev=RS.has(a.id),d=dayOf(a.id);const chip=off?`<span class="chip off">Skipped</span>`:S.done[a.id]?`<span class="chip done">Done</span>`:rev?`<span class="chip rev">Revealed</span>`:"";
+    return `<div class="sp${off?" isoff":""}"><img src="${icon(a.c)}" alt=""><div class="spm"><b>${esc(a.n)}</b>${chip}<small>${[c?"":esc(CAT[a.c][0]),d&&(rev||k||off)?esc(dayName(keyIdx(d))):"",esc(a.p||"")].filter(Boolean).join(" · ")}</small>${S.note[a.id]?`<small class="tip">${esc(S.note[a.id])}</small>`:""}${a.f?`<span class="flag">${esc(a.f)}</span>`:""}</div><div class="spa">${a.la!=null?`<a href="${mapsUrl(a)}" target="_blank" rel="noopener">Maps</a>`:""}${rev?"":`<button data-off="${a.id}" title="${off?"Put it back in the mix":"Leave it out, for when it's closed or rained out"}">${off?"Bring back":"Skip"}</button>`}<button data-edit="${a.id}">Edit</button>${k?flowSpotBtn(a):rev||off?"":dayPick(a)}</div></div>`};
+  const idea=a=>`<div class="sp idea"><img src="${icon(a.c)}" alt=""><div class="spm"><b>${esc(a.n)}</b><small>${[c?"":esc(CAT[a.c][0]),esc(a.p||"")].filter(Boolean).join(" · ")}</small><span class="ds">${esc(a.d)}</span>${a.h?`<small class="tip">${esc(a.h)}</small>`:""}</div><div class="spa">${/^(fam|spicy)$/.test(a.c)?"":`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.n+" Curaçao")}" target="_blank" rel="noopener">Maps</a>`}${k?flowSpotBtn(a):`<button data-keep="${esc(a.id)}">Save for later</button>`+dayPick(a)}</div></div>`;
+  const free=L.filter(a=>!dayOf(a.id)),on=L.filter(a=>dayOf(a.id)).sort((a,b)=>dayOf(a.id)<dayOf(b.id)?-1:1),I=st?[]:ideas.filter(a=>(!c||a.c===c)&&(!q||(a.n+" "+a.d+" "+a.h).toLowerCase().includes(q))),name=c?CAT[c][0]:"";
+  const box=(id,t,sub,rows)=>rows.length?`<section class="pl-box pickBox" id="${id}"><h3>${t} <small>${rows.length}</small></h3><p class="pl-hint">${sub}</p>${rows.join("")}</section>`:"";
+  $("ptable").innerHTML=(box("pkFree","Yours, not on a day yet","Choose a day and it goes on the calendar.",free.map(row))+(c||q?box("pkIdea",name?esc(name)+" ideas":"Ideas","Ready to use. Adding one makes it yours, so you can edit the words after.",I.map(idea)):st?"":`<section class="pl-box pickBox pickTip"><h3>Looking for ideas?</h3><p class="pl-hint">Pick a category at the top. There are ${ideas.length} ready-made ideas to choose from.</p></section>`)+box("pkOn","Already on the calendar","Change the day here, or take it off.",on.map(row)))||`<section class="pl-box"><p class="pl-empty">Nothing matches that search.</p></section>`;
+  $("spotFor").innerHTML=k?`<div class="flowWarn info"><b>Adding to ${esc(dayName(keyIdx(k)))}</b><p>${(S.plan[k]||[]).length} of ${S.perDay} main events planned. ${(S.plan[k]||[]).length>=S.perDay?"The day is full, so you can add a surprise extra or replace one.":"Pick a category, then an event or idea."}</p><button type="button" data-fspotdone>Back to ${esc(dayName(keyIdx(k)))}</button></div>`:""}
+$("catBar").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;$("spCat").value=b.dataset.cat;FLOW.ask=null;renderSpots();$("catBar").querySelector('[data-cat="'+b.dataset.cat+'"]').focus({preventScroll:true})});
+$("ptable").addEventListener("click",e=>{const b=e.target.closest("[data-keep]");if(b)placeOn(b.dataset.keep,"")});
+$("ptable").addEventListener("change",e=>{const t=e.target,d=t.dataset;if(d.dpk){const k=t.value;if(k&&(S.plan[k]||[]).length>=S.perDay){FLOW.ask={ref:d.dpk,k};renderSpots();$("ptable").querySelector("[data-dask]")?.focus();return}placeOn(d.dpk,k);return}
+  if(d.dask){const q=FLOW.ask;if(!q||t.value==="")return;if(t.value==="no"){FLOW.ask=null;renderSpots();return}placeOn(q.ref,q.k,t.value==="extra"?null:+t.value)}});
 // ----- line editors (drafts so live updates don't wipe your typing) -----
 let dJ=null,dV=null,dSp=null,dirtyV=false,dirtyS=false;
 let dDuo=null;
@@ -1713,7 +1763,7 @@ function flowSpotBtn(a){const k=FLOW.spotFor;if(!k||S.off[a.id]||revealed().has(
   const other=Object.keys(S.plan).find(x=>x!==k&&(S.plan[x]||[]).includes(a.id)),full=(S.plan[k]||[]).length>=S.perDay,d=dayName(keyIdx(k));
   if(full&&FLOW.replFor===a.id){const R=revealed(),opts=(S.plan[k]||[]).map((id,j)=>R.has(id)||isLocked(id)?'':`<option value="${j}">${esc(byId[id]?.n||id)}</option>`).join('');return `<label class="flowMove">${esc(d)} has its ${S.perDay} main events <select data-frepl="${esc(a.id)}"><option value="">Choose</option><option value="extra">Add as a surprise extra</option>${opts?`<optgroup label="Or replace">${opts}</optgroup>`:''}</select></label>`}
   return fbtn((other?'Move to ':'Add to ')+esc(d),'class="primary" data-fadd="'+esc(a.id)+'"')+(other?`<small class="pl-hint">Now on ${esc(dayName(keyIdx(other)))}</small>`:'')}
-function addToDay(id,k,replaceJ){const other=Object.keys(S.plan).find(x=>x!==k&&(S.plan[x]||[]).includes(id));
+function addToDay(id,k,replaceJ){if(String(id).startsWith('idea:'))return placeOn(id,k,replaceJ).then(ok=>{if(ok)backToDay(k)});const other=Object.keys(S.plan).find(x=>x!==k&&(S.plan[x]||[]).includes(id));
   return calOp(()=>{if(other)S.plan[other]=S.plan[other].filter(x=>x!==id);const L=S.plan[k]??=[];if(replaceJ!=null)L[replaceJ]=id;else L.push(id);S.queue=S.queue.filter(x=>x!==id)}).then(ok=>{if(ok){FLOW.replFor=null;toastX('Added to '+dayName(keyIdx(k)));backToDay(k)}})}
 function backToDay(k){FLOW.spotFor=null;FLOW.day=keyIdx(k);FLOW.filter='all';setTab('days');requestAnimationFrame(()=>document.querySelector('#flowCal .flowDate[data-fday="'+FLOW.day+'"]')?.focus())}
 
@@ -2130,7 +2180,7 @@ $("lkPane").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 $("lkPane").addEventListener("change",e=>{const t=e.target,d=t.dataset;if(d.lkc)lkEdit(o=>{o[d.lkc]=t.value}).then(()=>{t.blur();flowLook()});else if("lkm" in d)lkEdit(o=>{o.mode=t.value});else if("lks" in d)lkEdit(o=>{o.speed=t.value});else if(d.lkb)lkEdit(o=>{o[d.lkb]=t.checked});
   else if(d.lkh)lkEdit(o=>{o.hide=(o.hide||[]).filter(x=>x!==d.lkh);if(!t.checked)o.hide.push(d.lkh)});else if(d.lkx)lkEdit(o=>{(o.txt??={})[d.lkx]=t.value});else if(d.lkn)lkEdit(o=>{const c=(o.cat??={})[d.lkn]??={};c.n=t.value.trim()===LKCAT[d.lkn][0]?"":t.value});else if(d.lkk)lkEdit(o=>{const c=(o.cat??={})[d.lkk]??={};c.c=t.value.toLowerCase()===LKCAT[d.lkk][1].toLowerCase()?"":t.value})});
 // ===== Planner menu: search, phone menu, home shortcuts =====
-const PLD={ov:"What's coming up, and shortcuts to the things you change most.",days:"Open a day to see everything that happens on it, in the order she gets it.",spots:"Every activity you can put on a day. Add, edit or skip them here.",extras:"Cards that appear on her screen on a day and time you pick.",scenes:"The game-style conversations: the tutorial before her first spin, and one for each day.",voice:"What Twitty and Frances say when she taps them or something happens.",look:"Colours, sections, words, 3D and sound on her page.",album:"Every photo you've both added, by day.",tools:"Events per day, postcard stamps, backup and reset."};
+const PLD={ov:"What's coming up, and shortcuts to the things you change most.",days:"Open a day to see everything that happens on it, in the order she gets it.",spots:"Pick a category, then choose your own events or ready-made ideas for each day.",extras:"Cards that appear on her screen on a day and time you pick.",scenes:"The game-style conversations: the tutorial before her first spin, and one for each day.",voice:"What Twitty and Frances say when she taps them or something happens.",look:"Colours, sections, words, 3D and sound on her page.",album:"Every photo you've both added, by day.",tools:"Events per day, postcard stamps, backup and reset."};
 const PLF=[["Colours and theme","look","color colour theme dark light"],["Show or hide sections","look","hide order sections"],["Rename event types","look","category type name wheel colour"],["Change headings and buttons","look","words text title"],["3D, confetti and sound","look","animation 3d sound blip"],["Text speed in scenes","look","typing speed dialogue"],["Main events per day","tools","spins number"],["Postcard stamps","tools","eggplant stamp"],["Download a backup","tools","export json"],["Reset the trip","tools","wipe danger"],["Twitty's jokes","voice","tap jokes",()=>{FLOW.vmode="tap"}],["Lines for moments","voice","event lines reveal",()=>{FLOW.vmode="events"}],["Couple scene and little stories","voice","frances twitty island",()=>{FLOW.vmode="duo"}],["Morning runs","extras","run route time"],["Dancing pop-up","extras","dance"],["First-spin tutorial","scenes","tutorial intro how it works",()=>{scEd="tut"}],["Undo last reveal","ov","undo spin"]];
 let plFindL=[];
 function plFind(){const q=$("plFind").value.trim().toLowerCase(),R=$("plFindR");if(!q){R.hidden=true;R.innerHTML="";return}const hit=(...t)=>t.join(" ").toLowerCase().includes(q),L=[];
@@ -2141,7 +2191,7 @@ $("plFind").addEventListener("input",plFind);$("plFind").addEventListener("keydo
 $("plFindR").addEventListener("click",e=>{const b=e.target.closest("[data-pf]");if(!b)return;const f=plFindL[+b.dataset.pf][2];$("plFind").value="";plFind();plMenu(false);f()});
 function plMenu(v){const h=document.querySelector("#planner .pl-head");const on=v??!h.classList.contains("open");h.classList.toggle("open",on);$("plMenuB").setAttribute("aria-expanded",String(on))}
 $("plMenuB").onclick=()=>plMenu();$("plTabs").addEventListener("click",e=>{if(e.target.closest("button"))plMenu(false)});
-function homeTiles(){const ti=tripIdx(),n=Math.max(0,Math.min(TRIPN-1,ti));const T=[["days","Plan a day","Pick a day and fill it in"],["add","Add an event","A beach, dinner, something spicy"],["pop","Add a pop-up","Dancing, drinks, a surprise"],["scenes","Write a scene","Tutorial and daily conversations"],["look","Change the look","Colours, words, sections"],["pv","See it as Frances",ti<0?"Try Day 1 before she does":"Exactly what she sees"]];
+function homeTiles(){const ti=tripIdx(),n=Math.max(0,Math.min(TRIPN-1,ti));const T=[["days","Plan a day","Pick a day and fill it in"],["spots","Pick events","Browse ideas by category"],["pop","Add a pop-up","Dancing, drinks, a surprise"],["scenes","Write a scene","Tutorial and daily conversations"],["look","Change the look","Colours, words, sections"],["pv","See it as Frances",ti<0?"Try Day 1 before she does":"Exactly what she sees"]];
   $("homeT").innerHTML=T.map(([k,a,b])=>`<button type="button" data-ht="${k}" data-n="${n}"><b>${a}</b><small>${b}</small></button>`).join("")}
 $("homeT").addEventListener("click",e=>{const b=e.target.closest("[data-ht]");if(!b)return;const k=b.dataset.ht,n=+b.dataset.n;if(k==="add")editX("");else if(k==="pop")popAdd("dance",n);else if(k==="pv")enterPreview(n);else{if(k==="days"){FLOW.day=n;FLOW.filter="all"}setTab(k)}});
 // ===== one day, in the order she lives it =====
