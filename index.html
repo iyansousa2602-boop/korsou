@@ -1185,9 +1185,10 @@ const revealed=()=>new Set(S.log.map(l=>l.id));
 const mainN=()=>+S.perDay||3;
 // What is still on today's wheel: the main events first. Extras stay a surprise until those are all revealed.
 function dayLeft(k){const R=revealed(),O=S.off||{},L=(S.plan[k]||[]).filter(id=>byId[id]&&(!O[id]||R.has(id))),n=mainN();const m=L.slice(0,n).filter(id=>!R.has(id));return m.length?{ids:m,extra:false}:{ids:L.slice(n).filter(id=>!R.has(id)),extra:true}}
-function spinsLeft(){return dayLeft(today()).ids.length}
+// Before the trip the wheel is open early and reveals the first day's events, logged on that day.
+const spinDay=()=>tripIdx()<0?dkey(tripDay(0)):today();
+function spinsLeft(){return dayLeft(spinDay()).ids.length}
 function dayLabel(){const i=tripIdx();if(i<0)return `${-i} day${i===-1?"":"s"} to go`;if(i>=TRIPN)return "Trip complete";return `Day ${i+1} of ${TRIPN} · ${WD[tripDay(i).getDay()]} ${tripDay(i).getDate()} Jan`}
-const preTrip=()=>tripIdx()<0&&!planner;
 function pool(){const R=revealed(),O=S.off||{};return A.filter(a=>!R.has(a.id)&&!O[a.id])}
 async function save(){if(previewMode)return;if(local){try{localStorage.setItem("studio-preview-v1",JSON.stringify(S))}catch(e){}return}if(sb){const{error}=await sb.from("trip_state").upsert({id:"main",data:JSON.parse(JSON.stringify(S)),updated_at:new Date().toISOString()});if(error)throw error}}
 async function commit(fn,okMsg,m){const prev=JSON.stringify(S);fn();renderAll();try{await save();if(planner)toastX("Changes saved");else if(okMsg)say(okMsg,7000,m||"happy");return true}catch(e){S=norm(JSON.parse(prev));renderAll();if(planner)toastX("Save failed. Changes rolled back.");else vsay("saveFail",7000);return false}}
@@ -1220,11 +1221,10 @@ function wDraw(slices){WSL=slices.slice();const n=Math.max(1,slices.length),k=Ma
 
 function openWheel(){if(!ready)return;if(scWant("tut")){scPlay("tut",{then:openWheel});return}$("result").className="";$("result").innerHTML="";$("wheelArea").classList.remove("gone","planned");$("wPlan").hidden=true;$("fran").hidden=true;cancelAnimationFrame(wRaf);$("wheelPtr").style.transform="";wSndBtn();const f=$("wheelFace");f.style.transition="none";f.style.transform=`rotate(${wRot}deg)`;
   const on=()=>{$("dlg").classList.add("on");document.body.classList.add("dlg-on")};$("goSpin").textContent=goLabel();
-  if(preTrip()){wDraw(wheelCategories);$("goSpin").disabled=true;$("dmsg").textContent="First spin’s yours on January 5th, cutie pie.";on();fran("sleepy");vsay("early",6000);return}
   if(tripIdx()>=TRIPN&&!planner){wDraw(wheelCategories);$("goSpin").disabled=true;$("dmsg").textContent="We’re out of spins, but our scrapbook’s still here. ♥";on();fran("love");return}
-  const dl=dayLeft(today()),left=dl.ids.length,ex=dl.extra&&left;wDraw(wheelCategories);
+  const pre=tripIdx()<0,dl=dayLeft(spinDay()),left=dl.ids.length,ex=dl.extra&&left;wDraw(wheelCategories);
   $("goSpin").textContent=goLabel();$("goSpin").disabled=!left;
-  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events today`:"Surprise! There's one more for today"):left?`${left} spin${left>1?"s":""} left today · Reveal the next plan`:"That’s everything for today. Come find me. ♥";on();$("goSpin").focus();if(!left){fran("love");vsay("noSpins",7000)}}
+  $("dmsg").textContent=ex?(left>1?`Surprise! ${left} extra events ${pre?"for January 5th":"today"}`:`Surprise! There's one more for ${pre?"January 5th":"today"}`):left?`${left} spin${left>1?"s":""} left ${pre?"for January 5th":"today"} · Reveal the next plan`:pre?"That’s everything until January 5th, cutie pie. ♥":"That’s everything for today. Come find me. ♥";on();$("goSpin").focus();if(!left){fran("love");vsay(pre?"early":"noSpins",7000)}}
 function closeDlg(){if(spinning)return;$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");setTimeout(popTick,900)}
 $("dlg").querySelector(".close").onclick=closeDlg;$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closeSheet()}});
 $("spinBtn").onclick=openWheel;$("flower").onclick=openWheel;
@@ -1269,7 +1269,7 @@ function wTarget(w){const n=WSL.length,s=360/n;let off=(Math.random()*2-1)*s*.34
 function wLanded(){const n=WSL.length,s=360/n,r=((wRot%360)+360)%360;return ((Math.round(((360-r)%360)/s))%n+n)%n}
 
 // ---------- the spin ----------
-async function wRun(){if(spinning)return;const day=today(),ids=dayLeft(day).ids;if(!ids.length)return;spinning=true;$("goSpin").disabled=true;$("dmsg").textContent="";
+async function wRun(){if(spinning)return;const day=spinDay(),ids=dayLeft(day).ids;if(!ids.length)return;spinning=true;$("goSpin").disabled=true;$("dmsg").textContent="";
   const id=ids[0],sl=wheelCategories,win=sl.findIndex(s=>s.c===byId[id].c);
   if(win<0){spinning=false;$("goSpin").disabled=false;$("dmsg").textContent="This event needs a category in the planner.";return}
   // Record the exact event before the animation. Preview mode never saves.
@@ -1280,10 +1280,10 @@ async function wRun(){if(spinning)return;const day=today(),ids=dayLeft(day).ids;
     else{vsay("spin",4500);f.style.transition="";void f.getBoundingClientRect();f.style.transform=`rotate(${wRot}deg)`;wfxRun(a0,wRot);await new Promise(r=>setTimeout(r,4400))}}
 
   spinning=false;if(byId[id])showResult(byId[id]);else closeDlg()}
-$("goSpin").onclick=()=>{wfxPrime();if(spinning||preTrip()||(tripIdx()>=TRIPN&&!planner)||!spinsLeft())return;wRun()};
+$("goSpin").onclick=()=>{wfxPrime();if(spinning||(tripIdx()>=TRIPN&&!planner)||!spinsLeft())return;wRun()};
 const REACT={eat:["love","love"],beach:["snorkel","peace"],explore:["pointing","love"],night:["salsa","plotting"],photo:["camera","photo"],gem:["wow","peace"],fam:["love","love"],spicy:["spicy","plotting"]};
 function showResult(a){confetti();$("wheelArea").classList.add("gone");const r=$("result");const left=spinsLeft();
-  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${regionOf(a.id)?"Show me where":a.c==="fam"?"Meet the family":"See today’s plans"}</button>${typeof openMemory==="function"?` <button class="dbtn alt" id="addMem">＋ Add memory</button>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">${dayLeft(today()).extra?"Surprise! There's one more":`Spin again (${left} left)`}</button></p>`:""}`;r.className="on";
+  r.innerHTML=`<img class="ci" src="${icon(a.c)}" alt=""><div class="kk">${esc(CAT[a.c][0])}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><button class="dbtn" id="showMe">${regionOf(a.id)?"Show me where":a.c==="fam"?"Meet the family":"See today’s plans"}</button>${typeof openMemory==="function"?` <button class="dbtn alt" id="addMem">＋ Add memory</button>`:""}${left?`<p style="margin-top:12px"><button class="dbtn alt" id="again">${dayLeft(spinDay()).extra?"Surprise! There's one more":`Spin again (${left} left)`}</button></p>`:""}`;r.className="on";
   const[tw,fr]=REACT[a.c]||REACT.explore;if(a.id==="casino"){vsay("casino",9000,null,ctxFor(a));fran("plotting")}else{vsay("rev_"+a.c,7000,null,ctxFor(a));fran(fr)}if(a.c==="beach")duoPlay("beach");
   const spinTalk=()=>{if(typeof story==="function")story("spin")};
   $("showMe").onclick=()=>{$("dlg").classList.remove("on");document.body.classList.remove("dlg-on");const rid=regionOf(a.id);if(rid){pose("flying",2200);goToSpot(a.id,spinTalk)}else{$(a.c==="fam"?"fam":"days").scrollIntoView({behavior:"smooth"});spinTalk()}};
@@ -1703,7 +1703,7 @@ $("tripWrap").addEventListener("close",()=>document.body.classList.remove("print
 addEventListener("afterprint",()=>document.body.classList.remove("printWrapped"));
 setInterval(()=>{if(ready&&!document.hidden)refreshWrapped()},60000);
 
-function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();refreshWrapped();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?"Opens Jan 5":!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready;lookApply();$("howBtn").hidden=!scSeen("tut");setTimeout(scTick,700);setTimeout(popTick,50)}
+function renderAll(){applyExtras();typeof cpRender==="function"&&cpRender(false);planner=location.hash==="#planner"&&ready&&isOwner()&&!previewMode;renderPins();renderDays();renderLists();renderSlots();renderPlanner();renderSheet();renderGal();refreshWrapped();$("dayChip").textContent=dayLabel();$("spinsLeft").textContent=ready?(tripIdx()>=TRIPN&&!planner?"Trip complete":tripIdx()<0?(spinsLeft()?`${spinsLeft()} early spin${spinsLeft()===1?"":"s"}`:"More on Jan 5"):!spinsLeft()?"All done for today":dayLeft(today()).extra?"Surprise! "+spinsLeft()+" extra today":`${spinsLeft()} spin${spinsLeft()===1?"":"s"} left today`):"Loading…";$("spinBtn").disabled=!ready;lookApply();$("howBtn").hidden=!scSeen("tut");setTimeout(scTick,700);setTimeout(popTick,50)}
 
 const ownerBtn={hidden:true}; // no visible way into the planner: owner opens #planner directly
 // ===== Owner planner flow: calendar, detours, dialogue variants, surprise cards, memories, safe preview =====
